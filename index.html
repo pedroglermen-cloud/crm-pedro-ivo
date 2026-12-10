@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Pedro Ivo — BemaSoft Automação Comercial</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    /* Paleta Dark Executive inspirada na marca BemaSoft Automação Comercial */
+    --bg-deep: #050C17;
+    --bg-main: #081324;
+    --bg-sidebar: #060F1D;
+    --bg-card: #0E1D34;
+    --bg-card-elevated: #132746;
+    --bg-input: #0A172B;
+    --border-subtle: rgba(56, 189, 248, 0.14);
+    --border-strong: rgba(56, 189, 248, 0.32);
+
+    --bema-cyan: #00B4F0;
+    --bema-cyan-bright: #38BDF8;
+    --bema-cyan-dark: #0284C7;
+    --bema-royal: #1D4ED8;
+    --bema-glow: rgba(0, 180, 240, 0.22);
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --purple: #8B5CF6;
+
+    /* Cores por Status da Negociação (adaptadas para Dark Mode com alto contraste) */
+    --st-novo-bg: rgba(0, 180, 240, 0.16);
+    --st-novo-fg: #38BDF8;
+    --st-novo-border: #00B4F0;
+
+    --st-neg-bg: rgba(245, 158, 11, 0.16);
+    --st-neg-fg: #FBBF24;
+    --st-neg-border: #F59E0B;
+
+    --st-prop-bg: rgba(139, 92, 246, 0.18);
+    --st-prop-fg: #C4B5FD;
+    --st-prop-border: #8B5CF6;
+
+    --st-fech-bg: rgba(16, 185, 129, 0.18);
+    --st-fech-fg: #34D399;
+    --st-fech-border: #10B981;
+
+    --st-canc-bg: rgba(239, 68, 68, 0.18);
+    --st-canc-fg: #FCA5A5;
+    --st-canc-border: #EF4444;
+
+    --st-pos-bg: rgba(20, 184, 166, 0.18);
+    --st-pos-fg: #5EEAD4;
+    --st-pos-border: #14B8A6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg-main); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; }
+
+  /* Scrollbars Dark */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--bema-cyan-dark); }
+
+  /* Logo Vector BemaSoft */
+  .bema-mark {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .bema-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #00B4F0 0%, #0369A1 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px rgba(0, 180, 240, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+  .bema-icon svg { width: 26px; height: 26px; }
+
+  /* Tela de Login / Configuração Supabase */
+  .auth-screen {
+    position: fixed; inset: 0; z-index: 2000;
+    background: radial-gradient(circle at 20% 20%, #0F294A 0%, #050C17 65%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-card {
+    width: 100%; max-width: 440px;
+    background: rgba(14, 29, 52, 0.92);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,180,240,0.12);
+  }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--bg-deep); padding: 4px; border-radius: 10px; margin: 20px 0 18px;
+    border: 1px solid var(--border-subtle);
+  }
+  .auth-tab {
+    padding: 8px; text-align: center; border-radius: 7px; font-size: 13px;
+    font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: 0.15s;
+  }
+  .auth-tab.active { background: var(--bema-cyan); color: #04101E; font-weight: 700; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 268px; background: linear-gradient(180deg, var(--bg-sidebar) 0%, #040A14 100%);
+    color: var(--text-primary); display: flex; flex-direction: column; flex-shrink: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .brand {
+    padding: 22px 20px; border-bottom: 1px solid var(--border-subtle);
+  }
+  .brand-info h1 { font-size: 16.5px; font-weight: 800; letter-spacing: 0.3px; color: #FFFFFF; }
+  .brand-info span { font-size: 11.5px; color: var(--bema-cyan-bright); display: block; margin-top: 2px; font-weight: 600; }
+
+  .nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    border-radius: 10px; color: var(--text-secondary); cursor: pointer; font-size: 13.5px; font-weight: 600;
+    transition: all 0.15s; border: 1px solid transparent;
+  }
+  .nav-item:hover { background: rgba(0, 180, 240, 0.08); color: #FFFFFF; border-color: rgba(0, 180, 240, 0.15); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(0,180,240,0.22) 0%, rgba(0,180,240,0.08) 100%);
+    color: #FFFFFF; border-color: var(--bema-cyan);
+    box-shadow: 0 4px 16px rgba(0, 180, 240, 0.15);
+  }
+  .nav-badge {
+    margin-left: auto; background: rgba(0, 180, 240, 0.18); color: var(--bema-cyan-bright);
+    padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .nav-item.active .nav-badge { background: var(--bema-cyan); color: #04101E; }
+
+  .sidebar-footer {
+    padding: 14px 18px; border-top: 1px solid var(--border-subtle);
+    font-size: 11.5px; color: var(--text-secondary);
+  }
+  .db-status { display: flex; align-items: center; gap: 7px; color: #34D399; font-weight: 700; margin-bottom: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 8px #34D399; }
+
+  /* Main Area */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    height: 66px; background: rgba(14, 29, 52, 0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .search-box { flex: 1; max-width: 400px; position: relative; }
+  .search-box input {
+    width: 100%; padding: 9px 14px 9px 36px; border: 1px solid var(--border-subtle);
+    border-radius: 9px; font-size: 13.5px; background: var(--bg-input); color: var(--text-primary); outline: none;
+  }
+  .search-box input:focus { border-color: var(--bema-cyan); box-shadow: 0 0 0 3px rgba(0,180,240,0.15); }
+  .search-box span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+
+  .top-alerts { display: flex; align-items: center; gap: 8px; }
+  .alert-pill {
+    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; border: 1px solid transparent;
+  }
+  .alert-pill.danger { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
+  .alert-pill.warning { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+  .alert-pill.info { background: rgba(0, 180, 240, 0.14); color: #7DD3FC; border-color: rgba(0, 180, 240, 0.35); }
+
+  /* Buttons */
+  .btn {
+    padding: 9px 16px; border-radius: 9px; border: none; font-size: 13px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--bema-cyan) 0%, #0284C7 100%);
+    color: #FFFFFF; box-shadow: 0 4px 14px rgba(0, 180, 240, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-navy { background: #1E3A5F; color: #FFFFFF; border: 1px solid var(--border-strong); }
+  .btn-navy:hover { background: #264B7A; }
+  .btn-outline { background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+  .btn-outline:hover { border-color: var(--bema-cyan); background: rgba(0, 180, 240, 0.08); }
+  .btn-success { background: #059669; color: #FFFFFF; }
+  .btn-success:hover { background: #10B981; }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); }
+  .btn-danger:hover { background: #DC2626; color: #FFFFFF; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .page-header h2 { font-size: 20px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.2px; }
+  .page-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi-card {
+    background: linear-gradient(145deg, var(--bg-card) 0%, #0B172B 100%);
+    border: 1px solid var(--border-subtle); border-radius: 14px;
+    padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    border-left: 4px solid var(--bema-cyan);
+  }
+  .kpi-card.green { border-left-color: var(--success); }
+  .kpi-card.amber { border-left-color: var(--warning); }
+  .kpi-card.purple { border-left-color: var(--purple); }
+  .kpi-title { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: #FFFFFF; margin: 8px 0 4px; }
+  .kpi-sub { font-size: 12px; color: var(--text-secondary); }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px;
+    padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .card h3 { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 14px; }
+
+  /* Table */
+  .filters-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .filters-bar select, .filters-bar input {
+    padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 8px;
+    font-size: 13px; background: var(--bg-input); color: var(--text-primary); outline: none;
+  }
+  .filters-bar select:focus, .filters-bar input:focus { border-color: var(--bema-cyan); }
+
+  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #091528; text-align: left; padding: 13px 14px; font-weight: 700;
+    color: var(--bema-cyan-bright); border-bottom: 1px solid var(--border-subtle); white-space: nowrap;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); vertical-align: middle; color: var(--text-primary); }
+  tr:hover td { background-color: rgba(0, 180, 240, 0.05); }
+
+  /* Sombreamentos de Comissão por Linha (Dark Mode refinado) */
+  tr.com-row-verde td { background-color: rgba(16, 185, 129, 0.15) !important; border-bottom-color: rgba(16, 185, 129, 0.25); }
+  tr.com-row-amarelo td { background-color: rgba(245, 158, 11, 0.15) !important; border-bottom-color: rgba(245, 158, 11, 0.25); }
+  tr.com-row-lilas td { background-color: rgba(139, 92, 246, 0.18) !important; border-bottom-color: rgba(139, 92, 246, 0.28); }
+  tr.com-row-azul td { background-color: rgba(0, 180, 240, 0.16) !important; border-bottom-color: rgba(0, 180, 240, 0.28); }
+
+  .stage-box { display: flex; flex-direction: column; gap: 6px; }
+  .check-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: rgba(6, 15, 29, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    cursor: pointer; user-select: none; transition: all 0.15s;
+    color: #E2E8F0;
+  }
+  .check-pill:hover { border-color: var(--bema-cyan); transform: translateY(-1px); }
+  .check-pill.checked {
+    background: rgba(16, 185, 129, 0.22); border-color: #10B981; color: #FFFFFF;
+  }
+  .check-pill input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: #10B981; cursor: pointer; margin: 0;
+  }
+  .stage-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px;
+    font-weight: 700; background: rgba(255,255,255,0.1); color: #E2E8F0; margin-top: 2px;
+  }
+
+  /* Badges por Status */
+  .badge {
+    padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    display: inline-block; white-space: nowrap; border: 1px solid transparent;
+  }
+  .st-Novo { background: var(--st-novo-bg); color: var(--st-novo-fg); border-color: rgba(0,180,240,0.4); }
+  .st-Negociando { background: var(--st-neg-bg); color: var(--st-neg-fg); border-color: rgba(245,158,11,0.4); }
+  .st-Proposta { background: var(--st-prop-bg); color: var(--st-prop-fg); border-color: rgba(139,92,246,0.4); }
+  .st-Fechado { background: var(--st-fech-bg); color: var(--st-fech-fg); border-color: rgba(16,185,129,0.4); }
+  .st-Cancelado { background: var(--st-canc-bg); color: var(--st-canc-fg); border-color: rgba(239,68,68,0.4); }
+  .st-Pós-Venda { background: var(--st-pos-bg); color: var(--st-pos-fg); border-color: rgba(20,184,166,0.4); }
+
+  .border-Novo { border-left-color: var(--st-novo-border) !important; }
+  .border-Negociando { border-left-color: var(--st-neg-border) !important; }
+  .border-Proposta { border-left-color: var(--st-prop-border) !important; }
+  .border-Fechado { border-left-color: var(--st-fech-border) !important; }
+  .border-Cancelado { border-left-color: var(--st-canc-border) !important; }
+  .border-Pós-Venda { border-left-color: var(--st-pos-border) !important; }
+
+  /* Legenda & Swatches */
+  .status-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: 10px; margin-bottom: 14px; font-size: 12px;
+  }
+  .status-legend-title { font-weight: 700; color: var(--bema-cyan-bright); margin-right: 4px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+    border-radius: 6px; font-weight: 700; font-size: 11.5px; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .sw-verde { background: rgba(16, 185, 129, 0.25); color: #6EE7B7; }
+  .sw-amarelo { background: rgba(245, 158, 11, 0.25); color: #FCD34D; }
+  .sw-lilas { background: rgba(139, 92, 246, 0.28); color: #DDD6FE; }
+  .sw-azul { background: rgba(0, 180, 240, 0.25); color: #7DD3FC; }
+
+  /* Kanban */
+  .kanban-board { display: grid; grid-template-columns: repeat(6, minmax(245px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 12px; }
+  .kanban-col {
+    background: #091528; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px; min-height: 520px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .kanban-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px; font-weight: 700; font-size: 13px;
+  }
+  .kanban-card {
+    background: var(--bg-card-elevated); border-radius: 9px; padding: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    cursor: grab; border-left: 4px solid var(--bema-cyan);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .kanban-card:hover { border-color: var(--bema-cyan); }
+  .kanban-card h4 { font-size: 13.5px; color: #FFFFFF; margin-bottom: 3px; }
+  .kanban-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+  .kanban-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--bema-cyan-bright); }
+
+  /* Agenda */
+  .agenda-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: var(--bema-cyan-bright); padding: 6px 0; }
+  .cal-cell {
+    min-height: 80px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px;
+    background: var(--bg-input); font-size: 12px; color: var(--text-primary);
+  }
+  .cal-cell.today { border: 2px solid var(--bema-cyan); background: rgba(0, 180, 240, 0.1); }
+  .cal-cell.other { background: rgba(5, 12, 23, 0.5); color: var(--text-muted); }
+  .cal-dot {
+    margin-top: 4px; padding: 3px 6px; border-radius: 5px; font-size: 10.5px;
+    font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer; border-left: 3px solid transparent;
+  }
+
+  .agenda-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 13px; border: 1px solid var(--border-subtle); border-left: 4px solid var(--bema-cyan);
+    border-radius: 9px; margin-bottom: 8px; background: var(--bg-input); gap: 10px;
+  }
+
+  .rule-box {
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 16px; font-size: 12.5px; line-height: 1.75; color: var(--text-primary);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3, 8, 18, 0.78); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px;
+    width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; padding: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .modal-header h3 { color: #FFFFFF; font-size: 17px; }
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.span-2 { grid-column: span 2; }
+  .form-group.span-3 { grid-column: span 3; }
+  .form-group label { font-size: 12px; font-weight: 700; color: var(--bema-cyan-bright); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 9px 11px; border: 1px solid var(--border-subtle); border-radius: 8px;
+    font-size: 13px; background: var(--bg-input); color: var(--text-primary); outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--bema-cyan); }
+
+  .hist-box { margin-top: 16px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; }
+  .hist-item { font-size: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.2); color: var(--text-secondary); }
+  .hist-item strong { color: var(--bema-cyan-bright); }
+  .hist-item:last-child { border-bottom: none; }
+
+  @media (max-width: 960px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    .sidebar { width: 100%; }
+    .grid-2, .agenda-grid, .form-grid { grid-template-columns: 1fr; }
+    .form-group.span-2, .form-group.span-3 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TELA DE AUTENTICAÇÃO E CONEXÃO SUPABASE -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="bema-mark">
+      <div class="bema-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h10a4 4 0 0 1 0 8H4z"/>
+          <path d="M4 14h11a4 4 0 0 1 0 8H4z"/>
+          <circle cx="19" cy="6" r="1.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div>
+        <h2 style="font-size:19px;font-weight:800;color:#FFFFFF;">CRM Pedro Ivo</h2>
+        <span style="font-size:12px;color:var(--bema-cyan-bright);font-weight:600;">BemaSoft Automação Comercial • Nuvem</span>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Entrar no CRM</div>
+      <div class="auth-tab" id="tabConfig" onclick="switchAuthTab('config')">Conexão Supabase</div>
+    </div>
+
+    <!-- ABA LOGIN -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>E-mail de Acesso</label>
+        <input type="email" id="authEmail" required placeholder="pedroivo@bemasoft.com.br">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Senha</label>
+        <input type="password" id="authPassword" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:14px;">🔐 Acessar Sistema na Nuvem</button>
+      <p id="authFeedback" style="font-size:12px;color:#FCA5A5;margin-top:10px;text-align:center;"></p>
+    </form>
+
+    <!-- ABA CONFIGURAÇÃO SUPABASE -->
+    <form id="supabaseConfigForm" style="display:none;" onsubmit="saveSupabaseKeys(event)">
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">
+        Cole abaixo a <strong>Project URL</strong> e a <strong>anon public key</strong> do seu projeto gratuito no Supabase (<em>Settings → API</em>):
+      </p>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>Supabase Project URL</label>
+        <input type="url" id="sbUrlInput" required placeholder="https://seuprojeto.supabase.co">
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Supabase Anon Public Key</label>
+        <input type="text" id="sbKeyInput" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+      </div>
+      <button type="submit" class="btn btn-success" style="width:100%;padding:10px;">💾 Salvar Conexão e Voltar ao Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- SIDEBAR PRINCIPAL -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="bema-mark">
+      <div class="bema-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h10a4 4 0 0 1 0 8H4z"/>
+          <path d="M4 14h11a4 4 0 0 1 0 8H4z"/>
+          <circle cx="19" cy="6" r="1.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>CRM Pedro Ivo</h1>
+        <span>BemaSoft Automação</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="switchView('dashboard', this)">📊 Dashboard</div>
+    <div class="nav-item" onclick="switchView('leads', this)">👥 Gestão de Leads <span class="nav-badge" id="navTotalLeads">0</span></div>
+    <div class="nav-item" onclick="switchView('funil', this)">🎯 Funil Kanban</div>
+    <div class="nav-item" onclick="switchView('agenda', this)">📅 Agenda Comercial <span class="nav-badge" id="navAgendaCount">0</span></div>
+    <div class="nav-item" onclick="switchView('comissoes', this)">💰 Controle de Comissões <span class="nav-badge" id="navComissoesCount">0</span></div>
+    <div class="nav-item" onclick="switchView('relatorios', this)">📈 Relatórios Gerenciais</div>
+    <div class="nav-item" onclick="switchView('config', this)">⚙️ Nuvem &amp; Migração</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="db-status"><span class="dot"></span> Supabase Cloud Online</div>
+    <div id="userEmailLabel" style="margin-bottom:8px;word-break:break-all;">—</div>
+    <button class="btn btn-outline btn-sm" style="width:100%;" onclick="handleLogout()">🚪 Sair da Conta</button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="globalSearch" placeholder="Buscar lead, empresa, cidade ou telefone..." oninput="handleGlobalSearch()">
+    </div>
+    <div class="top-alerts">
+      <div class="alert-pill danger" onclick="switchView('agenda')">⚠️ Atrasados: <strong id="topLate">0</strong></div>
+      <div class="alert-pill warning" onclick="switchView('agenda')">📞 Hoje: <strong id="topToday">0</strong></div>
+      <div class="alert-pill info" onclick="switchView('leads')">⏳ Parados &gt;7d: <strong id="topStale">0</strong></div>
+    </div>
+    <button class="btn btn-primary" onclick="openLeadModal()">+ Novo Lead</button>
+  </header>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="page-header">
+        <div>
+          <h2>Dashboard Comercial — CRM Pedro Ivo</h2>
+          <p>Visão executiva em tempo real na nuvem BemaSoft Automação Comercial</p>
+        </div>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimir Resumo</button>
+      </div>
+      <div class="kpi-grid" id="dashboardKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Leads por Status no Funil</h3>
+          <canvas id="chartStatus" height="190"></canvas>
+        </div>
+        <div class="card">
+          <h3>Distribuição por Produto</h3>
+          <canvas id="chartProduto" height="190"></canvas>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Origem dos Leads</h3>
+          <canvas id="chartOrigem" height="170"></canvas>
+        </div>
+        <div class="card">
+          <h3>Próximas Ligações Prioritárias</h3>
+          <div id="dashNextCalls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADS -->
+    <section id="view-leads" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Gestão Completa de Leads</h2>
+          <p>Sincronização automática em qualquer computador ou celular</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="exportCSV()">📥 Exportar Excel (CSV)</button>
+          <button class="btn btn-primary" onclick="openLeadModal()">+ Cadastrar Lead</button>
+        </div>
+      </div>
+      <div class="filters-bar">
+        <select id="fStatus" onchange="renderLeadsTable()">
+          <option value="">Todos os Status</option>
+          <option>Novo</option><option>Negociando</option><option>Proposta</option>
+          <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+        </select>
+        <select id="fProduto" onchange="renderLeadsTable()">
+          <option value="">Todos os Produtos</option>
+          <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+        </select>
+        <select id="fOrigem" onchange="renderLeadsTable()">
+          <option value="">Todas as Origens</option>
+          <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option>
+        </select>
+        <select id="fEstado" onchange="renderLeadsTable()">
+          <option value="">Todos os Estados (UF)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cadastro</th>
+              <th>Lead / Empresa</th>
+              <th>Cidade/UF</th>
+              <th>Telefone</th>
+              <th>Origem</th>
+              <th>Produto</th>
+              <th>Status</th>
+              <th>Dias s/ Contato</th>
+              <th>Próx. Contato</th>
+              <th>Prob.</th>
+              <th>Vlr. Fechamento</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FUNIL KANBAN -->
+    <section id="view-funil" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Funil de Vendas Kanban</h2>
+          <p>Arraste os cartões entre as etapas para atualizar na nuvem instantaneamente</p>
+        </div>
+      </div>
+      <div class="kanban-board" id="kanbanBoard"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section id="view-agenda" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Agenda Comercial &amp; Ligações Pendentes</h2>
+          <p>Cores por status da negociação e filtro rápido por etapa</p>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <label style="font-size:12.5px;font-weight:700;color:var(--bema-cyan-bright);">Filtrar por Status:</label>
+        <select id="agendaStatusFilter" onchange="renderAgenda()">
+          <option value="">Todos os Status</option>
+          <option value="Novo">Novo</option>
+          <option value="Negociando">Negociando</option>
+          <option value="Proposta">Proposta</option>
+          <option value="Fechado">Fechado</option>
+          <option value="Cancelado">Cancelado</option>
+          <option value="Pós-Venda">Pós-Venda</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="clearAgendaFilter()">Limpar Filtro</button>
+      </div>
+
+      <div class="status-legend">
+        <span class="status-legend-title">Legenda de Cores por Status:</span>
+        <span class="badge st-Novo">Novo</span>
+        <span class="badge st-Negociando">Negociando</span>
+        <span class="badge st-Proposta">Proposta</span>
+        <span class="badge st-Fechado">Fechado</span>
+        <span class="badge st-Cancelado">Cancelado</span>
+        <span class="badge st-Pós-Venda">Pós-Venda</span>
+      </div>
+
+      <div class="agenda-grid">
+        <div class="card">
+          <div class="cal-header">
+            <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">◀ Anterior</button>
+            <h3 id="calMonthTitle" style="margin:0;"></h3>
+            <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Próximo ▶</button>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <h3 style="color:#FCA5A5;">🚨 Ligações Atrasadas</h3>
+            <div id="agendaLateList"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <h3 style="color:#FCD34D;">📞 Compromissos de Hoje</h3>
+            <div id="agendaTodayList"></div>
+          </div>
+          <div class="card">
+            <h3 style="color:#38BDF8;">🗓️ Próximos Dias</h3>
+            <div id="agendaUpcomingList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLE DE COMISSÕES -->
+    <section id="view-comissoes" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Controle de Comissões (Fechado &amp; Pós-Venda)</h2>
+          <p>Marque os estágios recebidos via checkbox e acompanhe os totais <strong>Pagos</strong> e <strong>A Receber</strong></p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="exportCommissionsCSV()">📥 Exportar Comissões (CSV)</button>
+          <button class="btn btn-navy" onclick="window.print()">📄 Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <div class="rule-box">
+        <strong>Regras de Cálculo e Sombreamento da Linha:</strong><br>
+        • <strong>Software (1ª Mens. 100% + 2ª Mens. 50%):</strong> <span class="swatch sw-amarelo">Amarelo</span> Tudo pendente (0/2) &nbsp;|&nbsp; <span class="swatch sw-lilas">Lilás</span> 1 estágio recebido (1/2) &nbsp;|&nbsp; <span class="swatch sw-verde">Verde</span> Ambos estágios recebidos (2/2 OK).<br>
+        • <strong>Equipamentos (Comissão 3%):</strong> <span class="swatch sw-azul">Azul Claro</span> Pendente (0/1) &nbsp;|&nbsp; <span class="swatch sw-verde">Verde</span> Recebido (1/1 OK).<br>
+        • <strong>Migração BD:</strong> Sem comissão (R$ 0,00).
+      </div>
+
+      <div class="filters-bar">
+        <select id="cStatusFilter" onchange="renderCommissions()">
+          <option value="">Status: Fechado e Pós-Venda</option>
+          <option value="Fechado">Apenas Fechado</option>
+          <option value="Pós-Venda">Apenas Pós-Venda</option>
+        </select>
+        <select id="cProdutoFilter" onchange="renderCommissions()">
+          <option value="">Produto: Todos</option>
+          <option value="Software">Software</option>
+          <option value="Migração BD">Migração BD</option>
+          <option value="Equipamentos">Equipamentos</option>
+        </select>
+        <select id="cRecebimentoFilter" onchange="renderCommissions()">
+          <option value="">Recebimento: Todos</option>
+          <option value="A_RECEBER">Com Valor A Receber</option>
+          <option value="PAGO">Totalmente Pago (OK)</option>
+          <option value="PARCIAL">Parcial (1 Estágio Software)</option>
+        </select>
+      </div>
+
+      <div class="kpi-grid" id="commissionsKpis"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente / Empresa</th>
+              <th>Produto / Status</th>
+              <th>Vlr. Fechamento</th>
+              <th>1ª Mens. (100% Soft.)</th>
+              <th>2ª Mens. (50% Soft.)</th>
+              <th>Equip. (3%)</th>
+              <th>Estágios da Comissão</th>
+              <th>Pagas / A Receber</th>
+            </tr>
+          </thead>
+          <tbody id="commissionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section id="view-relatorios" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Relatórios Gerenciais em Tempo Real</h2>
+          <p>Análise por status, data, produto, cidade, estado e comparativo de permanência</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="exportCSV()">📊 Baixar Planilha CSV</button>
+          <button class="btn btn-navy" onclick="window.print()">📄 Gerar PDF / Imprimir</button>
+        </div>
+      </div>
+      <div class="filters-bar">
+        <input type="date" id="rDataIni" onchange="renderReports()">
+        <input type="date" id="rDataFim" onchange="renderReports()">
+        <select id="rProduto" onchange="renderReports()">
+          <option value="">Produto: Todos</option>
+          <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+        </select>
+        <select id="rStatus" onchange="renderReports()">
+          <option value="">Status: Todos</option>
+          <option>Novo</option><option>Negociando</option><option>Proposta</option>
+          <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+        </select>
+      </div>
+      <div class="kpi-grid" id="reportKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Comparativo de Propostas (Sem vs. Com Permanência)</h3>
+          <canvas id="chartPerm" height="180"></canvas>
+        </div>
+        <div class="card">
+          <h3>Vendas e Pipeline por Estado (UF)</h3>
+          <canvas id="chartUF" height="180"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Detalhamento por Cidade / Estado / Produto</h3>
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cidade / UF</th>
+                <th>Total Leads</th>
+                <th>Fechados</th>
+                <th>Em Aberto</th>
+                <th>Valor Sem Permanência</th>
+                <th>Valor Com Permanência</th>
+              </tr>
+            </thead>
+            <tbody id="reportCityBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES & MIGRAÇÃO -->
+    <section id="view-config" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Nuvem Supabase &amp; Importação de Dados</h2>
+          <p>Traga os dados do seu CRM Desktop para a nuvem com 1 clique</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>☁️ Migrar Dados do CRM Desktop (.JSON) ou Excel (.CSV)</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">
+            Exporte o arquivo <strong>.JSON</strong> no seu CRM Desktop (<em>Configurações &amp; Backup</em>) e importe abaixo para enviar todos os leads e status de comissão para a nuvem:
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-primary" onclick="downloadBackupJSON()">💾 Baixar Backup da Nuvem (.JSON)</button>
+            <label class="btn btn-success" style="cursor:pointer;">
+              📂 Importar Backup Desktop (.JSON)
+              <input type="file" accept=".json" style="display:none" onchange="restoreBackupJSON(event)">
+            </label>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              📥 Importar Planilha (.CSV)
+              <input type="file" accept=".csv" style="display:none" onchange="importCSV(event)">
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🛡️ Segurança &amp; Acesso Multi-Dispositivo</h3>
+          <ul style="font-size:13px;line-height:1.75;padding-left:18px;color:var(--text-secondary);">
+            <li><strong>PostgreSQL Gerenciado:</strong> Seus dados ficam protegidos no Supabase com criptografia TLS e políticas RLS vinculadas exclusivamente ao seu usuário.</li>
+            <li><strong>Acesso Universal:</strong> Acesse pelo computador da BemaSoft, notebook externo ou celular sem precisar instalar nada.</li>
+            <li><strong>Reconfigurar Chaves:</strong> Caso precise trocar o projeto Supabase, clique em <em>Sair da Conta</em> e acesse a aba <em>Conexão Supabase</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO / EDIÇÃO LEAD -->
+<div class="modal-backdrop" id="leadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Cadastrar Novo Lead</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeLeadModal()">✕</button>
+    </div>
+    <form id="leadForm" onsubmit="saveLead(event)">
+      <input type="hidden" id="leadId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Data de Cadastro</label>
+          <input type="date" id="f_data_cadastro" required>
+        </div>
+        <div class="form-group">
+          <label>Nome do Lead *</label>
+          <input type="text" id="f_nome_lead" required placeholder="Ex: João Silva">
+        </div>
+        <div class="form-group">
+          <label>Empresa do Lead *</label>
+          <input type="text" id="f_empresa" required placeholder="Ex: Supermercado Modelo">
+        </div>
+        <div class="form-group">
+          <label>Cidade *</label>
+          <input type="text" id="f_cidade" required placeholder="Ex: Mineiros">
+        </div>
+        <div class="form-group">
+          <label>Estado (UF) *</label>
+          <select id="f_estado">
+            <option>GO</option><option>MT</option><option>MS</option><option>MG</option><option>SP</option>
+            <option>DF</option><option>TO</option><option>BA</option><option>PR</option><option>SC</option>
+            <option>RS</option><option>RJ</option><option>ES</option><option>PA</option><option>MA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Telefone / WhatsApp *</label>
+          <input type="text" id="f_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+        </div>
+        <div class="form-group">
+          <label>Origem</label>
+          <select id="f_origem">
+            <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Produto</label>
+          <select id="f_produto">
+            <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f_status" onchange="toggleLossReason()">
+            <option>Novo</option><option>Negociando</option><option>Proposta</option>
+            <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Último Contato</label>
+          <input type="date" id="f_ultimo_contato">
+        </div>
+        <div class="form-group">
+          <label>Próximo Contato (Agenda)</label>
+          <input type="date" id="f_proximo_contato">
+        </div>
+        <div class="form-group">
+          <label>Probabilidade Negócio (%)</label>
+          <input type="number" id="f_probabilidade" min="0" max="100" value="30">
+        </div>
+        <div class="form-group">
+          <label>Proposta Sem Permanência (R$)</label>
+          <input type="number" step="0.01" id="f_valor_sem_perm" value="0">
+        </div>
+        <div class="form-group">
+          <label>Proposta Com Permanência (R$)</label>
+          <input type="number" step="0.01" id="f_valor_com_perm" value="0">
+        </div>
+        <div class="form-group">
+          <label>Valor de Fechamento do Negócio (R$)</label>
+          <input type="number" step="0.01" id="f_valor_fechamento" value="0">
+        </div>
+        <div class="form-group">
+          <label>Responsável Comercial</label>
+          <input type="text" id="f_responsavel" value="Pedro Ivo">
+        </div>
+        <div class="form-group span-2" id="lossReasonGroup" style="display:none;">
+          <label>Motivo de Perda / Cancelamento</label>
+          <input type="text" id="f_motivo_perda" placeholder="Ex: Preço, Concorrência, Sem orçamento no momento...">
+        </div>
+        <div class="form-group span-3">
+          <label>Observações Comerciais</label>
+          <textarea id="f_observacoes" rows="2" placeholder="Detalhes da negociação, módulos de automação, quantidade de PDVs..."></textarea>
+        </div>
+      </div>
+
+      <div class="hist-box" id="historicoSection" style="display:none;">
+        <h4 style="font-size:13px;color:var(--bema-cyan-bright);margin-bottom:8px;">📋 Histórico de Atendimento &amp; Registrar Novo Contato</h4>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <select id="h_tipo" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
+            <option>Ligação</option><option>WhatsApp</option><option>Reunião / Demo</option><option>Proposta Enviada</option>
+          </select>
+          <input type="text" id="h_desc" placeholder="Resumo do contato..." style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
+          <input type="date" id="h_prox" title="Novo próximo contato" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
+          <button type="button" class="btn btn-success btn-sm" onclick="addHistoryEntry()">+ Registrar</button>
+        </div>
+        <div id="historicoList" style="max-height:130px;overflow-y:auto;"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button type="button" class="btn btn-outline" onclick="closeLeadModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">☁️ Salvar na Nuvem</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// CONFIGURAÇÃO SUPABASE (Você pode fixar suas chaves aqui ou configurar na tela)
+// ============================================================================
+const DEFAULT_SUPABASE_URL = "";
+const DEFAULT_SUPABASE_ANON_KEY = "";
+
+let sbClient = null;
+let currentUser = null;
+let allLeads = [];
+let charts = {};
+let currentCalDate = new Date();
+const STATUS_LIST = ['Novo', 'Negociando', 'Proposta', 'Fechado', 'Cancelado', 'Pós-Venda'];
+
+const STATUS_STYLE_MAP = {
+  'Novo': { bg: 'rgba(0, 180, 240, 0.16)', fg: '#38BDF8', border: '#00B4F0' },
+  'Negociando': { bg: 'rgba(245, 158, 11, 0.16)', fg: '#FBBF24', border: '#F59E0B' },
+  'Proposta': { bg: 'rgba(139, 92, 246, 0.18)', fg: '#C4B5FD', border: '#8B5CF6' },
+  'Fechado': { bg: 'rgba(16, 185, 129, 0.18)', fg: '#34D399', border: '#10B981' },
+  'Cancelado': { bg: 'rgba(239, 68, 68, 0.18)', fg: '#FCA5A5', border: '#EF4444' },
+  'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.18)', fg: '#5EEAD4', border: '#14B8A6' }
+};
+
+function getSupabaseCreds() {
+  return {
+    url: localStorage.getItem('bema_sb_url') || DEFAULT_SUPABASE_URL,
+    key: localStorage.getItem('bema_sb_key') || DEFAULT_SUPABASE_ANON_KEY
+  };
+}
+
+function initSupabase() {
+  const { url, key } = getSupabaseCreds();
+  document.getElementById('sbUrlInput').value = url;
+  document.getElementById('sbKeyInput').value = key;
+  if (url && key && window.supabase) {
+    sbClient = window.supabase.createClient(url, key);
+    return true;
+  }
+  return false;
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabConfig').classList.toggle('active', tab === 'config');
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('supabaseConfigForm').style.display = tab === 'config' ? 'block' : 'none';
+}
+
+function saveSupabaseKeys(e) {
+  e.preventDefault();
+  localStorage.setItem('bema_sb_url', document.getElementById('sbUrlInput').value.trim());
+  localStorage.setItem('bema_sb_key', document.getElementById('sbKeyInput').value.trim());
+  initSupabase();
+  switchAuthTab('login');
+  document.getElementById('authFeedback').style.color = '#34D399';
+  document.getElementById('authFeedback').textContent = 'Conexão Supabase salva! Agora entre com seu e-mail e senha.';
+}
+
+async function checkSession() {
+  if (!initSupabase()) {
+    switchAuthTab('config');
+    return;
+  }
+  const { data: { session } } = await sbClient.auth.getSession();
+  if (session && session.user) {
+    currentUser = session.user;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('userEmailLabel').textContent = currentUser.email;
+    await loadData();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const fb = document.getElementById('authFeedback');
+  fb.style.color = '#FCA5A5';
+  if (!sbClient && !initSupabase()) {
+    fb.textContent = 'Configure primeiro a URL e a Key na aba Conexão Supabase.';
+    switchAuthTab('config');
+    return;
+  }
+  fb.textContent = 'Autenticando...';
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+  if (error) {
+    fb.textContent = 'Erro ao entrar: ' + error.message;
+    return;
+  }
+  currentUser = data.user;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('userEmailLabel').textContent = currentUser.email;
+  await loadData();
+}
+
+async function handleLogout() {
+  if (sbClient) await sbClient.auth.signOut();
+  currentUser = null;
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+function getStatusColors(status) {
+  return STATUS_STYLE_MAP[status] || { bg: 'rgba(148,163,184,0.2)', fg: '#E2E8F0', border: '#64748B' };
+}
+
+function calcCommissionBreakdown(lead) {
+  const vf = Number(lead.valor_fechamento) || 0;
+  const prod = lead.produto || '';
+  const p1 = Boolean(lead.comissao_1a_paga);
+  const p2 = Boolean(lead.comissao_2a_paga);
+  const pe = Boolean(lead.comissao_equip_paga);
+
+  if (prod === 'Software') {
+    const v1 = vf * 1.0;
+    const v2 = vf * 0.5;
+    const pago = (p1 ? v1 : 0) + (p2 ? v2 : 0);
+    const aReceber = (!p1 ? v1 : 0) + (!p2 ? v2 : 0);
+    let rowClass = 'com-row-amarelo';
+    let situacaoLabel = 'Tudo Pendente';
+    let situacaoTipo = 'A_RECEBER';
+    if (p1 && p2) {
+      rowClass = 'com-row-verde';
+      situacaoLabel = 'OK (Ambas Pagas)';
+      situacaoTipo = 'PAGO';
+    } else if (p1 || p2) {
+      rowClass = 'com-row-lilas';
+      situacaoLabel = '1 Estágio Pago';
+      situacaoTipo = 'PARCIAL';
+    }
+    const etapasMarcadas = (p1 ? 1 : 0) + (p2 ? 1 : 0);
+    return {
+      valorFechamento: vf,
+      primeiraMensalidade: v1,
+      segundaMensalidade: v2,
+      comissaoEquip: 0,
+      totalComissao: v1 + v2,
+      pago,
+      aReceber,
+      rowClass,
+      situacaoLabel,
+      situacaoTipo,
+      etapasTexto: `${etapasMarcadas}/2 estágios`,
+      regraTexto: '1ª Mens. 100% + 2ª Mens. 50%'
+    };
+  }
+
+  if (prod === 'Equipamentos') {
+    const ve = vf * 0.03;
+    const pago = pe ? ve : 0;
+    const aReceber = !pe ? ve : 0;
+    const rowClass = pe ? 'com-row-verde' : 'com-row-azul';
+    const situacaoLabel = pe ? 'OK (Recebido)' : 'Pendente';
+    const situacaoTipo = pe ? 'PAGO' : 'A_RECEBER';
+    return {
+      valorFechamento: vf,
+      primeiraMensalidade: 0,
+      segundaMensalidade: 0,
+      comissaoEquip: ve,
+      totalComissao: ve,
+      pago,
+      aReceber,
+      rowClass,
+      situacaoLabel,
+      situacaoTipo,
+      etapasTexto: `${pe ? 1 : 0}/1 estágio`,
+      regraTexto: 'Equipamentos 3%'
+    };
+  }
+
+  return {
+    valorFechamento: vf,
+    primeiraMensalidade: 0,
+    segundaMensalidade: 0,
+    comissaoEquip: 0,
+    totalComissao: 0,
+    pago: 0,
+    aReceber: 0,
+    rowClass: 'com-row-verde',
+    situacaoLabel: 'Sem Comissão (OK)',
+    situacaoTipo: 'PAGO',
+    etapasTexto: 'Sem estágios',
+    regraTexto: 'Sem comissão'
+  };
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function fmtBR(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+
+function fmtMoney(v) {
+  return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function calcDaysWithoutContact(ultimo) {
+  if (!ultimo) return 0;
+  const d1 = new Date(ultimo + 'T00:00:00');
+  const d2 = new Date(todayStr() + 'T00:00:00');
+  return Math.max(0, Math.floor((d2 - d1) / 86400000));
+}
+
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  else el.value = v;
+}
+
+function openWhatsApp(phone, nome) {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (!digits) return alert('Telefone inválido.');
+  const num = digits.startsWith('55') ? digits : '55' + digits;
+  const msg = encodeURIComponent(`Olá ${nome}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial.`);
+  window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+}
+
+async function loadData() {
+  if (!sbClient || !currentUser) return;
+  const { data: leadsData, error } = await sbClient
+    .from('leads')
+    .select('*')
+    .order('id', { ascending: false });
+
+  if (error) {
+    alert('Erro ao carregar leads do Supabase: ' + error.message);
+    return;
+  }
+
+  const { data: histData } = await sbClient
+    .from('historico')
+    .select('*')
+    .order('id', { ascending: false });
+
+  const histByLead = {};
+  (histData || []).forEach(h => {
+    if (!histByLead[h.lead_id]) histByLead[h.lead_id] = [];
+    histByLead[h.lead_id].push(h);
+  });
+
+  allLeads = (leadsData || []).map(l => ({
+    ...l,
+    historico: histByLead[l.id] || []
+  }));
+
+  updateTopMetrics();
+  populateUFFilter();
+  renderDashboard();
+  renderLeadsTable();
+  renderKanban();
+  renderAgenda();
+  renderCommissions();
+  renderReports();
+}
+
+function updateTopMetrics() {
+  const hoje = todayStr();
+  let late = 0, today = 0, stale = 0;
+  allLeads.forEach(l => {
+    const active = !['Fechado', 'Cancelado'].includes(l.status);
+    if (active && l.proximo_contato) {
+      if (l.proximo_contato < hoje) late++;
+      else if (l.proximo_contato === hoje) today++;
+    }
+    if (active && calcDaysWithoutContact(l.ultimo_contato) > 7) stale++;
+  });
+  const comCount = allLeads.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status)).length;
+  document.getElementById('navTotalLeads').textContent = allLeads.length;
+  document.getElementById('navAgendaCount').textContent = late + today;
+  document.getElementById('navComissoesCount').textContent = comCount;
+  document.getElementById('topLate').textContent = late;
+  document.getElementById('topToday').textContent = today;
+  document.getElementById('topStale').textContent = stale;
+}
+
+function populateUFFilter() {
+  const sel = document.getElementById('fEstado');
+  const cur = sel.value;
+  const ufs = [...new Set(allLeads.map(l => l.estado).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Todos os Estados (UF)</option>' + ufs.map(u => `<option value="${u}">${u}</option>`).join('');
+  sel.value = cur;
+}
+
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+}
+
+function handleGlobalSearch() {
+  switchView('leads', document.querySelectorAll('.nav-item')[1]);
+  renderLeadsTable();
+}
+
+function renderDashboard() {
+  const total = allLeads.length;
+  const neg = allLeads.filter(l => l.status === 'Negociando').length;
+  const prop = allLeads.filter(l => l.status === 'Proposta').length;
+  const fechados = allLeads.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status));
+  const conv = total ? ((fechados.length / total) * 100).toFixed(1) : '0.0';
+  const pipeline = allLeads.filter(l => ['Novo', 'Negociando', 'Proposta'].includes(l.status))
+    .reduce((s, l) => s + (Number(l.valor_com_perm) || 0), 0);
+  const ponderado = allLeads.filter(l => ['Novo', 'Negociando', 'Proposta'].includes(l.status))
+    .reduce((s, l) => s + ((Number(l.valor_com_perm) || 0) * (l.probabilidade || 0) / 100), 0);
+  const faturado = fechados.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+
+  document.getElementById('dashboardKpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-title">Total de Leads</div><div class="kpi-val">${total}</div><div class="kpi-sub">Sincronizado no Supabase</div></div>
+    <div class="kpi-card amber"><div class="kpi-title">Em Negociação / Proposta</div><div class="kpi-val">${neg + prop}</div><div class="kpi-sub">${neg} negoc. • ${prop} propostas</div></div>
+    <div class="kpi-card green"><div class="kpi-title">Vendas Fechadas / Pós-Venda</div><div class="kpi-val">${fechados.length}</div><div class="kpi-sub">Conversão: ${conv}% • Fech.: ${fmtMoney(faturado)}</div></div>
+    <div class="kpi-card purple"><div class="kpi-title">Previsão Ponderada</div><div class="kpi-val">${fmtMoney(ponderado)}</div><div class="kpi-sub">Pipeline ativo: ${fmtMoney(pipeline)}</div></div>
+  `;
+
+  const stCounts = STATUS_LIST.map(st => allLeads.filter(l => l.status === st).length);
+  const stColors = STATUS_LIST.map(st => getStatusColors(st).border);
+  renderChart('chartStatus', 'bar', STATUS_LIST, stCounts, stColors);
+
+  const prods = ['Software', 'Migração BD', 'Equipamentos'];
+  const prodCounts = prods.map(p => allLeads.filter(l => l.produto === p).length);
+  renderChart('chartProduto', 'doughnut', prods, prodCounts, ['#1D4ED8','#00B4F0','#10B981']);
+
+  const origs = ['Indicação', 'Contador', 'Instagram', 'WhatsApp'];
+  const origCounts = origs.map(o => allLeads.filter(l => l.origem === o).length);
+  renderChart('chartOrigem', 'bar', origs, origCounts, ['#0284C7','#00B4F0','#8B5CF6','#10B981'], true);
+
+  const nextList = allLeads
+    .filter(l => l.proximo_contato && !['Fechado','Cancelado'].includes(l.status))
+    .sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato))
+    .slice(0, 5);
+  document.getElementById('dashNextCalls').innerHTML = nextList.length ? nextList.map(l => {
+    const sc = getStatusColors(l.status);
+    return `
+      <div class="agenda-item" style="border-left-color:${sc.border};">
+        <div>
+          <strong>${l.nome_lead}</strong> — <span style="color:var(--text-secondary)">${l.empresa}</span>
+          <span class="badge st-${l.status}" style="margin-left:6px;">${l.status}</span><br>
+          <small style="color:var(--text-secondary)">📅 ${fmtBR(l.proximo_contato)} • ${l.produto} • ${fmtMoney(l.valor_com_perm)}</small>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-success btn-sm" onclick="openWhatsApp('${l.telefone}','${l.nome_lead}')">💬</button>
+          <button class="btn btn-outline btn-sm" onclick="openLeadModal(${l.id})">Abrir</button>
+        </div>
+      </div>
+    `;
+  }).join('') : '<p style="font-size:13px;color:var(--text-secondary)">Nenhuma ligação pendente agendada.</p>';
+}
+
+function renderChart(id, type, labels, data, colors, horizontal = false) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, {
+    type,
+    data: {
+      labels,
+      datasets: [{ label: 'Quantidade', data, backgroundColor: colors, borderRadius: 6, borderWidth: 0 }]
+    },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      plugins: { legend: { display: type === 'doughnut', labels: { color: '#CBD5E1' } } },
+      scales: type === 'doughnut' ? {} : {
+        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+      }
+    }
+  });
+}
+
+function renderLeadsTable() {
+  const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+  const fs = document.getElementById('fStatus').value;
+  const fp = document.getElementById('fProduto').value;
+  const fo = document.getElementById('fOrigem').value;
+  const fe = document.getElementById('fEstado').value;
+
+  const filtered = allLeads.filter(l => {
+    if (fs && l.status !== fs) return false;
+    if (fp && l.produto !== fp) return false;
+    if (fo && l.origem !== fo) return false;
+    if (fe && l.estado !== fe) return false;
+    if (q) {
+      const hay = `${l.nome_lead} ${l.empresa} ${l.cidade} ${l.estado} ${l.telefone}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('leadsTableBody').innerHTML = filtered.map(l => {
+    const dias = calcDaysWithoutContact(l.ultimo_contato);
+    const diasBadge = dias > 7 && !['Fechado','Cancelado'].includes(l.status)
+      ? `<span style="color:#FCA5A5;font-weight:700;">${dias}d ⚠️</span>` : `${dias}d`;
+    return `
+      <tr>
+        <td>${fmtBR(l.data_cadastro)}</td>
+        <td><strong>${l.nome_lead}</strong><br><small style="color:var(--text-secondary)">${l.empresa}</small></td>
+        <td>${l.cidade}/${l.estado}</td>
+        <td>${l.telefone}</td>
+        <td>${l.origem}</td>
+        <td>${l.produto}</td>
+        <td><span class="badge st-${l.status}">${l.status}</span></td>
+        <td>${diasBadge}</td>
+        <td>${fmtBR(l.proximo_contato)}</td>
+        <td><strong>${l.probabilidade}%</strong></td>
+        <td><strong>${fmtMoney(l.valor_fechamento)}</strong><br><small style="color:var(--text-secondary)">perm: ${fmtMoney(l.valor_com_perm)}</small></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-success btn-sm" title="WhatsApp" onclick="openWhatsApp('${l.telefone}','${l.nome_lead}')">💬</button>
+          <button class="btn btn-outline btn-sm" title="Editar" onclick="openLeadModal(${l.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" title="Excluir" onclick="deleteLead(${l.id})">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderKanban() {
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = STATUS_LIST.map(st => {
+    const items = allLeads.filter(l => l.status === st);
+    const totalVal = items.reduce((s, l) => s + (Number(l.valor_com_perm) || 0), 0);
+    const sc = getStatusColors(st);
+    return `
+      <div class="kanban-col" style="border-top:4px solid ${sc.border};" ondragover="event.preventDefault()" ondrop="dropKanban(event, '${st}')">
+        <div class="kanban-header">
+          <span class="badge st-${st}">${st} (${items.length})</span>
+          <small style="color:var(--text-secondary)">${fmtMoney(totalVal)}</small>
+        </div>
+        ${items.map(l => `
+          <div class="kanban-card border-${l.status}" draggable="true" ondragstart="dragKanban(event, ${l.id})" onclick="openLeadModal(${l.id})">
+            <h4>${l.empresa}</h4>
+            <p>${l.nome_lead} • ${l.cidade}/${l.estado}</p>
+            <div class="kanban-meta">
+              <span>${l.produto}</span>
+              <span>${fmtMoney(l.valor_com_perm)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+let draggedLeadId = null;
+function dragKanban(e, id) { draggedLeadId = id; }
+async function dropKanban(e, newStatus) {
+  e.preventDefault();
+  if (!draggedLeadId) return;
+  const lead = allLeads.find(l => l.id === draggedLeadId);
+  if (!lead || lead.status === newStatus) return;
+
+  const updates = { status: newStatus };
+  if (newStatus === 'Fechado') {
+    updates.probabilidade = 100;
+    if (!Number(lead.valor_fechamento)) {
+      updates.valor_fechamento = Number(lead.valor_com_perm || lead.valor_sem_perm || 0);
+    }
+  }
+  if (newStatus === 'Cancelado') updates.probabilidade = 0;
+
+  await sbClient.from('leads').update(updates).eq('id', lead.id);
+  await sbClient.from('historico').insert({
+    lead_id: lead.id,
+    user_id: currentUser.id,
+    data_hora: new Date().toLocaleString('pt-BR'),
+    tipo: 'Status',
+    descricao: `Status alterado de '${lead.status}' para '${newStatus}'.`
+  });
+
+  draggedLeadId = null;
+  await loadData();
+}
+
+function changeMonth(delta) {
+  currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+  renderAgenda();
+}
+
+function clearAgendaFilter() {
+  document.getElementById('agendaStatusFilter').value = '';
+  renderAgenda();
+}
+
+function renderAgenda() {
+  const statusFilter = document.getElementById('agendaStatusFilter').value;
+  const year = currentCalDate.getFullYear();
+  const month = currentCalDate.getMonth();
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('calMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const hoje = todayStr();
+
+  const filteredByStatus = allLeads.filter(l => {
+    if (!l.proximo_contato) return false;
+    if (statusFilter && l.status !== statusFilter) return false;
+    return true;
+  });
+
+  let html = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d => `<div class="cal-day-name">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell other"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const events = filteredByStatus.filter(l => l.proximo_contato === iso);
+    html += `
+      <div class="cal-cell ${iso === hoje ? 'today' : ''}">
+        <strong>${d}</strong>
+        ${events.map(ev => {
+          const sc = getStatusColors(ev.status);
+          return `
+            <div class="cal-dot" style="background:${sc.bg};color:${sc.fg};border-left-color:${sc.border};" onclick="openLeadModal(${ev.id})" title="${ev.nome_lead} - ${ev.empresa} [${ev.status}]">
+              ${ev.nome_lead} (${ev.status})
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+  document.getElementById('calendarGrid').innerHTML = html;
+
+  const activeLeads = filteredByStatus.filter(l => !['Fechado','Cancelado'].includes(l.status) || statusFilter);
+  const late = activeLeads.filter(l => l.proximo_contato < hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato));
+  const todayList = activeLeads.filter(l => l.proximo_contato === hoje);
+  const upcoming = activeLeads.filter(l => l.proximo_contato > hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato)).slice(0, 10);
+
+  const renderItem = l => {
+    const sc = getStatusColors(l.status);
+    return `
+      <div class="agenda-item" style="border-left-color:${sc.border};">
+        <div>
+          <strong>${l.nome_lead}</strong> (${l.empresa})
+          <span class="badge st-${l.status}" style="margin-left:6px;">${l.status}</span><br>
+          <small style="color:var(--text-secondary)">📅 ${fmtBR(l.proximo_contato)} • ${l.telefone} • ${fmtMoney(l.valor_com_perm)}</small>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-success btn-sm" onclick="openWhatsApp('${l.telefone}','${l.nome_lead}')">💬</button>
+          <button class="btn btn-primary btn-sm" onclick="openLeadModal(${l.id})">Registrar</button>
+        </div>
+      </div>
+    `;
+  };
+  document.getElementById('agendaLateList').innerHTML = late.length ? late.map(renderItem).join('') : '<small style="color:var(--text-secondary)">Nenhum contato atrasado.</small>';
+  document.getElementById('agendaTodayList').innerHTML = todayList.length ? todayList.map(renderItem).join('') : '<small style="color:var(--text-secondary)">Nenhuma ligação agendada para hoje.</small>';
+  document.getElementById('agendaUpcomingList').innerHTML = upcoming.length ? upcoming.map(renderItem).join('') : '<small style="color:var(--text-secondary)">Sem compromissos futuros.</small>';
+}
+
+function getFilteredCommissions() {
+  const stFilter = document.getElementById('cStatusFilter').value;
+  const prodFilter = document.getElementById('cProdutoFilter').value;
+  const recFilter = document.getElementById('cRecebimentoFilter').value;
+
+  return allLeads
+    .filter(l => ['Fechado', 'Pós-Venda'].includes(l.status))
+    .filter(l => !stFilter || l.status === stFilter)
+    .filter(l => !prodFilter || l.produto === prodFilter)
+    .map(l => ({ lead: l, calc: calcCommissionBreakdown(l) }))
+    .filter(({ calc }) => {
+      if (!recFilter) return true;
+      if (recFilter === 'A_RECEBER') return calc.aReceber > 0;
+      return calc.situacaoTipo === recFilter;
+    });
+}
+
+function renderCommissions() {
+  const rows = getFilteredCommissions();
+  const totalFech = rows.reduce((s, r) => s + r.calc.valorFechamento, 0);
+  const totalPagas = rows.reduce((s, r) => s + r.calc.pago, 0);
+  const totalAReceber = rows.reduce((s, r) => s + r.calc.aReceber, 0);
+  const totalGeral = rows.reduce((s, r) => s + r.calc.totalComissao, 0);
+
+  document.getElementById('commissionsKpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-title">Vendas Listadas</div><div class="kpi-val">${rows.length}</div><div class="kpi-sub">Fechado e Pós-Venda • Fech.: ${fmtMoney(totalFech)}</div></div>
+    <div class="kpi-card green"><div class="kpi-title">Comissões Pagas</div><div class="kpi-val">${fmtMoney(totalPagas)}</div><div class="kpi-sub">Recebimentos confirmados</div></div>
+    <div class="kpi-card amber"><div class="kpi-title">Comissões a Receber</div><div class="kpi-val">${fmtMoney(totalAReceber)}</div><div class="kpi-sub">Estágios pendentes</div></div>
+    <div class="kpi-card purple"><div class="kpi-title">Comissão Total</div><div class="kpi-val">${fmtMoney(totalGeral)}</div><div class="kpi-sub">Pagas + A Receber</div></div>
+  `;
+
+  document.getElementById('commissionsTableBody').innerHTML = rows.length ? rows.map(({ lead: l, calc }) => {
+    let controlsHtml = '';
+    if (l.produto === 'Software') {
+      controlsHtml = `
+        <div class="stage-box">
+          <label class="check-pill ${l.comissao_1a_paga ? 'checked' : ''}">
+            <input type="checkbox" ${l.comissao_1a_paga ? 'checked' : ''} onchange="toggleCommissionFlag(${l.id}, '1a', this.checked)">
+            <span>Estágio 1: 1ª Mens. (100%)</span>
+          </label>
+          <label class="check-pill ${l.comissao_2a_paga ? 'checked' : ''}">
+            <input type="checkbox" ${l.comissao_2a_paga ? 'checked' : ''} onchange="toggleCommissionFlag(${l.id}, '2a', this.checked)">
+            <span>Estágio 2: 2ª Mens. (50%)</span>
+          </label>
+          <div><span class="stage-badge">${calc.etapasTexto}</span></div>
+        </div>
+      `;
+    } else if (l.produto === 'Equipamentos') {
+      controlsHtml = `
+        <div class="stage-box">
+          <label class="check-pill ${l.comissao_equip_paga ? 'checked' : ''}">
+            <input type="checkbox" ${l.comissao_equip_paga ? 'checked' : ''} onchange="toggleCommissionFlag(${l.id}, 'equip', this.checked)">
+            <span>Estágio Único: Equip. (3%)</span>
+          </label>
+          <div><span class="stage-badge">${calc.etapasTexto}</span></div>
+        </div>
+      `;
+    } else {
+      controlsHtml = '<small style="color:var(--text-secondary)">Sem estágios de comissão</small>';
+    }
+
+    return `
+      <tr class="${calc.rowClass}">
+        <td><strong>${l.empresa}</strong><br><small style="color:var(--text-secondary)">${l.nome_lead} • ${l.cidade}/${l.estado}</small></td>
+        <td><strong>${l.produto}</strong> <span class="badge st-${l.status}" style="margin-left:4px;">${l.status}</span><br><small style="color:var(--text-secondary)">${calc.regraTexto}</small></td>
+        <td><strong>${fmtMoney(calc.valorFechamento)}</strong></td>
+        <td>${l.produto === 'Software' ? `${fmtMoney(calc.primeiraMensalidade)} ${l.comissao_1a_paga ? '<strong>(OK)</strong>' : '<em>(Pend.)</em>'}` : '—'}</td>
+        <td>${l.produto === 'Software' ? `${fmtMoney(calc.segundaMensalidade)} ${l.comissao_2a_paga ? '<strong>(OK)</strong>' : '<em>(Pend.)</em>'}` : '—'}</td>
+        <td>${l.produto === 'Equipamentos' ? `${fmtMoney(calc.comissaoEquip)} ${l.comissao_equip_paga ? '<strong>(OK)</strong>' : '<em>(Pend.)</em>'}` : '—'}</td>
+        <td>${controlsHtml}</td>
+        <td>
+          <strong>${calc.situacaoLabel}</strong><br>
+          <small style="color:var(--text-secondary)">Pago: <strong>${fmtMoney(calc.pago)}</strong> • A rec.: <strong>${fmtMoney(calc.aReceber)}</strong></small>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
+}
+
+async function toggleCommissionFlag(leadId, etapa, checked) {
+  const lead = allLeads.find(x => x.id === leadId);
+  if (!lead) return;
+  const payload = {};
+  let desc = 'Atualização de recebimento de comissão.';
+  if (etapa === '1a') {
+    payload.comissao_1a_paga = checked;
+    desc = `Estágio 1 (1ª Mensalidade Software 100%) marcado como ${checked ? 'RECEBIDO' : 'PENDENTE'}.`;
+  } else if (etapa === '2a') {
+    payload.comissao_2a_paga = checked;
+    desc = `Estágio 2 (2ª Mensalidade Software 50%) marcado como ${checked ? 'RECEBIDO' : 'PENDENTE'}.`;
+  } else if (etapa === 'equip') {
+    payload.comissao_equip_paga = checked;
+    desc = `Estágio Único (Equipamentos 3%) marcado como ${checked ? 'RECEBIDO' : 'PENDENTE'}.`;
+  }
+
+  await sbClient.from('leads').update(payload).eq('id', leadId);
+  await sbClient.from('historico').insert({
+    lead_id: leadId,
+    user_id: currentUser.id,
+    data_hora: new Date().toLocaleString('pt-BR'),
+    tipo: 'Comissão',
+    descricao: desc
+  });
+  await loadData();
+}
+
+function exportCommissionsCSV() {
+  const rows = getFilteredCommissions();
+  const headers = ['Cliente / Empresa','Produto','Status','Situacao','Valor Fechamento','1a Mens (100%)','1a Paga','2a Mens (50%)','2a Paga','Equip (3%)','Equip Paga','Comissao Paga','Comissao A Receber'];
+  const csvRows = rows.map(({ lead: l, calc }) => [
+    l.empresa, l.produto, l.status, calc.situacaoLabel,
+    calc.valorFechamento.toFixed(2).replace('.', ','),
+    calc.primeiraMensalidade.toFixed(2).replace('.', ','),
+    l.comissao_1a_paga ? 'SIM' : 'NAO',
+    calc.segundaMensalidade.toFixed(2).replace('.', ','),
+    l.comissao_2a_paga ? 'SIM' : 'NAO',
+    calc.comissaoEquip.toFixed(2).replace('.', ','),
+    l.comissao_equip_paga ? 'SIM' : 'NAO',
+    calc.pago.toFixed(2).replace('.', ','),
+    calc.aReceber.toFixed(2).replace('.', ',')
+  ]);
+  const csv = '﻿' + [headers, ...csvRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('
+');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `CRM_Pedro_Ivo_Comissoes_${todayStr()}.csv`;
+  a.click();
+}
+
+function renderReports() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const rp = document.getElementById('rProduto').value;
+  const rs = document.getElementById('rStatus').value;
+
+  const list = allLeads.filter(l => {
+    if (di && l.data_cadastro < di) return false;
+    if (df && l.data_cadastro > df) return false;
+    if (rp && l.produto !== rp) return false;
+    if (rs && l.status !== rs) return false;
+    return true;
+  });
+
+  const sumSem = list.reduce((s, l) => s + (Number(l.valor_sem_perm) || 0), 0);
+  const sumCom = list.reduce((s, l) => s + (Number(l.valor_com_perm) || 0), 0);
+  const closed = list.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+  const closedVal = closed.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+
+  document.getElementById('reportKpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-title">Leads Filtrados</div><div class="kpi-val">${list.length}</div></div>
+    <div class="kpi-card green"><div class="kpi-title">Vendas Fechadas</div><div class="kpi-val">${closed.length}</div><div class="kpi-sub">Fech.: ${fmtMoney(closedVal)}</div></div>
+    <div class="kpi-card amber"><div class="kpi-title">Total Sem Permanência</div><div class="kpi-val">${fmtMoney(sumSem)}</div></div>
+    <div class="kpi-card purple"><div class="kpi-title">Total Com Permanência</div><div class="kpi-val">${fmtMoney(sumCom)}</div></div>
+  `;
+
+  const prods = ['Software', 'Migração BD', 'Equipamentos'];
+  if (charts['chartPerm']) charts['chartPerm'].destroy();
+  charts['chartPerm'] = new Chart(document.getElementById('chartPerm').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: prods,
+      datasets: [
+        { label: 'Sem Permanência (R$)', data: prods.map(p => list.filter(l => l.produto===p).reduce((s,l)=>s+(Number(l.valor_sem_perm)||0),0)), backgroundColor: '#64748B', borderRadius: 5 },
+        { label: 'Com Permanência (R$)', data: prods.map(p => list.filter(l => l.produto===p).reduce((s,l)=>s+(Number(l.valor_com_perm)||0),0)), backgroundColor: '#00B4F0', borderRadius: 5 }
+      ]
+    },
+    options: {
+      plugins: { legend: { labels: { color: '#CBD5E1' } } },
+      scales: {
+        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+      }
+    }
+  });
+
+  const ufs = [...new Set(list.map(l => l.estado))].sort();
+  renderChart('chartUF', 'bar', ufs, ufs.map(u => list.filter(l => l.estado===u).length), '#00B4F0');
+
+  const cityMap = {};
+  list.forEach(l => {
+    const key = `${l.cidade}/${l.estado}`;
+    if (!cityMap[key]) cityMap[key] = { total: 0, fechados: 0, abertos: 0, sem: 0, com: 0 };
+    cityMap[key].total++;
+    if (['Fechado','Pós-Venda'].includes(l.status)) cityMap[key].fechados++;
+    else if (l.status !== 'Cancelado') cityMap[key].abertos++;
+    cityMap[key].sem += Number(l.valor_sem_perm) || 0;
+    cityMap[key].com += Number(l.valor_com_perm) || 0;
+  });
+  document.getElementById('reportCityBody').innerHTML = Object.entries(cityMap).map(([k, v]) => `
+    <tr>
+      <td><strong>${k}</strong></td>
+      <td>${v.total}</td>
+      <td>${v.fechados}</td>
+      <td>${v.abertos}</td>
+      <td>${fmtMoney(v.sem)}</td>
+      <td><strong>${fmtMoney(v.com)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function openLeadModal(id = null) {
+  const modal = document.getElementById('leadModal');
+  document.getElementById('leadForm').reset();
+  document.getElementById('leadId').value = id || '';
+  document.getElementById('f_data_cadastro').value = todayStr();
+  document.getElementById('f_ultimo_contato').value = todayStr();
+  document.getElementById('historicoSection').style.display = id ? 'block' : 'none';
+
+  if (id) {
+    const l = allLeads.find(x => x.id === id);
+    if (l) {
+      document.getElementById('modalTitle').textContent = `Editar Lead #${l.id} — ${l.empresa}`;
+      document.getElementById('f_data_cadastro').value = l.data_cadastro || '';
+      document.getElementById('f_nome_lead').value = l.nome_lead || '';
+      document.getElementById('f_empresa').value = l.empresa || '';
+      document.getElementById('f_cidade').value = l.cidade || '';
+      document.getElementById('f_estado').value = l.estado || 'GO';
+      document.getElementById('f_telefone').value = l.telefone || '';
+      document.getElementById('f_origem').value = l.origem || 'WhatsApp';
+      document.getElementById('f_produto').value = l.produto || 'Software';
+      document.getElementById('f_status').value = l.status || 'Novo';
+      document.getElementById('f_ultimo_contato').value = l.ultimo_contato || '';
+      document.getElementById('f_proximo_contato').value = l.proximo_contato || '';
+      document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
+      document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm ?? 0;
+      document.getElementById('f_valor_com_perm').value = l.valor_com_perm ?? 0;
+      document.getElementById('f_valor_fechamento').value = l.valor_fechamento ?? 0;
+      document.getElementById('f_responsavel').value = l.responsavel || 'Pedro Ivo';
+      document.getElementById('f_motivo_perda').value = l.motivo_perda || '';
+      document.getElementById('f_observacoes').value = l.observacoes || '';
+      renderHistoricoList(l.historico || []);
+    }
+  } else {
+    document.getElementById('modalTitle').textContent = 'Cadastrar Novo Lead — CRM Pedro Ivo';
+  }
+  toggleLossReason();
+  modal.classList.add('open');
+}
+
+function closeLeadModal() {
+  document.getElementById('leadModal').classList.remove('open');
+}
+
+function toggleLossReason() {
+  const st = document.getElementById('f_status').value;
+  document.getElementById('lossReasonGroup').style.display = st === 'Cancelado' ? 'flex' : 'none';
+}
+
+function renderHistoricoList(list) {
+  document.getElementById('historicoList').innerHTML = list.map(h => `
+    <div class="hist-item"><strong>[${h.data_hora}] ${h.tipo}:</strong> ${h.descricao}</div>
+  `).join('') || '<small style="color:var(--text-secondary)">Sem registros ainda.</small>';
+}
+
+async function addHistoryEntry() {
+  const id = Number(document.getElementById('leadId').value);
+  const desc = document.getElementById('h_desc').value.trim();
+  if (!id || !desc) return alert('Descreva o contato realizado.');
+  const novoProx = document.getElementById('h_prox').value;
+
+  await sbClient.from('historico').insert({
+    lead_id: id,
+    user_id: currentUser.id,
+    data_hora: new Date().toLocaleString('pt-BR'),
+    tipo: document.getElementById('h_tipo').value,
+    descricao: desc
+  });
+
+  const upd = { ultimo_contato: todayStr() };
+  if (novoProx) upd.proximo_contato = novoProx;
+  await sbClient.from('leads').update(upd).eq('id', id);
+
+  document.getElementById('h_desc').value = '';
+  await loadData();
+  openLeadModal(id);
+}
+
+async function saveLead(e) {
+  e.preventDefault();
+  const id = document.getElementById('leadId').value;
+  const payload = {
+    user_id: currentUser.id,
+    data_cadastro: document.getElementById('f_data_cadastro').value || todayStr(),
+    nome_lead: document.getElementById('f_nome_lead').value,
+    empresa: document.getElementById('f_empresa').value,
+    cidade: document.getElementById('f_cidade').value,
+    estado: document.getElementById('f_estado').value,
+    telefone: document.getElementById('f_telefone').value,
+    origem: document.getElementById('f_origem').value,
+    produto: document.getElementById('f_produto').value,
+    status: document.getElementById('f_status').value,
+    ultimo_contato: document.getElementById('f_ultimo_contato').value || null,
+    proximo_contato: document.getElementById('f_proximo_contato').value || null,
+    probabilidade: Number(document.getElementById('f_probabilidade').value),
+    valor_sem_perm: Number(document.getElementById('f_valor_sem_perm').value),
+    valor_com_perm: Number(document.getElementById('f_valor_com_perm').value),
+    valor_fechamento: Number(document.getElementById('f_valor_fechamento').value),
+    responsavel: document.getElementById('f_responsavel').value,
+    motivo_perda: document.getElementById('f_motivo_perda').value,
+    observacoes: document.getElementById('f_observacoes').value
+  };
+
+  if (id) {
+    await sbClient.from('leads').update(payload).eq('id', Number(id));
+    await sbClient.from('historico').insert({
+      lead_id: Number(id),
+      user_id: currentUser.id,
+      data_hora: new Date().toLocaleString('pt-BR'),
+      tipo: 'Edição',
+      descricao: 'Dados comerciais atualizados na nuvem.'
+    });
+  } else {
+    const { data: inserted } = await sbClient.from('leads').insert(payload).select().single();
+    if (inserted) {
+      await sbClient.from('historico').insert({
+        lead_id: inserted.id,
+        user_id: currentUser.id,
+        data_hora: new Date().toLocaleString('pt-BR'),
+        tipo: 'Cadastro',
+        descricao: `Lead cadastrado com status '${payload.status}'.`
+      });
+    }
+  }
+  closeLeadModal();
+  await loadData();
+}
+
+async function deleteLead(id) {
+  if (!confirm('Deseja realmente excluir este lead da nuvem?')) return;
+  await sbClient.from('leads').delete().eq('id', id);
+  await loadData();
+}
+
+function exportCSV() {
+  const headers = ['Data Cadastro','Nome Lead','Empresa','Cidade','Estado','Telefone','Origem','Produto','Status','Ultimo Contato','Proximo Contato','Dias Sem Contato','Probabilidade %','Valor Sem Permanencia','Valor Com Permanencia','Valor Fechamento'];
+  const rows = allLeads.map(l => [
+    l.data_cadastro, l.nome_lead, l.empresa, l.cidade, l.estado, l.telefone,
+    l.origem, l.produto, l.status, l.ultimo_contato, l.proximo_contato,
+    calcDaysWithoutContact(l.ultimo_contato), l.probabilidade, l.valor_sem_perm, l.valor_com_perm, l.valor_fechamento
+  ]);
+  const csv = '﻿' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('
+');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `CRM_Pedro_Ivo_Leads_${todayStr()}.csv`;
+  a.click();
+}
+
+function downloadBackupJSON() {
+  const blob = new Blob([JSON.stringify({ sistema: 'CRM Pedro Ivo', exportado_em: new Date().toISOString(), leads: allLeads }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Backup_Nuvem_CRM_Pedro_Ivo_${todayStr()}.json`;
+  a.click();
+}
+
+async function restoreBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  const data = JSON.parse(text);
+  const leads = data.leads || [];
+  if (!leads.length) return alert('Nenhum lead encontrado no JSON.');
+
+  const rows = leads.map(item => ({
+    user_id: currentUser.id,
+    data_cadastro: item.data_cadastro || todayStr(),
+    nome_lead: item.nome_lead || 'Sem Nome',
+    empresa: item.empresa || 'Não Informada',
+    cidade: item.cidade || '',
+    estado: item.estado || 'GO',
+    telefone: item.telefone || '',
+    origem: item.origem || 'WhatsApp',
+    produto: item.produto || 'Software',
+    status: item.status || 'Novo',
+    ultimo_contato: item.ultimo_contato || null,
+    proximo_contato: item.proximo_contato || null,
+    probabilidade: Number(item.probabilidade || 20),
+    valor_sem_perm: Number(item.valor_sem_perm || 0),
+    valor_com_perm: Number(item.valor_com_perm || 0),
+    valor_fechamento: Number(item.valor_fechamento || 0),
+    comissao_1a_paga: Boolean(item.comissao_1a_paga),
+    comissao_2a_paga: Boolean(item.comissao_2a_paga),
+    comissao_equip_paga: Boolean(item.comissao_equip_paga),
+    responsavel: item.responsavel || 'Pedro Ivo',
+    motivo_perda: item.motivo_perda || '',
+    observacoes: item.observacoes || ''
+  }));
+
+  const { error } = await sbClient.from('leads').insert(rows);
+  if (error) return alert('Erro na importação: ' + error.message);
+  alert(`${rows.length} leads importados para o Supabase com sucesso!`);
+  await loadData();
+}
+
+async function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  const lines = text.split(/?
+/).filter(Boolean);
+  if (lines.length < 2) return alert('Arquivo CSV vazio.');
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const rows = lines.slice(1).map(line => {
+    const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+    return {
+      user_id: currentUser.id,
+      data_cadastro: cols[0] || todayStr(),
+      nome_lead: cols[1] || 'Lead Importado',
+      empresa: cols[2] || '',
+      cidade: cols[3] || '',
+      estado: cols[4] || 'GO',
+      telefone: cols[5] || '',
+      origem: cols[6] || 'WhatsApp',
+      produto: cols[7] || 'Software',
+      status: cols[8] || 'Novo',
+      ultimo_contato: cols[9] || null,
+      proximo_contato: cols[10] || null,
+      probabilidade: Number(cols[12] || 30),
+      valor_sem_perm: Number(String(cols[13] || '0').replace(',', '.')),
+      valor_com_perm: Number(String(cols[14] || '0').replace(',', '.')),
+      valor_fechamento: Number(String(cols[15] || '0').replace(',', '.'))
+    };
+  });
+  const { error } = await sbClient.from('leads').insert(rows);
+  if (error) return alert('Erro ao importar CSV: ' + error.message);
+  alert(`${rows.length} leads importados com sucesso!`);
+  await loadData();
+}
+
+checkSession();
+</script>
+</body>
+</html>
