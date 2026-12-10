@@ -14,9 +14,12 @@
     --bg-deep: #040914;
     --bg-main: #070F1E;
     --bg-sidebar: #050B17;
+    --bg-sidebar-end: #030711;
+    --bg-topbar: rgba(12, 24, 45, 0.88);
     --bg-card: #0C182D;
     --bg-card-elevated: #11223E;
     --bg-input: #081223;
+    --bg-table-head: #081224;
     --border-subtle: rgba(148, 163, 184, 0.14);
     --border-strong: rgba(56, 189, 248, 0.34);
 
@@ -29,6 +32,9 @@
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
     --text-muted: #64748B;
+    --chart-grid: rgba(148, 163, 184, 0.08);
+    --chart-tick: #94A3B8;
+    --chart-legend: #CBD5E1;
 
     --success: #10B981;
     --warning: #F59E0B;
@@ -58,15 +64,84 @@
     --st-pos-bg: rgba(20, 184, 166, 0.18);
     --st-pos-fg: #5EEAD4;
     --st-pos-border: #14B8A6;
+
+    /* Calendário Fins de Semana & Feriados */
+    --cal-wknd-bg: rgba(148, 163, 184, 0.08);
+    --cal-wknd-border: rgba(148, 163, 184, 0.22);
+    --cal-wknd-fg: #94A3B8;
+    --cal-hol-bg: rgba(244, 63, 94, 0.16);
+    --cal-hol-border: rgba(244, 63, 94, 0.45);
+    --cal-hol-fg: #FDA4AF;
+    --cal-mun-bg: rgba(245, 158, 11, 0.18);
+    --cal-mun-border: rgba(245, 158, 11, 0.48);
+    --cal-mun-fg: #FCD34D;
+  }
+
+  body.light-theme {
+    --bg-deep: #E2E8F0;
+    --bg-main: #F1F5F9;
+    --bg-sidebar: #FFFFFF;
+    --bg-sidebar-end: #F8FAFC;
+    --bg-topbar: rgba(255, 255, 255, 0.92);
+    --bg-card: #FFFFFF;
+    --bg-card-elevated: #F8FAFC;
+    --bg-input: #F8FAFC;
+    --bg-table-head: #E2E8F0;
+    --border-subtle: rgba(15, 23, 42, 0.12);
+    --border-strong: rgba(2, 132, 199, 0.35);
+
+    --bema-cyan: #0284C7;
+    --bema-cyan-bright: #0369A1;
+    --bema-cyan-dark: #075985;
+
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --chart-grid: rgba(15, 23, 42, 0.08);
+    --chart-tick: #475569;
+    --chart-legend: #1E293B;
+
+    --cal-wknd-bg: #E2E8F0;
+    --cal-wknd-border: #CBD5E1;
+    --cal-wknd-fg: #475569;
+    --cal-hol-bg: #FFE4E6;
+    --cal-hol-border: #FDA4AF;
+    --cal-hol-fg: #BE123C;
+    --cal-mun-bg: #FEF3C7;
+    --cal-mun-border: #FCD34D;
+    --cal-mun-fg: #B45309;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg-main); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg-main); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; transition: background 0.2s, color 0.2s; }
 
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: var(--bg-deep); }
   ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 4px; }
+  body.light-theme ::-webkit-scrollbar-thumb { background: #94A3B8; }
   ::-webkit-scrollbar-thumb:hover { background: var(--bema-cyan-dark); }
+
+  /* Toast Notification System */
+  .toast-container {
+    position: fixed; bottom: 22px; right: 22px; z-index: 3500;
+    display: flex; flex-direction: column; gap: 10px; max-width: 380px; pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto; padding: 13px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; color: #FFFFFF;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.45);
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.45;
+    animation: slideInToast 0.22s ease-out;
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .toast.success { background: linear-gradient(135deg, #059669, #047857); }
+  .toast.error { background: linear-gradient(135deg, #DC2626, #B91C1C); }
+  .toast.warning { background: linear-gradient(135deg, #D97706, #B45309); }
+  .toast.info { background: linear-gradient(135deg, #0284C7, #0369A1); }
+  @keyframes slideInToast {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   .bema-mark { display: flex; align-items: center; gap: 12px; }
   .bema-icon {
@@ -91,27 +166,30 @@
     border-radius: 18px;
     padding: 32px;
     box-shadow: 0 28px 65px rgba(0,0,0,0.65), 0 0 40px rgba(0,180,240,0.12);
+    color: #F8FAFC;
   }
+  .auth-card input { background: #081223 !important; color: #F8FAFC !important; border-color: rgba(148,163,184,0.22) !important; }
   .auth-tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    background: var(--bg-deep); padding: 4px; border-radius: 10px; margin: 20px 0 18px;
-    border: 1px solid var(--border-subtle);
+    background: #040914; padding: 4px; border-radius: 10px; margin: 20px 0 18px;
+    border: 1px solid rgba(148,163,184,0.18);
   }
   .auth-tab {
     padding: 9px; text-align: center; border-radius: 7px; font-size: 13px;
-    font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: 0.15s;
+    font-weight: 600; color: #94A3B8; cursor: pointer; transition: 0.15s;
     background: transparent; border: none; width: 100%;
   }
   .auth-tab:hover { color: #FFFFFF; }
-  .auth-tab.active { background: var(--bema-cyan); color: #04101E; font-weight: 700; }
+  .auth-tab.active { background: #00B4F0; color: #04101E; font-weight: 700; }
 
   .sidebar {
-    width: 264px; background: linear-gradient(180deg, var(--bg-sidebar) 0%, #030711 100%);
+    width: 264px; background: linear-gradient(180deg, var(--bg-sidebar) 0%, var(--bg-sidebar-end) 100%);
     color: var(--text-primary); display: flex; flex-direction: column; flex-shrink: 0;
     border-right: 1px solid var(--border-subtle);
+    transition: background 0.2s, border-color 0.2s;
   }
   .brand { padding: 22px 20px; border-bottom: 1px solid var(--border-subtle); }
-  .brand-info h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; color: #FFFFFF; }
+  .brand-info h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; color: var(--text-primary); }
   .brand-info span { font-size: 11.5px; color: var(--bema-cyan-bright); display: block; margin-top: 2px; font-weight: 600; }
 
   .nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
@@ -120,32 +198,33 @@
     border-radius: 10px; color: var(--text-secondary); cursor: pointer; font-size: 13.5px; font-weight: 600;
     transition: all 0.16s ease; border: 1px solid transparent;
   }
-  .nav-item:hover { background: rgba(0, 180, 240, 0.08); color: #FFFFFF; border-color: rgba(0, 180, 240, 0.18); }
+  .nav-item:hover { background: rgba(0, 180, 240, 0.08); color: var(--text-primary); border-color: rgba(0, 180, 240, 0.22); }
   .nav-item.active {
-    background: linear-gradient(90deg, rgba(0,180,240,0.22) 0%, rgba(0,180,240,0.06) 100%);
-    color: #FFFFFF; border-color: rgba(0, 180, 240, 0.55);
-    box-shadow: 0 4px 18px rgba(0, 180, 240, 0.14);
+    background: linear-gradient(90deg, rgba(0,180,240,0.2) 0%, rgba(0,180,240,0.06) 100%);
+    color: var(--text-primary); border-color: rgba(0, 180, 240, 0.55);
+    box-shadow: 0 4px 18px rgba(0, 180, 240, 0.12);
   }
   .nav-badge {
     margin-left: auto; background: rgba(0, 180, 240, 0.18); color: var(--bema-cyan-bright);
     padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
   }
-  .nav-item.active .nav-badge { background: var(--bema-cyan); color: #04101E; }
+  .nav-item.active .nav-badge { background: var(--bema-cyan); color: #FFFFFF; }
 
   .sidebar-footer {
     padding: 15px 18px; border-top: 1px solid var(--border-subtle);
-    font-size: 11.5px; color: var(--text-secondary); background: rgba(4, 9, 20, 0.6);
+    font-size: 11.5px; color: var(--text-secondary); background: rgba(4, 9, 20, 0.12);
   }
-  .db-status { display: flex; align-items: center; gap: 7px; color: #34D399; font-weight: 700; margin-bottom: 4px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 8px #34D399; }
+  .db-status { display: flex; align-items: center; gap: 7px; color: #10B981; font-weight: 700; margin-bottom: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; }
 
   .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
   .topbar {
-    height: 66px; background: rgba(12, 24, 45, 0.88); backdrop-filter: blur(12px);
+    height: 66px; background: var(--bg-topbar); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
-    padding: 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    transition: background 0.2s;
   }
-  .search-box { flex: 1; max-width: 410px; position: relative; }
+  .search-box { flex: 1; max-width: 370px; position: relative; }
   .search-box input {
     width: 100%; padding: 9px 14px 9px 36px; border: 1px solid var(--border-subtle);
     border-radius: 10px; font-size: 13px; background: var(--bg-input); color: var(--text-primary); outline: none;
@@ -154,24 +233,30 @@
   .search-box input:focus { border-color: var(--bema-cyan); box-shadow: 0 0 0 3px rgba(0,180,240,0.16); }
   .search-box span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
 
-  .top-alerts { display: flex; align-items: center; gap: 8px; }
+  .top-alerts { display: flex; align-items: center; gap: 7px; }
   .alert-pill {
-    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; gap: 6px; border: 1px solid transparent;
-    transition: transform 0.12s;
+    padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 5px; border: 1px solid transparent;
+    transition: transform 0.12s; white-space: nowrap;
   }
   .alert-pill:hover { transform: translateY(-1px); }
   .alert-pill.danger { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
   .alert-pill.warning { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
   .alert-pill.info { background: rgba(0, 180, 240, 0.14); color: #7DD3FC; border-color: rgba(0, 180, 240, 0.35); }
 
+  body.light-theme .alert-pill.danger { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+  body.light-theme .alert-pill.warning { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+  body.light-theme .alert-pill.info { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+
   .btn {
-    padding: 9px 16px; border-radius: 9px; border: none; font-size: 13px;
+    padding: 9px 15px; border-radius: 9px; border: none; font-size: 13px;
     font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    transition: all 0.15s;
+    transition: all 0.15s; white-space: nowrap;
   }
   .btn-primary {
-    background: linear-gradient(135deg, var(--bema-cyan) 0%, #0284C7 100%);
+    background: linear-gradient(135deg, #00B4F0 0%, #0284C7 100%);
     color: #FFFFFF; box-shadow: 0 4px 14px rgba(0, 180, 240, 0.28);
   }
   .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -182,6 +267,7 @@
   .btn-success { background: #059669; color: #FFFFFF; }
   .btn-success:hover { background: #10B981; }
   .btn-danger { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); }
+  body.light-theme .btn-danger { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
   .btn-danger:hover { background: #DC2626; color: #FFFFFF; }
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
 
@@ -194,7 +280,7 @@
     margin-bottom: 22px; flex-wrap: wrap; gap: 12px;
     padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
   }
-  .page-header h2 { font-size: 21px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.3px; }
+  .page-header h2 { font-size: 21px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; }
   .page-header p { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
 
   /* KPI Cards Executive */
@@ -203,7 +289,7 @@
   .kpi-card {
     background: linear-gradient(155deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
     border: 1px solid var(--border-subtle); border-radius: 14px;
-    padding: 18px 20px; box-shadow: 0 10px 26px rgba(0,0,0,0.24);
+    padding: 18px 20px; box-shadow: 0 8px 22px rgba(0,0,0,0.14);
     border-top: 3px solid var(--bema-cyan);
     position: relative; overflow: hidden;
   }
@@ -214,9 +300,9 @@
   .kpi-title { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.6px; }
   .kpi-icon {
     width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.05); font-size: 14px;
+    background: rgba(148,163,184,0.1); font-size: 14px;
   }
-  .kpi-val { font-size: 25px; font-weight: 800; color: #FFFFFF; margin: 10px 0 4px; letter-spacing: -0.4px; }
+  .kpi-val { font-size: 25px; font-weight: 800; color: var(--text-primary); margin: 10px 0 4px; letter-spacing: -0.4px; }
   .kpi-sub { font-size: 12px; color: var(--text-secondary); }
 
   /* Dashboard Layout Grids */
@@ -226,16 +312,16 @@
 
   .card {
     background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px;
-    padding: 20px; box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
     display: flex; flex-direction: column;
   }
   .card-header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(148,163,184,0.1);
+    margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
   }
-  .card-header h3 { font-size: 14.5px; font-weight: 700; color: #FFFFFF; margin: 0; letter-spacing: -0.1px; }
+  .card-header h3 { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin: 0; letter-spacing: -0.1px; }
   .card-header span { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; }
-  .card h3 { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 14px; }
+  .card h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
   .chart-box { position: relative; width: 100%; flex: 1; min-height: 230px; }
 
   .filters-bar {
@@ -249,14 +335,18 @@
   }
   .filters-bar select:focus, .filters-bar input:focus { border-color: var(--bema-cyan); }
 
-  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.22); }
+  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th {
-    background: #081224; text-align: left; padding: 13px 14px; font-weight: 700;
+    background: var(--bg-table-head); text-align: left; padding: 13px 14px; font-weight: 700;
     color: var(--bema-cyan-bright); border-bottom: 1px solid var(--border-subtle); white-space: nowrap;
     font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px;
   }
-  td { padding: 12px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; color: var(--text-primary); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; color: var(--text-primary); }
+  tfoot td {
+    background: var(--bg-table-head); font-weight: 800; color: var(--text-primary);
+    border-top: 2px solid var(--border-strong); padding: 13px 14px;
+  }
 
   /* Linhas de Gestão de Leads com contraste por Status */
   tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.14); border-bottom-color: rgba(0, 180, 240, 0.25); }
@@ -293,20 +383,20 @@
   .check-pill {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
-    background: rgba(6, 15, 29, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    background: var(--bg-input); border: 1px solid var(--border-subtle);
     cursor: pointer; user-select: none; transition: all 0.15s;
-    color: #E2E8F0;
+    color: var(--text-primary);
   }
   .check-pill:hover { border-color: var(--bema-cyan); transform: translateY(-1px); }
   .check-pill.checked {
-    background: rgba(16, 185, 129, 0.22); border-color: #10B981; color: #FFFFFF;
+    background: rgba(16, 185, 129, 0.22); border-color: #10B981; color: var(--text-primary);
   }
   .check-pill input[type="checkbox"] {
     width: 16px; height: 16px; accent-color: #10B981; cursor: pointer; margin: 0;
   }
   .stage-badge {
     display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px;
-    font-weight: 700; background: rgba(255,255,255,0.1); color: #E2E8F0; margin-top: 2px;
+    font-weight: 700; background: rgba(148,163,184,0.16); color: var(--text-primary); margin-top: 2px;
   }
 
   .badge {
@@ -319,6 +409,13 @@
   .st-Fechado { background: rgba(16, 185, 129, 0.24); color: #6EE7B7; border-color: rgba(16,185,129,0.55); }
   .st-Cancelado { background: rgba(239, 68, 68, 0.24); color: #FECACA; border-color: rgba(239,68,68,0.55); }
   .st-Pós-Venda { background: rgba(20, 184, 166, 0.24); color: #99F6E4; border-color: rgba(20,184,166,0.55); }
+
+  body.light-theme .st-Novo { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
+  body.light-theme .st-Negociando { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+  body.light-theme .st-Proposta { background: #EDE9FE; color: #6D28D9; border-color: #C4B5FD; }
+  body.light-theme .st-Fechado { background: #D1FAE5; color: #047857; border-color: #6EE7B7; }
+  body.light-theme .st-Cancelado { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+  body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #0F766E; border-color: #5EEAD4; }
 
   .border-Novo { border-left-color: var(--st-novo-border) !important; }
   .border-Negociando { border-left-color: var(--st-neg-border) !important; }
@@ -335,16 +432,20 @@
   .status-legend-title { font-weight: 700; color: var(--bema-cyan-bright); margin-right: 4px; }
   .swatch {
     display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
-    border-radius: 6px; font-weight: 700; font-size: 11.5px; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px; font-weight: 700; font-size: 11.5px; border: 1px solid rgba(148,163,184,0.25);
   }
-  .sw-verde { background: rgba(16, 185, 129, 0.25); color: #6EE7B7; }
-  .sw-amarelo { background: rgba(245, 158, 11, 0.25); color: #FCD34D; }
-  .sw-lilas { background: rgba(139, 92, 246, 0.28); color: #DDD6FE; }
-  .sw-azul { background: rgba(0, 180, 240, 0.25); color: #7DD3FC; }
+  .sw-verde { background: rgba(16, 185, 129, 0.25); color: #34D399; }
+  .sw-amarelo { background: rgba(245, 158, 11, 0.25); color: #FBBF24; }
+  .sw-lilas { background: rgba(139, 92, 246, 0.28); color: #C4B5FD; }
+  .sw-azul { background: rgba(0, 180, 240, 0.25); color: #38BDF8; }
+  body.light-theme .sw-verde { background: #D1FAE5; color: #047857; }
+  body.light-theme .sw-amarelo { background: #FEF3C7; color: #B45309; }
+  body.light-theme .sw-lilas { background: #EDE9FE; color: #6D28D9; }
+  body.light-theme .sw-azul { background: #E0F2FE; color: #0369A1; }
 
   .kanban-board { display: grid; grid-template-columns: repeat(6, minmax(245px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 12px; }
   .kanban-col {
-    background: #081224; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px; min-height: 520px;
+    background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px; min-height: 520px;
     display: flex; flex-direction: column; gap: 10px;
   }
   .kanban-header {
@@ -352,28 +453,61 @@
     padding: 6px 8px; font-weight: 700; font-size: 13px;
   }
   .kanban-card {
-    background: var(--bg-card-elevated); border-radius: 9px; padding: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    background: var(--bg-card); border-radius: 9px; padding: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     cursor: grab; border-left: 4px solid var(--bema-cyan);
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid var(--border-subtle);
   }
   .kanban-card:hover { border-color: var(--bema-cyan); }
-  .kanban-card h4 { font-size: 13.5px; color: #FFFFFF; margin-bottom: 3px; }
+  .kanban-card h4 { font-size: 13.5px; color: var(--text-primary); margin-bottom: 3px; }
   .kanban-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
   .kanban-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--bema-cyan-bright); }
 
-  .agenda-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  /* Agenda & Calendário com Fins de Semana e Feriados */
+  .agenda-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
   .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: var(--bema-cyan-bright); padding: 6px 0; }
+  .cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: var(--bema-cyan-bright); padding: 6px 0; border-radius: 6px; }
+  .cal-day-name.wknd { background: var(--cal-wknd-bg); color: var(--cal-wknd-fg); }
+
   .cal-cell {
-    min-height: 80px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px;
+    min-height: 86px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px;
     background: var(--bg-input); font-size: 12px; color: var(--text-primary);
+    display: flex; flex-direction: column; gap: 3px;
   }
-  .cal-cell.today { border: 2px solid var(--bema-cyan); background: rgba(0, 180, 240, 0.1); }
-  .cal-cell.other { background: rgba(5, 12, 23, 0.5); color: var(--text-muted); }
+  .cal-cell.weekend {
+    background: var(--cal-wknd-bg);
+    border-color: var(--cal-wknd-border);
+  }
+  .cal-cell.holiday {
+    background: var(--cal-hol-bg);
+    border-color: var(--cal-hol-border);
+  }
+  .cal-cell.holiday-municipal {
+    background: var(--cal-mun-bg);
+    border-color: var(--cal-mun-border);
+  }
+  .cal-cell.today {
+    border: 2px solid var(--bema-cyan) !important;
+    box-shadow: 0 0 0 2px rgba(0, 180, 240, 0.18);
+  }
+  .cal-cell.other { opacity: 0.4; }
+
+  .cal-cell-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .cal-day-num { font-weight: 800; font-size: 12px; }
+  .cal-cell.weekend .cal-day-num { color: var(--cal-wknd-fg); }
+  .cal-cell.holiday .cal-day-num { color: var(--cal-hol-fg); }
+  .cal-cell.holiday-municipal .cal-day-num { color: var(--cal-mun-fg); }
+
+  .cal-hol-tag {
+    font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px;
+    line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cal-hol-tag.nat { background: rgba(244, 63, 94, 0.22); color: var(--cal-hol-fg); }
+  .cal-hol-tag.mun { background: rgba(245, 158, 11, 0.26); color: var(--cal-mun-fg); }
+
   .cal-dot {
-    margin-top: 4px; padding: 3px 6px; border-radius: 5px; font-size: 10.5px;
+    padding: 3px 6px; border-radius: 5px; font-size: 10.5px;
     font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     cursor: pointer; border-left: 3px solid transparent;
   }
@@ -390,20 +524,20 @@
   }
 
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(3, 8, 18, 0.8); backdrop-filter: blur(6px);
+    position: fixed; inset: 0; background: rgba(3, 8, 18, 0.78); backdrop-filter: blur(6px);
     display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
     background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px;
     width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; padding: 24px;
-    box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.45);
   }
   .modal-header {
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 16px;
   }
-  .modal-header h3 { color: #FFFFFF; font-size: 17px; }
+  .modal-header h3 { color: var(--text-primary); font-size: 17px; }
   .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .form-group { display: flex; flex-direction: column; gap: 5px; }
   .form-group.span-2 { grid-column: span 2; }
@@ -416,7 +550,7 @@
   .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--bema-cyan); }
 
   .hist-box { margin-top: 16px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; }
-  .hist-item { font-size: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.2); color: var(--text-secondary); }
+  .hist-item { font-size: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border-subtle); color: var(--text-secondary); }
   .hist-item strong { color: var(--bema-cyan-bright); }
   .hist-item:last-child { border-bottom: none; }
 
@@ -434,6 +568,8 @@
 </head>
 <body>
 
+<div class="toast-container" id="toastContainer"></div>
+
 <div class="auth-screen" id="authScreen">
   <div class="auth-card">
     <div class="bema-mark">
@@ -446,7 +582,7 @@
       </div>
       <div>
         <h2 style="font-size:19px;font-weight:800;color:#FFFFFF;">CRM Pedro Ivo</h2>
-        <span style="font-size:12px;color:var(--bema-cyan-bright);font-weight:600;">BemaSoft Automação Comercial • Nuvem</span>
+        <span style="font-size:12px;color:#38BDF8;font-weight:600;">BemaSoft Automação Comercial • Nuvem</span>
       </div>
     </div>
 
@@ -457,11 +593,11 @@
 
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group" style="margin-bottom:12px;">
-        <label>E-mail de Acesso</label>
+        <label style="color:#38BDF8;">E-mail de Acesso</label>
         <input type="email" id="authEmail" required placeholder="pedroivo@bemasoft.com.br">
       </div>
       <div class="form-group" style="margin-bottom:16px;">
-        <label>Senha</label>
+        <label style="color:#38BDF8;">Senha</label>
         <input type="password" id="authPassword" required placeholder="••••••••">
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:14px;">🔐 Acessar Sistema na Nuvem</button>
@@ -469,15 +605,15 @@
     </form>
 
     <form id="supabaseConfigForm" style="display:none;" onsubmit="saveSupabaseKeys(event)">
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">
+      <p style="font-size:12px;color:#94A3B8;margin-bottom:12px;line-height:1.5;">
         Cole abaixo a <strong>Project URL</strong> e a <strong>anon public / publishable key</strong> do seu projeto gratuito no Supabase (<em>Settings → API</em>):
       </p>
       <div class="form-group" style="margin-bottom:10px;">
-        <label>Supabase Project URL</label>
+        <label style="color:#38BDF8;">Supabase Project URL</label>
         <input type="url" id="sbUrlInput" required placeholder="https://seuprojeto.supabase.co">
       </div>
       <div class="form-group" style="margin-bottom:14px;">
-        <label>Supabase Anon / Publishable Key</label>
+        <label style="color:#38BDF8;">Supabase Anon / Publishable Key</label>
         <input type="text" id="sbKeyInput" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6... ou sb_publishable_...">
       </div>
       <button type="submit" class="btn btn-success" style="width:100%;padding:10px;">💾 Salvar Conexão e Voltar ao Login</button>
@@ -528,7 +664,10 @@
       <div class="alert-pill warning" onclick="switchView('agenda')">📞 Hoje: <strong id="topToday">0</strong></div>
       <div class="alert-pill info" onclick="switchView('leads')">⏳ Parados &gt;7d: <strong id="topStale">0</strong></div>
     </div>
-    <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Novo Lead</button>
+    <div class="top-actions">
+      <button type="button" class="btn btn-outline" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar entre tema escuro e claro">☀️ Tema Claro</button>
+      <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Novo Lead</button>
+    </div>
   </header>
 
   <div class="content">
@@ -624,6 +763,7 @@
         <select id="fEstado" onchange="renderLeadsTable()">
           <option value="">Todos os Estados (UF)</option>
         </select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearLeadsFilters()">Limpar Filtros</button>
       </div>
 
       <div class="table-wrap">
@@ -645,6 +785,7 @@
             </tr>
           </thead>
           <tbody id="leadsTableBody"></tbody>
+          <tfoot id="leadsTableFoot"></tfoot>
         </table>
       </div>
     </section>
@@ -665,7 +806,7 @@
       <div class="page-header">
         <div>
           <h2>Agenda Comercial &amp; Ligações Pendentes</h2>
-          <p>Cores por status da negociação e filtro rápido por etapa</p>
+          <p>Calendário com destaque para fins de semana, feriados nacionais e aniversários de Mineiros/GO e Jataí/GO</p>
         </div>
       </div>
 
@@ -684,13 +825,16 @@
       </div>
 
       <div class="status-legend">
-        <span class="status-legend-title">Legenda de Cores por Status:</span>
+        <span class="status-legend-title">Legenda:</span>
         <span class="badge st-Novo">Novo</span>
         <span class="badge st-Negociando">Negociando</span>
         <span class="badge st-Proposta">Proposta</span>
         <span class="badge st-Fechado">Fechado</span>
         <span class="badge st-Cancelado">Cancelado</span>
         <span class="badge st-Pós-Venda">Pós-Venda</span>
+        <span class="swatch" style="background:var(--cal-wknd-bg);color:var(--cal-wknd-fg);">Sáb / Dom</span>
+        <span class="swatch" style="background:var(--cal-hol-bg);color:var(--cal-hol-fg);">Feriado Nacional</span>
+        <span class="swatch" style="background:var(--cal-mun-bg);color:var(--cal-mun-fg);">Aniv. Mineiros / Jataí</span>
       </div>
 
       <div class="agenda-grid">
@@ -704,15 +848,15 @@
         </div>
         <div>
           <div class="card" style="margin-bottom:14px;">
-            <h3 style="color:#FCA5A5;">🚨 Ligações Atrasadas</h3>
+            <h3 style="color:#EF4444;">🚨 Ligações Atrasadas</h3>
             <div id="agendaLateList"></div>
           </div>
           <div class="card" style="margin-bottom:14px;">
-            <h3 style="color:#FCD34D;">📞 Compromissos de Hoje</h3>
+            <h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3>
             <div id="agendaTodayList"></div>
           </div>
           <div class="card">
-            <h3 style="color:#38BDF8;">🗓️ Próximos Dias</h3>
+            <h3 style="color:var(--bema-cyan-bright);">🗓️ Próximos Dias</h3>
             <div id="agendaUpcomingList"></div>
           </div>
         </div>
@@ -761,6 +905,16 @@
 
       <div class="kpi-grid" id="commissionsKpis"></div>
 
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <h3>Comissões Pagas vs. A Receber por Produto</h3>
+          <span>Comparativo financeiro dos recebimentos</span>
+        </div>
+        <div class="chart-box" style="min-height:210px;">
+          <canvas id="chartComissoes"></canvas>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -805,6 +959,7 @@
           <option>Novo</option><option>Negociando</option><option>Proposta</option>
           <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
         </select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearReportFilters()">Limpar Filtros</button>
       </div>
 
       <div class="kpi-grid-3" id="reportKpis"></div>
@@ -813,7 +968,7 @@
         <div class="card">
           <div class="card-header">
             <h3>Total de Vendas Fechadas por Mês</h3>
-            <span>Evolução mensal (R$)</span>
+            <span>Por data de fechamento (ou cadastro)</span>
           </div>
           <div class="chart-box">
             <canvas id="chartVendasMes"></canvas>
@@ -943,7 +1098,7 @@
         </div>
         <div class="form-group">
           <label>Status</label>
-          <select id="f_status" onchange="toggleLossReason()">
+          <select id="f_status" onchange="handleStatusChangeInModal()">
             <option>Novo</option><option>Negociando</option><option>Proposta</option>
             <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
           </select>
@@ -955,6 +1110,10 @@
         <div class="form-group">
           <label>Próximo Contato (Agenda)</label>
           <input type="date" id="f_proximo_contato">
+        </div>
+        <div class="form-group">
+          <label>Data de Fechamento</label>
+          <input type="date" id="f_data_fechamento" title="Preenchida automaticamente ao fechar ou editável manualmente">
         </div>
         <div class="form-group">
           <label>Probabilidade Negócio (%)</label>
@@ -976,7 +1135,7 @@
           <label>Responsável Comercial</label>
           <input type="text" id="f_responsavel" value="Pedro Ivo">
         </div>
-        <div class="form-group span-2" id="lossReasonGroup" style="display:none;">
+        <div class="form-group span-3" id="lossReasonGroup" style="display:none;">
           <label>Motivo de Perda / Cancelamento</label>
           <input type="text" id="f_motivo_perda" placeholder="Ex: Preço, Concorrência, Sem orçamento no momento...">
         </div>
@@ -989,11 +1148,11 @@
       <div class="hist-box" id="historicoSection" style="display:none;">
         <h4 style="font-size:13px;color:var(--bema-cyan-bright);margin-bottom:8px;">📋 Histórico de Atendimento &amp; Registrar Novo Contato</h4>
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <select id="h_tipo" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
+          <select id="h_tipo" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);">
             <option>Ligação</option><option>WhatsApp</option><option>Reunião / Demo</option><option>Proposta Enviada</option>
           </select>
-          <input type="text" id="h_desc" placeholder="Resumo do contato..." style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
-          <input type="date" id="h_prox" title="Novo próximo contato" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:#fff;">
+          <input type="text" id="h_desc" placeholder="Resumo do contato..." style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);">
+          <input type="date" id="h_prox" title="Novo próximo contato" style="padding:7px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);">
           <button type="button" class="btn btn-success btn-sm" onclick="addHistoryEntry()">+ Registrar</button>
         </div>
         <div id="historicoList" style="max-height:130px;overflow-y:auto;"></div>
@@ -1016,6 +1175,7 @@ let currentUser = null;
 let allLeads = [];
 let charts = {};
 let currentCalDate = new Date();
+let hasDataFechamentoCol = true;
 const STATUS_LIST = ['Novo', 'Negociando', 'Proposta', 'Fechado', 'Cancelado', 'Pós-Venda'];
 
 const STATUS_STYLE_MAP = {
@@ -1026,6 +1186,106 @@ const STATUS_STYLE_MAP = {
   'Cancelado': { bg: 'rgba(239, 68, 68, 0.18)', fg: '#FCA5A5', border: '#EF4444' },
   'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.18)', fg: '#5EEAD4', border: '#14B8A6' }
 };
+
+/* Sistema de Toast / Notificações */
+function notify(message, type = 'info', duration = 4200) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><div>${message}</div>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(10px)';
+    toast.style.transition = 'all 0.2s ease';
+    setTimeout(() => toast.remove(), 220);
+  }, duration);
+}
+
+/* Alternância de Tema Escuro / Claro em Tempo Real */
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light-theme', isLight);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.innerHTML = isLight ? '🌙 Tema Escuro' : '☀️ Tema Claro';
+  }
+  localStorage.setItem('bema_crm_theme', isLight ? 'light' : 'dark');
+  if (allLeads.length > 0 || Object.keys(charts).length > 0) {
+    renderDashboard();
+    renderCommissions();
+    renderReports();
+  }
+}
+
+function toggleTheme() {
+  const isCurrentlyLight = document.body.classList.contains('light-theme');
+  applyTheme(isCurrentlyLight ? 'dark' : 'light');
+  notify(`Tema ${isCurrentlyLight ? 'Escuro' : 'Claro'} ativado.`, 'info', 2000);
+}
+
+/* Cálculo de Páscoa & Feriados Nacionais + Municipais (Mineiros/GO e Jataí/GO) */
+function getEasterDate(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+function addDaysISO(dateObj, days) {
+  const d = new Date(dateObj.getTime());
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getHolidaysForYear(year) {
+  const map = {};
+  const addHol = (iso, name, type = 'nat') => {
+    if (!map[iso]) map[iso] = [];
+    map[iso].push({ name, type });
+  };
+
+  // Feriados Nacionais Fixos
+  addHol(`${year}-01-01`, 'Confraternização Universal', 'nat');
+  addHol(`${year}-04-21`, 'Tiradentes', 'nat');
+  addHol(`${year}-05-01`, 'Dia do Trabalho', 'nat');
+  addHol(`${year}-09-07`, 'Independência do Brasil', 'nat');
+  addHol(`${year}-10-12`, 'Nossa Sra. Aparecida', 'nat');
+  addHol(`${year}-11-02`, 'Finados', 'nat');
+  addHol(`${year}-11-15`, 'Proclamação da República', 'nat');
+  addHol(`${year}-11-20`, 'Consciência Negra', 'nat');
+  addHol(`${year}-12-25`, 'Natal', 'nat');
+
+  // Feriados Móveis (baseados na Páscoa)
+  const easter = getEasterDate(year);
+  addHol(addDaysISO(easter, -48), 'Segunda de Carnaval', 'nat');
+  addHol(addDaysISO(easter, -47), 'Carnaval', 'nat');
+  addHol(addDaysISO(easter, -2), 'Sexta-Feira Santa', 'nat');
+  addHol(addDaysISO(easter, 0), 'Páscoa', 'nat');
+  addHol(addDaysISO(easter, 60), 'Corpus Christi', 'nat');
+
+  // Aniversários Municipais Solicitados
+  addHol(`${year}-05-31`, 'Aniversário de Jataí/GO', 'mun');
+  addHol(`${year}-10-31`, 'Aniversário de Mineiros/GO', 'mun');
+
+  return map;
+}
 
 function getSupabaseCreds() {
   return {
@@ -1060,14 +1320,19 @@ function saveSupabaseKeys(e) {
   switchAuthTab('login');
   document.getElementById('authFeedback').style.color = '#34D399';
   document.getElementById('authFeedback').textContent = 'Conexão Supabase salva! Agora entre com seu e-mail e senha.';
+  notify('Credenciais do Supabase salvas no navegador.', 'success');
 }
 
 async function checkSession() {
+  applyTheme(localStorage.getItem('bema_crm_theme') || 'dark');
   if (!initSupabase()) {
     switchAuthTab('config');
     return;
   }
-  const { data: { session } } = await sbClient.auth.getSession();
+  const { data: { session }, error } = await sbClient.auth.getSession();
+  if (error) {
+    notify('Erro ao verificar sessão: ' + error.message, 'error');
+  }
   if (session && session.user) {
     currentUser = session.user;
     document.getElementById('authScreen').style.display = 'none';
@@ -1093,11 +1358,13 @@ async function handleLogin(e) {
   const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
   if (error) {
     fb.textContent = 'Erro ao entrar: ' + error.message;
+    notify('Falha no login: ' + error.message, 'error');
     return;
   }
   currentUser = data.user;
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('userEmailLabel').textContent = currentUser.email;
+  notify('Bem-vindo de volta, ' + currentUser.email, 'success');
   await loadData();
 }
 
@@ -1105,6 +1372,7 @@ async function handleLogout() {
   if (sbClient) await sbClient.auth.signOut();
   currentUser = null;
   document.getElementById('authScreen').style.display = 'flex';
+  notify('Sessão encerrada.', 'info');
 }
 
 function getStatusColors(status) {
@@ -1221,7 +1489,7 @@ function maskPhone(el) {
 
 function openWhatsApp(phone, nome) {
   const digits = (phone || '').replace(/\D/g, '');
-  if (!digits) return alert('Telefone inválido.');
+  if (!digits) return notify('Telefone inválido para WhatsApp.', 'warning');
   const num = digits.startsWith('55') ? digits : '55' + digits;
   const msg = encodeURIComponent(`Olá ${nome}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial.`);
   window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
@@ -1235,14 +1503,22 @@ async function loadData() {
     .order('id', { ascending: false });
 
   if (error) {
-    alert('Erro ao carregar leads do Supabase: ' + error.message);
+    notify('Erro ao carregar leads do Supabase: ' + error.message, 'error', 6000);
     return;
   }
 
-  const { data: histData } = await sbClient
+  if (leadsData && leadsData.length > 0 && !('data_fechamento' in leadsData[0])) {
+    hasDataFechamentoCol = false;
+  }
+
+  const { data: histData, error: histErr } = await sbClient
     .from('historico')
     .select('*')
     .order('id', { ascending: false });
+
+  if (histErr) {
+    notify('Aviso ao carregar histórico: ' + histErr.message, 'warning');
+  }
 
   const histByLead = {};
   (histData || []).forEach(h => {
@@ -1376,36 +1652,50 @@ function renderDashboard() {
   }).join('') : '<p style="font-size:13px;color:var(--text-secondary)">Nenhuma ligação pendente agendada.</p>';
 }
 
-function renderChart(id, type, labels, data, colors, horizontal = false, isCurrency = false) {
+function getChartThemeTokens() {
+  const styles = getComputedStyle(document.body);
+  return {
+    tick: styles.getPropertyValue('--chart-tick').trim() || '#94A3B8',
+    grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.08)',
+    legend: styles.getPropertyValue('--chart-legend').trim() || '#CBD5E1'
+  };
+}
+
+function renderChart(id, type, labels, datasetsOrData, colors, horizontal = false, isCurrency = false) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
   if (charts[id]) charts[id].destroy();
-  const ctx = document.getElementById(id).getContext('2d');
+  const ctx = canvas.getContext('2d');
+  const tokens = getChartThemeTokens();
+
+  const isMultiDataset = Array.isArray(datasetsOrData) && datasetsOrData.length > 0 && typeof datasetsOrData[0] === 'object';
+  const datasets = isMultiDataset ? datasetsOrData : [{
+    label: isCurrency ? 'Valor (R$)' : 'Quantidade',
+    data: datasetsOrData,
+    backgroundColor: colors,
+    borderRadius: 6,
+    borderWidth: 0
+  }];
+
   charts[id] = new Chart(ctx, {
     type,
-    data: {
-      labels,
-      datasets: [{
-        label: isCurrency ? 'Valor (R$)' : 'Quantidade',
-        data,
-        backgroundColor: colors,
-        borderRadius: 6,
-        borderWidth: 0
-      }]
-    },
+    data: { labels, datasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       indexAxis: horizontal ? 'y' : 'x',
       plugins: {
         legend: {
-          display: type === 'doughnut',
+          display: type === 'doughnut' || isMultiDataset,
           position: 'bottom',
-          labels: { color: '#CBD5E1', padding: 14, font: { size: 12 } }
+          labels: { color: tokens.legend, padding: 14, font: { size: 12, weight: '600' } }
         },
         tooltip: {
           callbacks: {
             label: function(context) {
               const val = context.raw || 0;
-              return isCurrency ? ` ${fmtMoney(val)}` : ` ${val}`;
+              const prefix = context.dataset.label ? `${context.dataset.label}: ` : '';
+              return isCurrency ? ` ${prefix}${fmtMoney(val)}` : ` ${prefix}${val}`;
             }
           }
         }
@@ -1413,29 +1703,38 @@ function renderChart(id, type, labels, data, colors, horizontal = false, isCurre
       scales: type === 'doughnut' ? {} : {
         x: {
           ticks: {
-            color: '#94A3B8',
+            color: tokens.tick,
             callback: function(value) {
               if (horizontal && isCurrency) return fmtMoney(value);
               return this.getLabelForValue(value);
             }
           },
-          grid: { color: 'rgba(148,163,184,0.08)' }
+          grid: { color: tokens.grid }
         },
         y: {
           beginAtZero: true,
           ticks: {
             precision: isCurrency ? 2 : 0,
-            color: '#94A3B8',
+            color: tokens.tick,
             callback: function(value) {
               if (!horizontal && isCurrency) return fmtMoney(value);
               return horizontal ? this.getLabelForValue(value) : value;
             }
           },
-          grid: { color: 'rgba(148,163,184,0.08)' }
+          grid: { color: tokens.grid }
         }
       }
     }
   });
+}
+
+function clearLeadsFilters() {
+  document.getElementById('globalSearch').value = '';
+  document.getElementById('fStatus').value = '';
+  document.getElementById('fProduto').value = '';
+  document.getElementById('fOrigem').value = '';
+  document.getElementById('fEstado').value = '';
+  renderLeadsTable();
 }
 
 function renderLeadsTable() {
@@ -1457,10 +1756,10 @@ function renderLeadsTable() {
     return true;
   });
 
-  document.getElementById('leadsTableBody').innerHTML = filtered.map(l => {
+  document.getElementById('leadsTableBody').innerHTML = filtered.length ? filtered.map(l => {
     const dias = calcDaysWithoutContact(l.ultimo_contato);
     const diasBadge = dias > 7 && !['Fechado','Cancelado'].includes(l.status)
-      ? `<span style="color:#FCA5A5;font-weight:700;">${dias}d ⚠️</span>` : `${dias}d`;
+      ? `<span style="color:#EF4444;font-weight:700;">${dias}d ⚠️</span>` : `${dias}d`;
     const rowStatusClass = `lead-row-${l.status}`;
     return `
       <tr class="${rowStatusClass}">
@@ -1482,7 +1781,21 @@ function renderLeadsTable() {
         </td>
       </tr>
     `;
-  }).join('');
+  }).join('') : '<tr><td colspan="12" style="text-align:center;color:var(--text-secondary);padding:22px;">Nenhum lead encontrado para os filtros selecionados.</td></tr>';
+
+  const totalFechFiltrado = filtered.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const mediaProb = filtered.length
+    ? (filtered.reduce((s, l) => s + (Number(l.probabilidade) || 0), 0) / filtered.length).toFixed(0)
+    : 0;
+
+  document.getElementById('leadsTableFoot').innerHTML = `
+    <tr>
+      <td colspan="9">Total do Recorte Filtrado: <strong>${filtered.length}</strong> lead(s)</td>
+      <td>Média: ${mediaProb}%</td>
+      <td>${fmtMoney(totalFechFiltrado)}</td>
+      <td></td>
+    </tr>
+  `;
 }
 
 function renderKanban() {
@@ -1526,10 +1839,18 @@ async function dropKanban(e, newStatus) {
     if (!Number(lead.valor_fechamento)) {
       updates.valor_fechamento = Number(lead.valor_com_perm || lead.valor_sem_perm || 0);
     }
+    if (hasDataFechamentoCol && !lead.data_fechamento) {
+      updates.data_fechamento = todayStr();
+    }
   }
   if (newStatus === 'Cancelado') updates.probabilidade = 0;
 
-  await sbClient.from('leads').update(updates).eq('id', lead.id);
+  const { error: updErr } = await sbClient.from('leads').update(updates).eq('id', lead.id);
+  if (updErr) {
+    notify('Erro ao mover card no Kanban: ' + updErr.message, 'error');
+    return;
+  }
+
   await sbClient.from('historico').insert({
     lead_id: lead.id,
     user_id: currentUser.id,
@@ -1538,6 +1859,7 @@ async function dropKanban(e, newStatus) {
     descricao: `Status alterado de '${lead.status}' para '${newStatus}'.`
   });
 
+  notify(`Lead "${lead.empresa}" movido para ${newStatus}.`, 'success', 2600);
   draggedLeadId = null;
   await loadData();
 }
@@ -1562,6 +1884,7 @@ function renderAgenda() {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const hoje = todayStr();
+  const holidaysMap = getHolidaysForYear(year);
 
   const filteredByStatus = allLeads.filter(l => {
     if (!l.proximo_contato) return false;
@@ -1569,15 +1892,46 @@ function renderAgenda() {
     return true;
   });
 
-  let html = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d => `<div class="cal-day-name">${d}</div>`).join('');
-  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell other"></div>`;
+  const dayHeaders = [
+    { label: 'Dom', wknd: true },
+    { label: 'Seg', wknd: false },
+    { label: 'Ter', wknd: false },
+    { label: 'Qua', wknd: false },
+    { label: 'Qui', wknd: false },
+    { label: 'Sex', wknd: false },
+    { label: 'Sáb', wknd: true }
+  ];
+  let html = dayHeaders.map(d => `<div class="cal-day-name ${d.wknd ? 'wknd' : ''}">${d.label}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) {
+    const isWkndEmpty = i === 0 || i === 6;
+    html += `<div class="cal-cell other ${isWkndEmpty ? 'weekend' : ''}"></div>`;
+  }
 
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(year, month, d).getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const dayHolidays = holidaysMap[iso] || [];
+    const hasMunicipal = dayHolidays.some(h => h.type === 'mun');
+    const hasNational = dayHolidays.some(h => h.type === 'nat');
+
+    let extraClass = '';
+    if (hasMunicipal) extraClass = 'holiday-municipal';
+    else if (hasNational) extraClass = 'holiday';
+    else if (isWeekend) extraClass = 'weekend';
+
     const events = filteredByStatus.filter(l => l.proximo_contato === iso);
+    const holBadgesHtml = dayHolidays.map(h => `
+      <div class="cal-hol-tag ${h.type}" title="${h.name}">🎉 ${h.name}</div>
+    `).join('');
+
     html += `
-      <div class="cal-cell ${iso === hoje ? 'today' : ''}">
-        <strong>${d}</strong>
+      <div class="cal-cell ${extraClass} ${iso === hoje ? 'today' : ''}">
+        <div class="cal-cell-top">
+          <span class="cal-day-num">${d}</span>
+          ${isWeekend && !dayHolidays.length ? '<small style="font-size:9.5px;color:var(--cal-wknd-fg);">FDS</small>' : ''}
+        </div>
+        ${holBadgesHtml}
         ${events.map(ev => {
           const sc = getStatusColors(ev.status);
           return `
@@ -1648,6 +2002,15 @@ function renderCommissions() {
     <div class="kpi-card purple"><div class="kpi-title">Comissão Total</div><div class="kpi-val">${fmtMoney(totalGeral)}</div><div class="kpi-sub">Pagas + A Receber</div></div>
   `;
 
+  // Gráfico Comissões Pagas vs. A Receber por Produto
+  const comProds = ['Software', 'Equipamentos'];
+  const pagasPorProd = comProds.map(p => rows.filter(r => r.lead.produto === p).reduce((s, r) => s + r.calc.pago, 0));
+  const receberPorProd = comProds.map(p => rows.filter(r => r.lead.produto === p).reduce((s, r) => s + r.calc.aReceber, 0));
+  renderChart('chartComissoes', 'bar', comProds, [
+    { label: 'Comissões Pagas (R$)', data: pagasPorProd, backgroundColor: '#10B981', borderRadius: 6 },
+    { label: 'Comissões A Receber (R$)', data: receberPorProd, backgroundColor: '#F59E0B', borderRadius: 6 }
+  ], null, false, true);
+
   document.getElementById('commissionsTableBody').innerHTML = rows.length ? rows.map(({ lead: l, calc }) => {
     let controlsHtml = '';
     if (l.produto === 'Software') {
@@ -1712,7 +2075,12 @@ async function toggleCommissionFlag(leadId, etapa, checked) {
     desc = `Estágio Único (Equipamentos 3%) marcado como ${checked ? 'RECEBIDO' : 'PENDENTE'}.`;
   }
 
-  await sbClient.from('leads').update(payload).eq('id', leadId);
+  const { error } = await sbClient.from('leads').update(payload).eq('id', leadId);
+  if (error) {
+    notify('Erro ao salvar status da comissão: ' + error.message, 'error');
+    return;
+  }
+
   await sbClient.from('historico').insert({
     lead_id: leadId,
     user_id: currentUser.id,
@@ -1720,6 +2088,7 @@ async function toggleCommissionFlag(leadId, etapa, checked) {
     tipo: 'Comissão',
     descricao: desc
   });
+  notify(desc, 'success', 2800);
   await loadData();
 }
 
@@ -1746,6 +2115,14 @@ function exportCommissionsCSV() {
   a.click();
 }
 
+function clearReportFilters() {
+  document.getElementById('rDataIni').value = '';
+  document.getElementById('rDataFim').value = '';
+  document.getElementById('rProduto').value = '';
+  document.getElementById('rStatus').value = '';
+  renderReports();
+}
+
 function renderReports() {
   const di = document.getElementById('rDataIni').value;
   const df = document.getElementById('rDataFim').value;
@@ -1753,8 +2130,9 @@ function renderReports() {
   const rs = document.getElementById('rStatus').value;
 
   const list = allLeads.filter(l => {
-    if (di && l.data_cadastro < di) return false;
-    if (df && l.data_cadastro > df) return false;
+    const refDate = l.data_fechamento || l.data_cadastro;
+    if (di && refDate < di) return false;
+    if (df && refDate > df) return false;
     if (rp && l.produto !== rp) return false;
     if (rs && l.status !== rs) return false;
     return true;
@@ -1782,11 +2160,11 @@ function renderReports() {
     </div>
   `;
 
-  // Gráfico 1: Total de Vendas Fechadas por Mês
+  // Gráfico 1: Total de Vendas Fechadas por Mês (usa data_fechamento com fallback para data_cadastro)
   const monthMap = {};
   closed.forEach(l => {
-    const dt = l.data_cadastro || todayStr();
-    const ym = dt.slice(0, 7); // YYYY-MM
+    const dt = l.data_fechamento || l.data_cadastro || todayStr();
+    const ym = dt.slice(0, 7);
     if (!monthMap[ym]) monthMap[ym] = 0;
     monthMap[ym] += Number(l.valor_fechamento) || 0;
   });
@@ -1833,6 +2211,7 @@ function openLeadModal(id = null) {
   document.getElementById('leadId').value = id || '';
   document.getElementById('f_data_cadastro').value = todayStr();
   document.getElementById('f_ultimo_contato').value = todayStr();
+  document.getElementById('f_data_fechamento').value = '';
   document.getElementById('historicoSection').style.display = id ? 'block' : 'none';
 
   if (id) {
@@ -1850,6 +2229,7 @@ function openLeadModal(id = null) {
       document.getElementById('f_status').value = l.status || 'Novo';
       document.getElementById('f_ultimo_contato').value = l.ultimo_contato || '';
       document.getElementById('f_proximo_contato').value = l.proximo_contato || '';
+      document.getElementById('f_data_fechamento').value = l.data_fechamento || '';
       document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
       document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm ?? 0;
       document.getElementById('f_valor_com_perm').value = l.valor_com_perm ?? 0;
@@ -1870,6 +2250,15 @@ function closeLeadModal() {
   document.getElementById('leadModal').classList.remove('open');
 }
 
+function handleStatusChangeInModal() {
+  toggleLossReason();
+  const st = document.getElementById('f_status').value;
+  const dfInput = document.getElementById('f_data_fechamento');
+  if (['Fechado', 'Pós-Venda'].includes(st) && !dfInput.value) {
+    dfInput.value = todayStr();
+  }
+}
+
 function toggleLossReason() {
   const st = document.getElementById('f_status').value;
   document.getElementById('lossReasonGroup').style.display = st === 'Cancelado' ? 'flex' : 'none';
@@ -1884,20 +2273,29 @@ function renderHistoricoList(list) {
 async function addHistoryEntry() {
   const id = Number(document.getElementById('leadId').value);
   const desc = document.getElementById('h_desc').value.trim();
-  if (!id || !desc) return alert('Descreva o contato realizado.');
+  if (!id || !desc) return notify('Descreva o contato realizado antes de registrar.', 'warning');
   const novoProx = document.getElementById('h_prox').value;
 
-  await sbClient.from('historico').insert({
+  const { error: hErr } = await sbClient.from('historico').insert({
     lead_id: id,
     user_id: currentUser.id,
     data_hora: new Date().toLocaleString('pt-BR'),
     tipo: document.getElementById('h_tipo').value,
     descricao: desc
   });
+  if (hErr) {
+    notify('Erro ao registrar histórico: ' + hErr.message, 'error');
+    return;
+  }
 
   const upd = { ultimo_contato: todayStr() };
   if (novoProx) upd.proximo_contato = novoProx;
-  await sbClient.from('leads').update(upd).eq('id', id);
+  const { error: uErr } = await sbClient.from('leads').update(upd).eq('id', id);
+  if (uErr) {
+    notify('Histórico salvo, mas houve erro ao atualizar datas: ' + uErr.message, 'warning');
+  } else {
+    notify('Atendimento registrado no histórico.', 'success', 2500);
+  }
 
   document.getElementById('h_desc').value = '';
   await loadData();
@@ -1907,6 +2305,12 @@ async function addHistoryEntry() {
 async function saveLead(e) {
   e.preventDefault();
   const id = document.getElementById('leadId').value;
+  const st = document.getElementById('f_status').value;
+  let dataFech = document.getElementById('f_data_fechamento').value || null;
+  if (['Fechado', 'Pós-Venda'].includes(st) && !dataFech) {
+    dataFech = todayStr();
+  }
+
   const payload = {
     user_id: currentUser.id,
     data_cadastro: document.getElementById('f_data_cadastro').value || todayStr(),
@@ -1917,7 +2321,7 @@ async function saveLead(e) {
     telefone: document.getElementById('f_telefone').value,
     origem: document.getElementById('f_origem').value,
     produto: document.getElementById('f_produto').value,
-    status: document.getElementById('f_status').value,
+    status: st,
     ultimo_contato: document.getElementById('f_ultimo_contato').value || null,
     proximo_contato: document.getElementById('f_proximo_contato').value || null,
     probabilidade: Number(document.getElementById('f_probabilidade').value),
@@ -1929,8 +2333,21 @@ async function saveLead(e) {
     observacoes: document.getElementById('f_observacoes').value
   };
 
+  if (hasDataFechamentoCol) {
+    payload.data_fechamento = dataFech;
+  }
+
   if (id) {
-    await sbClient.from('leads').update(payload).eq('id', Number(id));
+    let { error } = await sbClient.from('leads').update(payload).eq('id', Number(id));
+    if (error && error.message && error.message.includes('data_fechamento')) {
+      hasDataFechamentoCol = false;
+      delete payload.data_fechamento;
+      ({ error } = await sbClient.from('leads').update(payload).eq('id', Number(id)));
+    }
+    if (error) {
+      notify('Erro ao atualizar lead: ' + error.message, 'error', 6000);
+      return;
+    }
     await sbClient.from('historico').insert({
       lead_id: Number(id),
       user_id: currentUser.id,
@@ -1938,8 +2355,18 @@ async function saveLead(e) {
       tipo: 'Edição',
       descricao: 'Dados comerciais atualizados na nuvem.'
     });
+    notify(`Lead "${payload.empresa}" atualizado com sucesso!`, 'success');
   } else {
-    const { data: inserted } = await sbClient.from('leads').insert(payload).select().single();
+    let { data: inserted, error } = await sbClient.from('leads').insert(payload).select().single();
+    if (error && error.message && error.message.includes('data_fechamento')) {
+      hasDataFechamentoCol = false;
+      delete payload.data_fechamento;
+      ({ data: inserted, error } = await sbClient.from('leads').insert(payload).select().single());
+    }
+    if (error) {
+      notify('Erro ao cadastrar lead: ' + error.message, 'error', 6000);
+      return;
+    }
     if (inserted) {
       await sbClient.from('historico').insert({
         lead_id: inserted.id,
@@ -1949,6 +2376,7 @@ async function saveLead(e) {
         descricao: `Lead cadastrado com status '${payload.status}'.`
       });
     }
+    notify(`Lead "${payload.empresa}" cadastrado na nuvem!`, 'success');
   }
   closeLeadModal();
   await loadData();
@@ -1956,14 +2384,19 @@ async function saveLead(e) {
 
 async function deleteLead(id) {
   if (!confirm('Deseja realmente excluir este lead da nuvem?')) return;
-  await sbClient.from('leads').delete().eq('id', id);
+  const { error } = await sbClient.from('leads').delete().eq('id', id);
+  if (error) {
+    notify('Erro ao excluir lead: ' + error.message, 'error');
+    return;
+  }
+  notify('Lead excluído com sucesso.', 'info');
   await loadData();
 }
 
 function exportCSV() {
-  const headers = ['Data Cadastro','Nome Lead','Empresa','Cidade','Estado','Telefone','Origem','Produto','Status','Ultimo Contato','Proximo Contato','Dias Sem Contato','Probabilidade %','Valor Sem Permanencia','Valor Com Permanencia','Valor Fechamento'];
+  const headers = ['Data Cadastro','Data Fechamento','Nome Lead','Empresa','Cidade','Estado','Telefone','Origem','Produto','Status','Ultimo Contato','Proximo Contato','Dias Sem Contato','Probabilidade %','Valor Sem Permanencia','Valor Com Permanencia','Valor Fechamento'];
   const rows = allLeads.map(l => [
-    l.data_cadastro, l.nome_lead, l.empresa, l.cidade, l.estado, l.telefone,
+    l.data_cadastro, l.data_fechamento || '', l.nome_lead, l.empresa, l.cidade, l.estado, l.telefone,
     l.origem, l.produto, l.status, l.ultimo_contato, l.proximo_contato,
     calcDaysWithoutContact(l.ultimo_contato), l.probabilidade, l.valor_sem_perm, l.valor_com_perm, l.valor_fechamento
   ]);
@@ -1981,79 +2414,88 @@ function downloadBackupJSON() {
   a.href = URL.createObjectURL(blob);
   a.download = `Backup_Nuvem_CRM_Pedro_Ivo_${todayStr()}.json`;
   a.click();
+  notify('Backup JSON baixado.', 'success');
 }
 
 async function restoreBackupJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const text = await file.text();
-  const data = JSON.parse(text);
-  const leads = data.leads || [];
-  if (!leads.length) return alert('Nenhum lead encontrado no JSON.');
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const leads = data.leads || [];
+    if (!leads.length) return notify('Nenhum lead encontrado no arquivo JSON.', 'warning');
 
-  const rows = leads.map(item => ({
-    user_id: currentUser.id,
-    data_cadastro: item.data_cadastro || todayStr(),
-    nome_lead: item.nome_lead || 'Sem Nome',
-    empresa: item.empresa || 'Não Informada',
-    cidade: item.cidade || '',
-    estado: item.estado || 'GO',
-    telefone: item.telefone || '',
-    origem: item.origem || 'WhatsApp',
-    produto: item.produto || 'Software',
-    status: item.status || 'Novo',
-    ultimo_contato: item.ultimo_contato || null,
-    proximo_contato: item.proximo_contato || null,
-    probabilidade: Number(item.probabilidade || 20),
-    valor_sem_perm: Number(item.valor_sem_perm || 0),
-    valor_com_perm: Number(item.valor_com_perm || 0),
-    valor_fechamento: Number(item.valor_fechamento || 0),
-    comissao_1a_paga: Boolean(item.comissao_1a_paga),
-    comissao_2a_paga: Boolean(item.comissao_2a_paga),
-    comissao_equip_paga: Boolean(item.comissao_equip_paga),
-    responsavel: item.responsavel || 'Pedro Ivo',
-    motivo_perda: item.motivo_perda || '',
-    observacoes: item.observacoes || ''
-  }));
+    const rows = leads.map(item => ({
+      user_id: currentUser.id,
+      data_cadastro: item.data_cadastro || todayStr(),
+      nome_lead: item.nome_lead || 'Sem Nome',
+      empresa: item.empresa || 'Não Informada',
+      cidade: item.cidade || '',
+      estado: item.estado || 'GO',
+      telefone: item.telefone || '',
+      origem: item.origem || 'WhatsApp',
+      produto: item.produto || 'Software',
+      status: item.status || 'Novo',
+      ultimo_contato: item.ultimo_contato || null,
+      proximo_contato: item.proximo_contato || null,
+      probabilidade: Number(item.probabilidade || 20),
+      valor_sem_perm: Number(item.valor_sem_perm || 0),
+      valor_com_perm: Number(item.valor_com_perm || 0),
+      valor_fechamento: Number(item.valor_fechamento || 0),
+      comissao_1a_paga: Boolean(item.comissao_1a_paga),
+      comissao_2a_paga: Boolean(item.comissao_2a_paga),
+      comissao_equip_paga: Boolean(item.comissao_equip_paga),
+      responsavel: item.responsavel || 'Pedro Ivo',
+      motivo_perda: item.motivo_perda || '',
+      observacoes: item.observacoes || ''
+    }));
 
-  const { error } = await sbClient.from('leads').insert(rows);
-  if (error) return alert('Erro na importação: ' + error.message);
-  alert(`${rows.length} leads importados para o Supabase com sucesso!`);
-  await loadData();
+    const { error } = await sbClient.from('leads').insert(rows);
+    if (error) return notify('Erro na importação JSON: ' + error.message, 'error', 6000);
+    notify(`${rows.length} leads importados para o Supabase com sucesso!`, 'success');
+    await loadData();
+  } catch (err) {
+    notify('Arquivo JSON inválido ou corrompido: ' + err.message, 'error');
+  }
 }
 
 async function importCSV(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const text = await file.text();
-  const lines = text.split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return alert('Arquivo CSV vazio.');
-  const sep = lines[0].includes(';') ? ';' : ',';
-  const rows = lines.slice(1).map(line => {
-    const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
-    return {
-      user_id: currentUser.id,
-      data_cadastro: cols[0] || todayStr(),
-      nome_lead: cols[1] || 'Lead Importado',
-      empresa: cols[2] || '',
-      cidade: cols[3] || '',
-      estado: cols[4] || 'GO',
-      telefone: cols[5] || '',
-      origem: cols[6] || 'WhatsApp',
-      produto: cols[7] || 'Software',
-      status: cols[8] || 'Novo',
-      ultimo_contato: cols[9] || null,
-      proximo_contato: cols[10] || null,
-      probabilidade: Number(cols[12] || 30),
-      valor_sem_perm: Number(String(cols[13] || '0').replace(',', '.')),
-      valor_com_perm: Number(String(cols[14] || '0').replace(',', '.')),
-      valor_fechamento: Number(String(cols[15] || '0').replace(',', '.'))
-    };
-  });
-  const { error } = await sbClient.from('leads').insert(rows);
-  if (error) return alert('Erro ao importar CSV: ' + error.message);
-  alert(`${rows.length} leads importados com sucesso!`);
-  await loadData();
+  try {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return notify('Arquivo CSV vazio.', 'warning');
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const rows = lines.slice(1).map(line => {
+      const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+      return {
+        user_id: currentUser.id,
+        data_cadastro: cols[0] || todayStr(),
+        nome_lead: cols[1] || 'Lead Importado',
+        empresa: cols[2] || '',
+        cidade: cols[3] || '',
+        estado: cols[4] || 'GO',
+        telefone: cols[5] || '',
+        origem: cols[6] || 'WhatsApp',
+        produto: cols[7] || 'Software',
+        status: cols[8] || 'Novo',
+        ultimo_contato: cols[9] || null,
+        proximo_contato: cols[10] || null,
+        probabilidade: Number(cols[12] || 30),
+        valor_sem_perm: Number(String(cols[13] || '0').replace(',', '.')),
+        valor_com_perm: Number(String(cols[14] || '0').replace(',', '.')),
+        valor_fechamento: Number(String(cols[15] || '0').replace(',', '.'))
+      };
+    });
+    const { error } = await sbClient.from('leads').insert(rows);
+    if (error) return notify('Erro ao importar CSV: ' + error.message, 'error', 6000);
+    notify(`${rows.length} leads importados com sucesso!`, 'success');
+    await loadData();
+  } catch (err) {
+    notify('Erro ao ler arquivo CSV: ' + err.message, 'error');
+  }
 }
 
 checkSession();
