@@ -108,22 +108,23 @@
   @keyframes slideInToast { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
   /* ========================================================================
-     LOGO BEMASOFT & TELA DE LOGIN FUTURÍSTICA
+     NOVO LOGO LIMPO — LOGIN & SITE
      ======================================================================== */
-  .bema-mark { display: flex; align-items: center; gap: 12px; }
+  .bema-mark { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .bema-logo-box {
     width: 44px; height: 44px; border-radius: 13px;
-    background: linear-gradient(145deg, #00C6FF 0%, #0072FF 55%, #031B4E 100%);
+    background: linear-gradient(145deg, #F8FAFC 0%, #E0F2FE 100%);
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 22px rgba(0, 180, 240, 0.45), inset 0 1px 1px rgba(255,255,255,0.45);
-    border: 1px solid rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 20px rgba(0, 180, 240, 0.38), inset 0 1px 1px rgba(255,255,255,0.85);
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
     flex-shrink: 0; position: relative; overflow: hidden;
   }
-  .bema-logo-box::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%);
+  .bema-logo-box img.bema-logo-img {
+    width: 100%; height: 100%; object-fit: contain; padding: 3px; display: none; position: relative; z-index: 2;
   }
-  .bema-logo-box svg { width: 26px; height: 26px; position: relative; z-index: 1; }
+  .bema-logo-box.has-image img.bema-logo-img { display: block; }
+  .bema-logo-box.has-image svg.bema-fallback-svg { display: none; }
+  .bema-logo-box svg.bema-fallback-svg { width: 28px; height: 28px; position: relative; z-index: 1; }
 
   .auth-screen {
     position: fixed; inset: 0; z-index: 2500;
@@ -162,10 +163,10 @@
     display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px;
   }
   .auth-hero-logo .bema-logo-box {
-    width: 64px; height: 64px; border-radius: 18px; margin-bottom: 14px;
-    box-shadow: 0 0 32px rgba(0, 180, 240, 0.55), inset 0 1px 2px rgba(255,255,255,0.5);
+    width: 72px; height: 72px; border-radius: 20px; margin-bottom: 14px;
+    box-shadow: 0 0 32px rgba(0, 180, 240, 0.5), inset 0 1px 2px rgba(255,255,255,0.8);
   }
-  .auth-hero-logo .bema-logo-box svg { width: 36px; height: 36px; }
+  .auth-hero-logo .bema-logo-box svg.bema-fallback-svg { width: 42px; height: 42px; }
   .auth-brand-pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px;
     background: rgba(0, 180, 240, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
@@ -615,17 +616,25 @@
   <div class="auth-orb"></div>
   <div class="auth-card">
     <div class="auth-hero-logo">
-      <div class="bema-logo-box">
-        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 7H20C23.866 7 27 10.134 27 14C27 16.2 25.9 18.1 24.2 19.3C26.5 20.4 28 22.7 28 25.5C28 29.6 24.6 32.5 20.5 32.5H8V7Z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M8 19.5H21.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="28.5" cy="8.5" r="2.5" fill="#38BDF8"/>
-          <path d="M13 13.5H19.5M13 26H20.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+      <div class="bema-logo-box bema-logo-instance" title="CRM Pedro Ivo — Gestão Comercial Inteligente">
+        <img class="bema-logo-img" alt="Logo CRM Pedro Ivo">
+        <svg class="bema-fallback-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="11" y="15" width="5.5" height="12" rx="1.5" fill="#1D4ED8"/>
+          <rect x="19" y="11" width="5.5" height="16" rx="1.5" fill="#0284C7"/>
+          <rect x="27" y="7" width="5.5" height="20" rx="1.5" fill="#00B4F0"/>
+          <path d="M8 25C19 23.5 29.5 18.5 37 10.5M37 10.5H31.5M37 10.5V16" stroke="#0369A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="31.5" r="3.4" fill="#0F172A"/>
+          <path d="M18.5 39C18.5 36.2 21 34.5 24 34.5C27 34.5 29.5 36.2 29.5 39" fill="#0F172A"/>
+          <circle cx="15" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M10.5 39C10.8 36.8 12.6 35.5 15 35.5C16.2 35.5 17.3 35.9 18 36.6" fill="#1E3A8A"/>
+          <circle cx="33" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M30 36.6C30.7 35.9 31.8 35.5 33 35.5C35.4 35.5 37.2 36.8 37.5 39" fill="#1E3A8A"/>
+          <path d="M7 35C14 42.5 29 43.5 40.5 34.5" stroke="#0284C7" stroke-width="2.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <div class="auth-brand-pill">⚡ BemaSoft Automação Comercial</div>
+      <div class="auth-brand-pill">⚡ Gestão Comercial Inteligente</div>
       <h2 style="font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:-0.4px;">CRM Pedro Ivo</h2>
-      <p style="font-size:12.5px;color:#94A3B8;margin-top:4px;">Plataforma Executiva de Vendas, Funil &amp; Comissões</p>
+      <p style="font-size:12.5px;color:#94A3B8;margin-top:4px;">BemaSoft Automação Comercial</p>
     </div>
 
     <form id="loginForm" onsubmit="handleLogin(event)">
@@ -694,21 +703,29 @@
   </div>
 </div>
 
-<!-- SIDEBAR RETRÁTIL COM LOGO BEMASOFT -->
+<!-- SIDEBAR RETRÁTIL COM NOVO LOGO -->
 <aside class="sidebar" id="mainSidebar">
   <div class="brand">
     <div class="bema-mark">
-      <div class="bema-logo-box" title="BemaSoft Automação Comercial">
-        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 7H20C23.866 7 27 10.134 27 14C27 16.2 25.9 18.1 24.2 19.3C26.5 20.4 28 22.7 28 25.5C28 29.6 24.6 32.5 20.5 32.5H8V7Z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M8 19.5H21.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="28.5" cy="8.5" r="2.5" fill="#38BDF8"/>
-          <path d="M13 13.5H19.5M13 26H20.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+      <div class="bema-logo-box bema-logo-instance" title="CRM Pedro Ivo — Gestão Comercial Inteligente">
+        <img class="bema-logo-img" alt="Logo CRM Pedro Ivo">
+        <svg class="bema-fallback-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="11" y="15" width="5.5" height="12" rx="1.5" fill="#1D4ED8"/>
+          <rect x="19" y="11" width="5.5" height="16" rx="1.5" fill="#0284C7"/>
+          <rect x="27" y="7" width="5.5" height="20" rx="1.5" fill="#00B4F0"/>
+          <path d="M8 25C19 23.5 29.5 18.5 37 10.5M37 10.5H31.5M37 10.5V16" stroke="#0369A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="31.5" r="3.4" fill="#0F172A"/>
+          <path d="M18.5 39C18.5 36.2 21 34.5 24 34.5C27 34.5 29.5 36.2 29.5 39" fill="#0F172A"/>
+          <circle cx="15" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M10.5 39C10.8 36.8 12.6 35.5 15 35.5C16.2 35.5 17.3 35.9 18 36.6" fill="#1E3A8A"/>
+          <circle cx="33" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M30 36.6C30.7 35.9 31.8 35.5 33 35.5C35.4 35.5 37.2 36.8 37.5 39" fill="#1E3A8A"/>
+          <path d="M7 35C14 42.5 29 43.5 40.5 34.5" stroke="#0284C7" stroke-width="2.8" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="brand-info">
         <h1>CRM Pedro Ivo</h1>
-        <span>BemaSoft Automação</span>
+        <span>Gestão Comercial Inteligente</span>
       </div>
     </div>
     <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Minimizar / Expandir Menu" onclick="toggleSidebar()">◀</button>
@@ -1449,6 +1466,7 @@
 const DEFAULT_SUPABASE_URL = "";
 const DEFAULT_SUPABASE_ANON_KEY = "";
 const ADMIN_CONFIG_PIN = "2026";
+const NEW_LOGO_IMAGE_SRC = "./logo-crm-pedro-ivo.png";
 
 let sbClient = null;
 let currentUser = null;
@@ -1470,6 +1488,26 @@ const STATUS_STYLE_MAP = {
   'Cancelado': { bg: 'rgba(239, 68, 68, 0.18)', fg: '#FCA5A5', border: '#EF4444' },
   'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.18)', fg: '#5EEAD4', border: '#14B8A6' }
 };
+
+/* Inicialização do Novo Logótipo (Login + Site) */
+function initBrandLogos() {
+  const src = localStorage.getItem('bema_new_logo_src') || NEW_LOGO_IMAGE_SRC;
+  if (!src) return;
+  const probe = new Image();
+  probe.onload = () => {
+    document.querySelectorAll('.bema-logo-instance').forEach(box => {
+      const img = box.querySelector('.bema-logo-img');
+      if (img) {
+        img.src = src;
+        box.classList.add('has-image');
+      }
+    });
+  };
+  probe.onerror = () => {
+    document.querySelectorAll('.bema-logo-instance').forEach(box => box.classList.remove('has-image'));
+  };
+  probe.src = src;
+}
 
 /* Sidebar Retrátil */
 function applySidebarState(collapsed) {
@@ -1725,6 +1763,7 @@ async function handleForgotPassword() {
 }
 
 async function checkSession() {
+  initBrandLogos();
   applyTheme(localStorage.getItem('bema_crm_theme') || 'dark');
   applySidebarState(localStorage.getItem('bema_sidebar_collapsed') === 'true');
   const todayMonth = todayStr().slice(0, 7);
@@ -1819,10 +1858,6 @@ function getStatusColors(status) {
   return STATUS_STYLE_MAP[status] || { bg: 'rgba(148,163,184,0.2)', fg: '#E2E8F0', border: '#64748B' };
 }
 
-/* NOVAS REGRAS DE CORES DAS LINHAS DE COMISSÃO:
-   - Pendente tudo: com-row-cinza (cinza claro)
-   - Pago total: com-row-verde (verde mais destacado)
-   - Pendente apenas 1 das duas: com-row-amarelo (amarelo mais escuro) */
 function calcCommissionBreakdown(lead) {
   const vf = Number(lead.valor_fechamento) || 0;
   const prod = lead.produto_vendido || lead.produto || '';
@@ -2016,7 +2051,6 @@ function renderDashboard() {
     <div class="progress-track"><div class="progress-fill ${pctMeta >= 100 ? 'ok' : (pctMeta < 50 ? 'warn' : '')}" style="width:${pctMeta}%;"></div></div>
   `;
 
-  // Gráfico Evolução Vendas Software
   const monthMap = {};
   allLeads
     .filter(l => ['Fechado','Pós-Venda'].includes(l.status) && (l.produto_vendido || l.produto) === 'Software')
@@ -2027,7 +2061,6 @@ function renderDashboard() {
   const mKeys = Object.keys(monthMap).sort().slice(-6);
   renderChart('chartDashEvolucao', 'line', mKeys.length ? mKeys : [mesSel], mKeys.length ? mKeys.map(k => monthMap[k]) : [0], '#00B4F0', false, true);
 
-  // Gráfico Conversão por Produto
   const prods = ['Software', 'Migração BD', 'Equipamentos'];
   const convProds = prods.map(p => {
     const tot = allLeads.filter(l => l.produto === p).length;
@@ -2036,7 +2069,6 @@ function renderDashboard() {
   });
   renderChart('chartDashConvProd', 'bar', prods, convProds, ['#1D4ED8','#00B4F0','#10B981'], false, false);
 
-  // Ranking Produtos Vendidos
   const rank = prods.map(p => {
     const vendas = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && (l.produto_vendido || l.produto) === p);
     const val = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
@@ -2050,7 +2082,6 @@ function renderDashboard() {
     </div>
   `).join('');
 
-  // Compromissos de Hoje
   const hoje = todayStr();
   const hojeList = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status) && l.proximo_contato === hoje);
   document.getElementById('dashTodayCalls').innerHTML = hojeList.length ? hojeList.map(l => `
@@ -2060,7 +2091,6 @@ function renderDashboard() {
     </div>
   `).join('') : '<small style="color:var(--text-secondary)">Nenhum compromisso agendado para hoje.</small>';
 
-  // Oportunidades Paradas >7d
   const staleList = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status) && calcDaysWithoutContact(l.ultimo_contato) > 7).slice(0, 4);
   document.getElementById('dashStaleLeads').innerHTML = staleList.length ? staleList.map(l => `
     <div class="agenda-item" style="border-left-color:#EF4444;">
@@ -3009,7 +3039,6 @@ async function saveLead(e) {
     motivo_perda: document.getElementById('f_motivo_perda').value
   };
 
-  // Fallback sem razao_social caso o SQL ainda não tenha sido executado no Supabase
   const fallbackPayload = { ...fullPayload };
   delete fallbackPayload.razao_social;
 
