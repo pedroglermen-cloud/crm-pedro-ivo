@@ -691,4 +691,3993 @@
   .kanban-card:hover { transform: translateY(-2px); border-color: var(--bema-cyan); }
   .kanban-card h4 { font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
   .kanban-card p { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px; }
-  .kanban-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 7px; border-top: 1px dashed var(--border
+  .kanban-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 7px; border-top: 1px dashed var(--border-subtle); font-size: 11.5px; font-weight: 700; }
+  .kanban-more-btn {
+    width: 100%; padding: 8px; border-radius: 9px; border: 1px dashed var(--border-strong);
+    background: rgba(0, 180, 240, 0.08); color: var(--bema-cyan-bright);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; margin-top: 2px;
+  }
+  .kanban-more-btn:hover { background: rgba(0, 180, 240, 0.18); border-style: solid; }
+
+  /* ========================================================================
+     AGENDA COMERCIAL FUTURÍSTICA & ELEGANTE
+     ======================================================================== */
+  .agenda-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 16px; background: linear-gradient(135deg, rgba(17, 34, 62, 0.85), rgba(12, 24, 45, 0.95));
+    border: 1px solid var(--border-strong); border-radius: 14px; margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  body.light-theme .agenda-toolbar { background: var(--bg-card); }
+  .legend-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .legend-chip {
+    padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border-subtle); transition: 0.14s; opacity: 0.9;
+  }
+  .legend-chip:hover, .legend-chip.active { opacity: 1; transform: translateY(-1px); box-shadow: 0 0 0 2px var(--bema-cyan); }
+
+  .agenda-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+  .futuristic-cal-card {
+    background: linear-gradient(160deg, rgba(14, 28, 54, 0.95) 0%, rgba(7, 15, 30, 0.98) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255,255,255,0.08);
+    position: relative; overflow: hidden;
+  }
+  body.light-theme .futuristic-cal-card { background: var(--bg-card); }
+  .cal-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    padding: 10px 14px; border-radius: 12px;
+    background: rgba(0, 180, 240, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .cal-header h3 {
+    font-size: 16px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+    background: linear-gradient(90deg, #F8FAFC, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  body.light-theme .cal-header h3 { background: none; -webkit-text-fill-color: var(--text-primary); }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+  .cal-day-name {
+    text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--bema-cyan-bright); padding: 7px 0; border-radius: 8px;
+    background: rgba(0, 180, 240, 0.08); border: 1px solid rgba(56, 189, 248, 0.16);
+  }
+  .cal-day-name.wknd { background: var(--cal-wknd-bg); color: var(--cal-wknd-fg); border-color: transparent; }
+  .cal-cell {
+    min-height: 94px; border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 7px;
+    background: rgba(8, 18, 35, 0.72); backdrop-filter: blur(6px);
+    font-size: 11.5px; display: flex; flex-direction: column; gap: 4px;
+    transition: all 0.18s ease; position: relative;
+  }
+  body.light-theme .cal-cell { background: var(--bg-input); }
+  .cal-cell:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 8px 20px rgba(0, 180, 240, 0.16);
+  }
+  .cal-cell.weekend { background: var(--cal-wknd-bg); border-color: var(--cal-wknd-border); }
+  .cal-cell.holiday { background: var(--cal-hol-bg); border-color: var(--cal-hol-border); }
+  .cal-cell.holiday-municipal { background: var(--cal-mun-bg); border-color: var(--cal-mun-border); }
+  .cal-cell.today {
+    border: 1.5px solid #00B4F0 !important;
+    background: linear-gradient(155deg, rgba(0, 180, 240, 0.2) 0%, rgba(8, 18, 35, 0.92) 100%);
+    box-shadow: 0 0 22px rgba(0, 180, 240, 0.32), inset 0 0 12px rgba(0, 180, 240, 0.15);
+  }
+  body.light-theme .cal-cell.today { background: #E0F2FE; }
+  .cal-cell.other { opacity: 0.3; pointer-events: none; }
+  .cal-day-num {
+    font-size: 12px; font-weight: 800; color: var(--text-secondary);
+    width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px;
+  }
+  .cal-today-pill {
+    background: linear-gradient(135deg, #00B4F0, #0284C7); color: #FFF;
+    padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 800;
+    box-shadow: 0 0 12px rgba(0, 180, 240, 0.6);
+  }
+  .cal-hol-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-hol-tag.nat { background: rgba(244, 63, 94, 0.28); color: var(--cal-hol-fg); }
+  .cal-hol-tag.mun { background: rgba(245, 158, 11, 0.28); color: var(--cal-mun-fg); }
+  body.light-theme .cal-hol-tag.nat { background: #FECDD3; color: #881337; }
+  body.light-theme .cal-hol-tag.mun { background: #FDE68A; color: #78350F; }
+  .cal-dot {
+    padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-left: 3px solid transparent;
+    transition: filter 0.15s;
+  }
+  body.light-theme .cal-cell.other { opacity: 0.52; }
+  body.light-theme .cal-day-num { color: #1E293B; }
+  .cal-dot:hover { filter: brightness(1.18); }
+
+  .agenda-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 13px; border: 1px solid var(--border-subtle); border-left: 4px solid var(--bema-cyan);
+    border-radius: 10px; margin-bottom: 8px; background: var(--bg-input); gap: 8px;
+  }
+
+  /* Modais & Abas */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3, 8, 18, 0.80); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 1500; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 18px;
+    width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; padding: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5), var(--glow-cyan);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .modal-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .modal-tab-btn {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);
+    background: var(--bg-input); color: var(--text-secondary); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .modal-tab-btn.active { background: var(--bema-cyan); color: #FFF; border-color: var(--bema-cyan); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.span-2 { grid-column: span 2; }
+  .form-group.span-3 { grid-column: span 3; }
+  .form-group label { font-size: 11.5px; font-weight: 700; color: var(--bema-cyan-bright); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px;
+    font-size: 13px; background: var(--bg-input); color: var(--text-primary); outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--bema-cyan); }
+
+  .hist-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .hist-item { font-size: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border-subtle); color: var(--text-secondary); }
+  .hist-item strong { color: var(--bema-cyan-bright); }
+  .hist-item:last-child { border-bottom: none; }
+
+  .check-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-subtle);
+    cursor: pointer; color: var(--text-primary);
+  }
+  .check-pill.checked { background: rgba(16, 185, 129, 0.22); border-color: #10B981; }
+
+  /* Planilha Oculta na Tela (Exclusiva para Impressão / PDF Tabular A4) */
+  .print-only-sheet {
+    display: none;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm 12mm;
+  }
+
+  @media print {
+    .sidebar, .topbar, .filters-bar, .btn, .toast-container, .no-print,
+    .auth-screen, .modal-backdrop, .view, .card, .kpi-grid, .dash-tier,
+    .chart-box, .chart-box-tall, canvas, .table-wrap, .page-header, .metas-hero-banner, .metas-cyber-grid {
+      display: none !important;
+    }
+
+    html, body, .main, .content {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .print-only-sheet {
+      display: block !important;
+      width: 100% !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+
+    .print-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #0F172A;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .print-sheet-header h1 {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0F172A;
+      margin: 0 0 2px 0;
+    }
+
+    .print-sheet-header p {
+      font-size: 8.5pt;
+      color: #334155;
+      margin: 0;
+    }
+
+    .print-sheet-meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #1E293B;
+      line-height: 1.35;
+    }
+
+    .print-sheet-section-title {
+      font-size: 9.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0F172A;
+      background: #E2E8F0;
+      border: 1px solid #94A3B8;
+      border-bottom: none;
+      padding: 4px 7px;
+      margin-top: 10px;
+    }
+
+    .print-sheet-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      font-size: 8pt !important;
+      margin-bottom: 10px !important;
+      table-layout: auto !important;
+    }
+
+    .print-sheet-table th {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      font-size: 7.5pt !important;
+      padding: 4px 6px !important;
+      border: 1px solid #94A3B8 !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+    }
+
+    .print-sheet-table td {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      padding: 3.5px 6px !important;
+      border: 1px solid #CBD5E1 !important;
+      vertical-align: middle !important;
+      font-size: 8pt !important;
+    }
+
+    .print-sheet-table tr:nth-child(even) td {
+      background: #F8FAFC !important;
+    }
+
+    .print-sheet-table tfoot td,
+    .print-sheet-table tr.subtotal-row td {
+      background: #E2E8F0 !important;
+      color: #0F172A !important;
+      font-weight: 800 !important;
+      border-top: 1.5px solid #475569 !important;
+      border-bottom: 1.5px solid #475569 !important;
+    }
+
+    .num-right {
+      text-align: right !important;
+      white-space: nowrap !important;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .grid-2, .grid-3, .agenda-grid { grid-template-columns: 1fr; }
+    .profile-mini-kpis { grid-template-columns: repeat(2, 1fr); }
+    .profile-stage-track { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    .sidebar, .sidebar.collapsed { width: 100%; }
+    .form-grid, .modal-stepper { grid-template-columns: 1fr; }
+    .form-group.span-2, .form-group.span-3 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- TELA DE LOGIN FUTURÍSTICA & ROBUSTA -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-orb"></div>
+  <div class="auth-card">
+    <div class="auth-hero-logo">
+      <div class="bema-logo-box bema-logo-instance" title="CRM Pedro Ivo — Gestão Comercial Inteligente">
+        <img class="bema-logo-img" alt="Logo CRM Pedro Ivo">
+        <svg class="bema-fallback-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="11" y="15" width="5.5" height="12" rx="1.5" fill="#1D4ED8"/>
+          <rect x="19" y="11" width="5.5" height="16" rx="1.5" fill="#0284C7"/>
+          <rect x="27" y="7" width="5.5" height="20" rx="1.5" fill="#00B4F0"/>
+          <path d="M8 25C19 23.5 29.5 18.5 37 10.5M37 10.5H31.5M37 10.5V16" stroke="#0369A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="31.5" r="3.4" fill="#0F172A"/>
+          <path d="M18.5 39C18.5 36.2 21 34.5 24 34.5C27 34.5 29.5 36.2 29.5 39" fill="#0F172A"/>
+          <circle cx="15" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M10.5 39C10.8 36.8 12.6 35.5 15 35.5C16.2 35.5 17.3 35.9 18 36.6" fill="#1E3A8A"/>
+          <circle cx="33" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M30 36.6C30.7 35.9 31.8 35.5 33 35.5C35.4 35.5 37.2 36.8 37.5 39" fill="#1E3A8A"/>
+          <path d="M7 35C14 42.5 29 43.5 40.5 34.5" stroke="#0284C7" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="auth-brand-pill">⚡ Gestão Comercial Inteligente</div>
+      <h2 style="font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:-0.4px;">CRM Pedro Ivo</h2>
+      <p style="font-size:12.5px;color:#94A3B8;margin-top:4px;">BemaSoft Automação Comercial</p>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="color:#38BDF8;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;">E-mail Corporativo</label>
+        <input type="email" id="authEmail" required placeholder="pedroivo@bemasoft.com.br" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label style="color:#38BDF8;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;">Senha de Acesso</label>
+        <div class="pwd-wrap">
+          <input type="password" id="authPassword" required placeholder="Digite sua senha" autocomplete="current-password">
+          <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility('authPassword', this)">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="auth-row-opts">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="rememberMe" checked style="width:auto;accent-color:#00B4F0;">
+          <span>Permanecer conectado</span>
+        </label>
+        <button type="button" class="auth-link" onclick="handleForgotPassword()">Esqueci minha senha</button>
+      </div>
+
+      <button type="submit" class="btn-cyber-login" id="btnLoginSubmit">🚀 ENTRAR NO SISTEMA</button>
+
+      <div class="auth-error-box" id="authErrorBox"></div>
+      <div class="auth-ok-box" id="authOkBox"></div>
+    </form>
+
+  </div>
+</div>
+
+<!-- MODAL ADMINISTRATIVO PROTEGIDO POR SESSÃO AUTENTICADA NO SERVIDOR (SUPABASE AUTH + RLS) -->
+<div class="modal-backdrop" id="sbAdminModal" style="z-index: 3000;">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>🔌 Conexão &amp; Diagnóstico Supabase (Área Administrativa)</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSupabaseModal()">✕</button>
+    </div>
+    <div id="sbAdminAuthNotice" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5;">
+      Acesso restrito a administradores autenticados pelo servidor Supabase.
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Supabase Project URL</label>
+      <input type="url" id="sbUrlInput" disabled placeholder="https://seuprojeto.supabase.co">
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>Supabase Anon / Publishable Key</label>
+      <input type="text" id="sbKeyInput" disabled placeholder="eyJhbGci... ou sb_publishable_...">
+    </div>
+    <div id="sbDiagResult" style="font-size:12.5px;padding:10px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);margin-bottom:14px;line-height:1.5;">
+      Status: Aguardando validação administrativa.
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" id="btnTestSb" disabled onclick="testSupabaseConnection()">🩺 Testar &amp; Diagnosticar</button>
+      <button type="button" class="btn btn-success" id="btnSaveSb" disabled onclick="saveSupabaseValidated()">💾 Validar e Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR RETRÁTIL COM NOVO LOGO -->
+<aside class="sidebar" id="mainSidebar">
+  <div class="brand">
+    <div class="bema-mark">
+      <div class="bema-logo-box bema-logo-instance" title="CRM Pedro Ivo — Gestão Comercial Inteligente">
+        <img class="bema-logo-img" alt="Logo CRM Pedro Ivo">
+        <svg class="bema-fallback-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="11" y="15" width="5.5" height="12" rx="1.5" fill="#1D4ED8"/>
+          <rect x="19" y="11" width="5.5" height="16" rx="1.5" fill="#0284C7"/>
+          <rect x="27" y="7" width="5.5" height="20" rx="1.5" fill="#00B4F0"/>
+          <path d="M8 25C19 23.5 29.5 18.5 37 10.5M37 10.5H31.5M37 10.5V16" stroke="#0369A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="31.5" r="3.4" fill="#0F172A"/>
+          <path d="M18.5 39C18.5 36.2 21 34.5 24 34.5C27 34.5 29.5 36.2 29.5 39" fill="#0F172A"/>
+          <circle cx="15" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M10.5 39C10.8 36.8 12.6 35.5 15 35.5C16.2 35.5 17.3 35.9 18 36.6" fill="#1E3A8A"/>
+          <circle cx="33" cy="32.5" r="2.7" fill="#1E3A8A"/>
+          <path d="M30 36.6C30.7 35.9 31.8 35.5 33 35.5C35.4 35.5 37.2 36.8 37.5 39" fill="#1E3A8A"/>
+          <path d="M7 35C14 42.5 29 43.5 40.5 34.5" stroke="#0284C7" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>CRM Pedro Ivo</h1>
+        <span>Gestão Comercial Inteligente</span>
+      </div>
+    </div>
+    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Minimizar / Expandir Menu" onclick="toggleSidebar()">◀</button>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" title="Dashboard" onclick="switchView('dashboard', this)">
+      <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" title="Gestão de Leads" onclick="switchView('leads', this)">
+      <span class="nav-icon">👥</span><span class="nav-label">Gestão de Leads</span><span class="nav-badge" id="navTotalLeads">0</span>
+    </div>
+    <div class="nav-item" title="Funil Kanban" onclick="switchView('funil', this)">
+      <span class="nav-icon">🎯</span><span class="nav-label">Funil Kanban</span>
+    </div>
+    <div class="nav-item" title="Agenda Comercial" onclick="switchView('agenda', this)">
+      <span class="nav-icon">📅</span><span class="nav-label">Agenda Comercial</span><span class="nav-badge" id="navAgendaCount">0</span>
+    </div>
+    <div class="nav-item" title="Comissões" onclick="switchView('comissoes', this)">
+      <span class="nav-icon">💰</span><span class="nav-label">Comissões</span><span class="nav-badge" id="navComissoesCount">0</span>
+    </div>
+    <div class="nav-item" title="Metas Comerciais" onclick="switchView('metas', this)">
+      <span class="nav-icon">🏆</span><span class="nav-label">Metas Comerciais</span>
+    </div>
+    <div class="nav-item" title="Relatórios Gerenciais" onclick="switchView('relatorios', this)">
+      <span class="nav-icon">📈</span><span class="nav-label">Relatórios Gerenciais</span>
+    </div>
+    <div class="nav-item" title="Nuvem & Diagnóstico" onclick="switchView('config', this)">
+      <span class="nav-icon">⚙️</span><span class="nav-label">Nuvem &amp; Diagnóstico</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="db-status" id="sidebarDbStatus"><span class="dot"></span> <span class="db-status-text">Banco Conectado</span></div>
+    <div id="userEmailLabel" style="margin-bottom:8px;word-break:break-all;">—</div>
+    <button type="button" class="btn btn-outline btn-sm" style="width:100%;" title="Sair da Conta" onclick="handleLogout()">🚪 <span class="logout-label">Sair da Conta</span></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="globalSearch" placeholder="Buscar nome, empresa, CNPJ, telefone, cidade, e-mail ou etiqueta..." oninput="handleGlobalSearch()">
+    </div>
+    <div class="top-alerts">
+      <div class="alert-pill danger" onclick="switchViewByName('agenda')">⚠️ Atrasados: <strong id="topLate">0</strong></div>
+      <div class="alert-pill warning" onclick="switchViewByName('agenda')">📞 Hoje: <strong id="topToday">0</strong></div>
+      <div class="alert-pill info" onclick="switchViewByName('leads')">⏳ Parados &gt;7d: <strong id="topStale">0</strong></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-outline" id="themeToggleBtn" onclick="toggleTheme()">☀️ Tema Claro</button>
+      <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Novo Lead</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- 1. DASHBOARD COMERCIAL FUTURÍSTICO EM 3 NÍVEIS -->
+    <section id="view-dashboard" class="view active">
+      <div class="page-header">
+        <div>
+          <h2>Central de Comando Comercial</h2>
+          <p>Visão estratégica estruturada em Resultado, Previsão de Pipeline e Ação Imediata</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;" class="no-print">
+          <input type="month" id="dashMonthFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+          <button type="button" class="btn btn-outline" onclick="triggerDefaultPrint()">🖨️ Imprimir</button>
+        </div>
+      </div>
+
+      <!-- NÍVEL 1: RESULTADO -->
+      <div class="dash-tier tier-resultado">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 1 • Resultado</span>
+            <span class="dash-tier-title">Faturamento, Vendas, Conversão &amp; Comissões</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Performance Realizada</span>
+        </div>
+
+        <div class="kpi-grid" id="dashResultadoKpis"></div>
+
+        <div class="card" style="margin-bottom:18px;" id="dashMetaCard"></div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>📈 Evolução de Receita &amp; Comissões (R$)</h3>
+              <span>Histórico mensal consolidado</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashEvolucao"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🎯 Eficiência de Conversão por Produto (%)</h3>
+              <span>Taxa de fechamento sobre leads</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashConvProd"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÍVEL 2: PREVISÃO -->
+      <div class="dash-tier tier-previsao">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 2 • Previsão</span>
+            <span class="dash-tier-title">Pipeline em Negociação, Propostas &amp; Receita Ponderada</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Projeção por Probabilidade</span>
+        </div>
+
+        <div class="kpi-grid" id="dashPrevisaoKpis"></div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🔮 Pipeline Bruto vs. Ponderado por Etapa (R$)</h3>
+              <span>Valor total vs. esperado pela probabilidade</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashPipeline"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🏆 Ranking de Produtos Vendidos</h3>
+              <span>Receita fechada acumulada</span>
+            </div>
+            <div id="dashProdRanking" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÍVEL 3: AÇÃO -->
+      <div class="dash-tier tier-acao">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 3 • Ação</span>
+            <span class="dash-tier-title">Prioridades Operacionais &amp; Follow-up Imediato</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Execução Diária</span>
+        </div>
+
+        <div class="kpi-grid" id="dashAcaoKpis"></div>
+
+        <div class="grid-3" style="margin-bottom:0;">
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3>
+              <span>Ação urgente</span>
+            </div>
+            <div id="dashLateCalls"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3>
+              <span>Agenda do dia</span>
+            </div>
+            <div id="dashTodayCalls"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:var(--bema-cyan-bright);">⏳ Oportunidades Sem Contato (&gt;7d)</h3>
+              <span>Resgate de pipeline</span>
+            </div>
+            <div id="dashStaleLeads"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GESTÃO DE LEADS (ATUALIZADO CONFORME PADRÃO DASHBOARD / RELATÓRIOS + IMPRESSÃO FILTRADA) -->
+    <section id="view-leads" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Central de Gestão de Leads</h2>
+          <p>Clique em qualquer cliente para abrir sua Ficha Completa 360° ou gere relatórios filtrados para impressão</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-navy" onclick="openLeadsPrintModal()">🖨️ Imprimir Relatório de Leads</button>
+          <button type="button" class="btn btn-outline" onclick="exportLeadsCSV()">📥 Exportar Excel (CSV)</button>
+          <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Cadastrar Lead</button>
+        </div>
+      </div>
+
+      <!-- KPIs Inteligentes de Leads (Padrão Dashboard) -->
+      <div class="kpi-grid" id="leadsSummaryKpis"></div>
+
+      <div class="dash-tier tier-previsao" style="padding:16px 18px;margin-bottom:18px;">
+        <div class="dash-tier-header" style="margin-bottom:12px;padding-bottom:8px;">
+          <div>
+            <span class="dash-tier-badge">Radar de Carteira</span>
+            <span class="dash-tier-title">Filtros Inteligentes &amp; Base de Clientes</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;" id="leadsCountIndicator">0 registros</span>
+        </div>
+
+        <div class="filters-bar" style="margin-bottom:14px;">
+          <input type="text" id="fCidade" placeholder="Cidade (ex: Mineiros)..." oninput="renderLeadsTable()" style="width:165px;">
+          <select id="fStatus" onchange="renderLeadsTable()">
+            <option value="">Status: Todos</option>
+            <option>Novo</option><option>Negociando</option><option>Proposta</option>
+            <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+          </select>
+          <select id="fProduto" onchange="renderLeadsTable()">
+            <option value="">Produto: Todos</option>
+            <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+          </select>
+          <select id="fOrigem" onchange="renderLeadsTable()">
+            <option value="">Origem: Todas</option>
+            <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option>
+          </select>
+          <input type="date" id="fDataIni" onchange="renderLeadsTable()" title="Cadastro Inicial">
+          <input type="date" id="fDataFim" onchange="renderLeadsTable()" title="Cadastro Final">
+          <select id="fSort" onchange="renderLeadsTable()">
+            <option value="recente">Ordenar: Mais Recentes</option>
+            <option value="valor_desc">Ordenar: Maior Valor</option>
+            <option value="prox_asc">Ordenar: Próximo Contato</option>
+            <option value="parados_desc">Ordenar: Mais Tempo s/ Contato</option>
+          </select>
+          <label class="check-pill" style="font-size:12px;">
+            <input type="checkbox" id="fShowArchived" onchange="renderLeadsTable()"> Mostrar Arquivados
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearLeadsFilters()">Limpar Filtros</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cadastro</th>
+                <th>Cliente / Empresa</th>
+                <th>Cidade/UF</th>
+                <th>Produto &amp; Origem</th>
+                <th>Status</th>
+                <th>Prob.</th>
+                <th>Sem Contato</th>
+                <th>Próx. Contato</th>
+                <th>Valor</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody"></tbody>
+            <tfoot id="leadsTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FUNIL KANBAN -->
+    <section id="view-funil" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Funil de Vendas Kanban</h2>
+          <p>Exibindo os últimos 6 cards por etapa • Clique em "Ver mais" para expandir toda a coluna</p>
+        </div>
+      </div>
+      <div class="kanban-board" id="kanbanBoard"></div>
+    </section>
+
+    <!-- 4. AGENDA COMERCIAL -->
+    <section id="view-agenda" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Agenda Comercial &amp; Follow-ups</h2>
+          <p>Visão Mensal, Semanal e Diária • Ao concluir contato, abre registro automático do próximo passo</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnAgViewDay" onclick="setAgendaMode('day')">Diária</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
+        </div>
+      </div>
+
+      <div class="agenda-toolbar">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="agendaStatusFilter" onchange="renderAgenda()">
+            <option value="">Todos os Status</option>
+            <option>Novo</option><option>Negociando</option><option>Proposta</option>
+            <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearAgendaFilter()">Limpar</button>
+        </div>
+        <div class="legend-pills">
+          <span class="legend-chip st-Novo" onclick="quickFilterAgendaStatus('Novo')">Novo</span>
+          <span class="legend-chip st-Negociando" onclick="quickFilterAgendaStatus('Negociando')">Negociando</span>
+          <span class="legend-chip st-Proposta" onclick="quickFilterAgendaStatus('Proposta')">Proposta</span>
+          <span class="legend-chip st-Fechado" onclick="quickFilterAgendaStatus('Fechado')">Fechado</span>
+          <span class="legend-chip st-Pós-Venda" onclick="quickFilterAgendaStatus('Pós-Venda')">Pós-Venda</span>
+          <span class="legend-chip" style="background:var(--cal-wknd-bg);color:var(--cal-wknd-fg);">Sáb / Dom</span>
+          <span class="legend-chip" style="background:var(--cal-hol-bg);color:var(--cal-hol-fg);">Feriado Nacional</span>
+          <span class="legend-chip" style="background:var(--cal-mun-bg);color:var(--cal-mun-fg);">Aniv. Mineiros / Jataí</span>
+        </div>
+      </div>
+
+      <div class="agenda-grid">
+        <div class="card futuristic-cal-card">
+          <div class="cal-header">
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigateAgenda(-1)">◀ Anterior</button>
+            <h3 id="calMonthTitle" style="margin:0;"></h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigateAgenda(1)">Próximo ▶</button>
+          </div>
+          <div id="calendarContainer"></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header"><h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3><span id="cntLateBadge">0</span></div>
+            <div id="agendaLateList"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header"><h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3><span id="cntTodayBadge">0</span></div>
+            <div id="agendaTodayList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 style="color:var(--bema-cyan-bright);">🗓️ Próximos Compromissos</h3><span id="cntUpBadge">0</span></div>
+            <div id="agendaUpcomingList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTROLE DE COMISSÕES -->
+    <section id="view-comissoes" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Controle Financeiro de Comissões</h2>
+          <p>Ficha financeira por venda, previsão de parcelas, datas de pagamento e demonstrativo por cliente</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="exportCommissionsCSV()">📥 Exportar Comissões (CSV)</button>
+          <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">📄 Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <select id="cStatusFilter" onchange="renderCommissions()">
+          <option value="">Status: Fechado e Pós-Venda</option>
+          <option value="Fechado">Apenas Fechado</option>
+          <option value="Pós-Venda">Apenas Pós-Venda</option>
+        </select>
+        <select id="cProdutoFilter" onchange="renderCommissions()">
+          <option value="">Produto: Todos</option>
+          <option value="Software">Software</option>
+          <option value="Migração BD">Migração BD</option>
+          <option value="Equipamentos">Equipamentos</option>
+        </select>
+        <input type="month" id="cMonthFilter" onchange="renderCommissions()" title="Filtrar por Mês de Fechamento">
+        <select id="cRecebimentoFilter" onchange="renderCommissions()">
+          <option value="">Situação: Todas</option>
+          <option value="ATRASADO">Parcelas Atrasadas</option>
+          <option value="A_RECEBER">Com Valor A Receber</option>
+          <option value="PAGO">Totalmente Pago (OK)</option>
+          <option value="PARCIAL">Parcial (1 Estágio)</option>
+        </select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearCommissionFilters()">Limpar</button>
+      </div>
+
+      <div class="kpi-grid" id="commissionsKpis"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <h3>Comissões Pagas vs. Pendentes por Produto</h3>
+          <span>Consolidado financeiro</span>
+        </div>
+        <div class="chart-box" style="min-height:200px;"><canvas id="chartComissoes"></canvas></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente / Nome Fantasia</th>
+              <th>Produto / Fech.</th>
+              <th>Vlr. Fechamento</th>
+              <th>Parcelas &amp; Datas</th>
+              <th>Recebido / Pendente</th>
+              <th>Ficha Financeira</th>
+            </tr>
+          </thead>
+          <tbody id="commissionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. NOVA TELA: METAS COMERCIAIS FUTURÍSTICAS -->
+    <section id="view-metas" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Central de Metas &amp; Telemetria Comercial</h2>
+          <p>Monitoramento em tempo real de atingimento, ritmo diário e projeção algorítmica de fechamento</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="month" id="metaMonthSelect" onchange="renderMetas()" style="padding:8px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+          <button type="button" class="btn btn-primary" onclick="openMetaConfigModal()">🎯 Configurar Metas</button>
+        </div>
+      </div>
+
+      <!-- Hero Telemetry Banner -->
+      <div class="metas-hero-banner" id="metasHeroBanner"></div>
+
+      <!-- KPIs Principais -->
+      <div class="kpi-grid" id="metasKpis"></div>
+
+      <!-- Grid Futurístico com Gauges Circulares -->
+      <div class="metas-cyber-grid" id="metasCardsGrid"></div>
+
+      <!-- Gráfico Comparativo Meta vs Realizado vs Projeção -->
+      <div class="card futuristic-chart-card">
+        <div class="card-header">
+          <h3>⚡ Radar de Performance: Meta vs. Realizado vs. Projeção</h3>
+          <span>Análise comparativa dos indicadores comerciais do mês</span>
+        </div>
+        <div class="chart-box-tall" style="min-height:240px;"><canvas id="chartMetasRadar"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 7. RELATÓRIOS GERENCIAIS (CENTRO DE INTELIGÊNCIA) -->
+    <section id="view-relatorios" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Centro de Inteligência Comercial</h2>
+          <p>Comparativo entre períodos, conversão, motivos de perda, desempenho por produto e praça</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="exportAnalyticalReportCSV()">📊 Exportar Relatório Excel (CSV)</button>
+          <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">📄 Gerar PDF / Imprimir</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <div>
+          <small style="display:block;font-size:10.5px;color:var(--text-secondary);">Período Principal</small>
+          <input type="date" id="rDataIni" onchange="renderReports()">
+          <input type="date" id="rDataFim" onchange="renderReports()">
+        </div>
+        <div>
+          <small style="display:block;font-size:10.5px;color:var(--text-secondary);">Comparar com Período Anterior (Opcional)</small>
+          <input type="date" id="rCompIni" onchange="renderReports()">
+          <input type="date" id="rCompFim" onchange="renderReports()">
+        </div>
+        <select id="rProduto" onchange="renderReports()">
+          <option value="">Produto: Todos</option>
+          <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+        </select>
+        <input type="text" id="rCidade" placeholder="Filtrar cidade..." oninput="renderReports()" style="width:150px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearReportFilters()">Limpar Filtros</button>
+      </div>
+
+      <div class="kpi-grid" id="reportKpis"></div>
+
+      <div class="dash-tier tier-resultado" style="margin-bottom:18px;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Receita &amp; Mix</span>
+            <span class="dash-tier-title">Evolução de Vendas &amp; Participação por Produto</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Análise de Faturamento</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>📈 Vendas &amp; Comissões Mensais (R$)</h3><span>Fechado &amp; Pós-Venda</span></div>
+            <div class="chart-box-tall"><canvas id="chartVendasMes"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>🎯 Faturamento &amp; Participação por Produto</h3><span>Mix de receita fechada</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepProduto"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-tier tier-previsao" style="margin-bottom:18px;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Aquisição &amp; Perdas</span>
+            <span class="dash-tier-title">Eficiência de Canais &amp; Diagnóstico de Cancelamentos</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Funil de Conversão</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>🚀 Canais de Origem (Leads vs. Vendas)</h3><span>Conversão por canal de entrada</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepOrigem"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>⚠️ Motivos de Perda / Cancelamento</h3><span>Diagnóstico de negócios perdidos</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepPerdas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-tier tier-acao" style="margin-bottom:0;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Expansão Geográfica</span>
+            <span class="dash-tier-title">Desempenho Regional por Cidade / UF</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Faturamento, Volume &amp; Conversão</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <div>
+                <h3>🗺️ Ranking Regional de Faturamento &amp; Vendas</h3>
+                <span>Top praças por Cidade / UF</span>
+              </div>
+              <div class="regional-filter-group">
+                <label class="reg-check-chip active" id="lblRankEquip">
+                  <input type="checkbox" id="chkRankEquip" checked onchange="syncRegionalCheckboxes('rank', 'equip')"> Equipamentos
+                </label>
+                <label class="reg-check-chip active" id="lblRankSoft">
+                  <input type="checkbox" id="chkRankSoft" checked onchange="syncRegionalCheckboxes('rank', 'soft')"> Software
+                </label>
+                <label class="reg-check-chip active" id="lblRankAmbos">
+                  <input type="checkbox" id="chkRankAmbos" checked onchange="syncRegionalCheckboxes('rank', 'ambos')"> Ambos
+                </label>
+              </div>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartRepRegional"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <div>
+                <h3>📋 Detalhamento por Praça (Cidade / UF)</h3>
+                <span>Tabela consolidada</span>
+              </div>
+              <div class="regional-filter-group">
+                <label class="reg-check-chip active" id="lblTableEquip">
+                  <input type="checkbox" id="chkTableEquip" checked onchange="syncRegionalCheckboxes('table', 'equip')"> Equipamentos
+                </label>
+                <label class="reg-check-chip active" id="lblTableSoft">
+                  <input type="checkbox" id="chkTableSoft" checked onchange="syncRegionalCheckboxes('table', 'soft')"> Software
+                </label>
+                <label class="reg-check-chip active" id="lblTableAmbos">
+                  <input type="checkbox" id="chkTableAmbos" checked onchange="syncRegionalCheckboxes('table', 'ambos')"> Ambos
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap" style="border:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cidade / UF</th>
+                    <th>Leads</th>
+                    <th>Vendas Fechadas</th>
+                    <th>Conversão</th>
+                    <th>Faturamento Fechado</th>
+                  </tr>
+                </thead>
+                <tbody id="reportCityBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. NUVEM & DIAGNÓSTICO -->
+    <section id="view-config" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Nuvem Supabase, Diagnóstico &amp; Backup</h2>
+          <p>Status em tempo real do banco de dados, verificação de tabelas e importação</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🩺 Status &amp; Diagnóstico da Conexão</h3>
+          <div id="cloudDiagBox" style="font-size:13px;line-height:1.7;color:var(--text-secondary);margin-bottom:14px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="runFullCloudDiagnostic()">🔄 Verificar Tabelas Agora</button>
+            <button type="button" class="btn btn-outline" onclick="openAdminSupabaseModal()">⚙️ Alterar Configuração Supabase</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💾 Backup &amp; Importação de Dados</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">
+            Exporte ou importe seus leads em formato JSON ou CSV a qualquer momento:
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="downloadBackupJSON()">💾 Baixar Backup (.JSON)</button>
+            <label class="btn btn-success" style="cursor:pointer;">
+              📂 Importar Backup (.JSON)
+              <input type="file" accept=".json" style="display:none" onchange="restoreBackupJSON(event)">
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL DE FILTROS PARA IMPRESSÃO DE RELATÓRIO DE LEADS -->
+<div class="modal-backdrop" id="leadsPrintModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="font-size:17px;font-weight:800;">🖨️ Imprimir Relatório de Leads</h3>
+        <small style="color:var(--text-secondary);">Configure os filtros desejados para gerar a planilha em A4 / PDF</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeLeadsPrintModal()">✕</button>
+    </div>
+
+    <div class="form-section-card">
+      <div class="form-section-title">🎯 Filtros do Relatório</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group">
+          <label>Cidade (Opcional)</label>
+          <input type="text" id="lp_cidade" placeholder="Todas as cidades...">
+        </div>
+        <div class="form-group">
+          <label>Produto</label>
+          <select id="lp_produto">
+            <option value="">Todos os Produtos</option>
+            <option>Software</option>
+            <option>Migração BD</option>
+            <option>Equipamentos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status do Funil</label>
+          <select id="lp_status">
+            <option value="">Todos os Status</option>
+            <option>Novo</option>
+            <option>Negociando</option>
+            <option>Proposta</option>
+            <option>Fechado</option>
+            <option>Cancelado</option>
+            <option>Pós-Venda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Incluir Arquivados?</label>
+          <select id="lp_arquivados">
+            <option value="nao">Não (Apenas Ativos)</option>
+            <option value="sim">Sim (Ativos + Arquivados)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data Inicial (Cadastro)</label>
+          <input type="date" id="lp_data_ini">
+        </div>
+        <div class="form-group">
+          <label>Data Final (Cadastro)</label>
+          <input type="date" id="lp_data_fim">
+        </div>
+      </div>
+    </div>
+
+    <div id="lp_preview_count" style="padding:10px 14px;border-radius:10px;background:rgba(0,180,240,0.12);border:1px solid var(--border-strong);font-size:12.5px;font-weight:700;color:var(--bema-cyan-bright);margin-bottom:16px;">
+      Calculando registros...
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetLeadsPrintFilters()">Limpar Filtros</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeLeadsPrintModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="executeLeadsPrintReport()">🖨️ Gerar Planilha e Imprimir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO / EDIÇÃO EM 4 ABAS MODERNAS -->
+<div class="modal-backdrop" id="leadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalTitle" style="font-size:17px;font-weight:800;">Cadastrar Novo Lead</h3>
+        <small style="color:var(--text-secondary);">Preencha as etapas comerciais para manter o pipeline sempre atualizado</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeLeadModal()">✕</button>
+    </div>
+
+    <div class="modal-stepper">
+      <button type="button" class="modal-step-btn active" onclick="switchLeadFormTab(1, this)">
+        <span class="step-num-pill">1</span> Dados do Cliente
+      </button>
+      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(2, this)">
+        <span class="step-num-pill">2</span> Negociação
+      </button>
+      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(3, this)">
+        <span class="step-num-pill">3</span> Acompanhamento
+      </button>
+      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(4, this)">
+        <span class="step-num-pill">4</span> Fechamento
+      </button>
+    </div>
+
+    <form id="leadForm" onsubmit="saveLead(event)">
+      <input type="hidden" id="leadId">
+
+      <!-- ABA 1: DADOS DO CLIENTE -->
+      <div class="tab-pane active" id="leadTab1">
+        <div class="form-section-card">
+          <div class="form-section-title">🏢 Identificação &amp; Contato Principal</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome do Contato *</label>
+              <input type="text" id="f_nome_lead" required placeholder="Ex: João Silva">
+            </div>
+            <div class="form-group">
+              <label>Nome Fantasia *</label>
+              <input type="text" id="f_empresa" required placeholder="Ex: Supermercado Modelo">
+            </div>
+            <div class="form-group">
+              <label>Razão Social</label>
+              <input type="text" id="f_razao_social" placeholder="Ex: Modelo Comércio de Alimentos Ltda">
+            </div>
+            <div class="form-group">
+              <label>CNPJ</label>
+              <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00">
+            </div>
+            <div class="form-group">
+              <label>Telefone *</label>
+              <input type="text" id="f_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp</label>
+              <input type="text" id="f_whatsapp" placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-card" style="margin-bottom:0;">
+          <div class="form-section-title">📍 Localização &amp; Segmentação</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>E-mail</label>
+              <input type="email" id="f_email" placeholder="contato@empresa.com.br">
+            </div>
+            <div class="form-group">
+              <label>Cidade *</label>
+              <input type="text" id="f_cidade" required placeholder="Ex: Mineiros">
+            </div>
+            <div class="form-group">
+              <label>Estado (UF) *</label>
+              <select id="f_estado">
+                <option>GO</option><option>MT</option><option>MS</option><option>MG</option><option>SP</option>
+                <option>DF</option><option>TO</option><option>BA</option><option>PR</option><option>SC</option><option>RS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Etiquetas (separadas por vírgula)</label>
+              <input type="text" id="f_etiquetas" placeholder="Ex: Urgente, Supermercado, TEF">
+            </div>
+            <div class="form-group span-2">
+              <label>Endereço Completo</label>
+              <input type="text" id="f_endereco" placeholder="Rua, número, bairro...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: NEGOCIAÇÃO -->
+      <div class="tab-pane" id="leadTab2">
+        <div class="form-section-card" style="margin-bottom:0;">
+          <div class="form-section-title">💼 Escopo Comercial &amp; Proposta</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Produto de Interesse</label>
+              <select id="f_produto">
+                <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Origem do Lead</label>
+              <select id="f_origem">
+                <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Etapa do Funil</label>
+              <select id="f_status" onchange="handleStatusChangeInModal()">
+                <option>Novo</option><option>Negociando</option><option>Proposta</option>
+                <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Proposta Sem Permanência (R$)</label>
+              <input type="number" step="0.01" id="f_valor_sem_perm" value="0">
+            </div>
+            <div class="form-group">
+              <label>Valor da Proposta / Com Perm. (R$)</label>
+              <input type="number" step="0.01" id="f_valor_com_perm" value="0">
+            </div>
+            <div class="form-group">
+              <label>Probabilidade Fechamento (%)</label>
+              <input type="number" id="f_probabilidade" min="0" max="100" value="30">
+            </div>
+            <div class="form-group">
+              <label>Data Prevista Fechamento</label>
+              <input type="date" id="f_data_prevista_fechamento">
+            </div>
+            <div class="form-group span-2">
+              <label>Condições Comerciais</label>
+              <input type="text" id="f_condicoes_comerciais" placeholder="Ex: Isenção de adesão, 3 PDVs, integração TEF/Pix...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: ACOMPANHAMENTO & HISTÓRICO ESTRUTURADO -->
+      <div class="tab-pane" id="leadTab3">
+        <div class="form-section-card">
+          <div class="form-section-title">📅 Agenda &amp; Responsabilidade</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Data de Cadastro</label>
+              <input type="date" id="f_data_cadastro" required>
+            </div>
+            <div class="form-group">
+              <label>Último Contato</label>
+              <input type="date" id="f_ultimo_contato">
+            </div>
+            <div class="form-group">
+              <label>Próximo Contato (Agenda)</label>
+              <input type="date" id="f_proximo_contato">
+            </div>
+            <div class="form-group">
+              <label>Responsável Comercial</label>
+              <input type="text" id="f_responsavel" value="Pedro Ivo">
+            </div>
+            <div class="form-group span-2">
+              <label>Observações Gerais</label>
+              <input type="text" id="f_observacoes" placeholder="Anotações gerais sobre o cliente...">
+            </div>
+          </div>
+        </div>
+
+        <div class="hist-box" id="historicoSection" style="display:none;">
+          <h4 style="font-size:13px;color:var(--bema-cyan-bright);margin-bottom:10px;">📋 Registrar Nova Interação no Histórico</h4>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group">
+              <label>Tipo de Contato</label>
+              <select id="h_tipo">
+                <option>Ligação</option><option>WhatsApp</option><option>Reunião / Demo</option><option>Proposta Enviada</option><option>Visita Presencial</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Resultado</label>
+              <select id="h_resultado">
+                <option>Avançou na negociação</option><option>Aguardando retorno</option><option>Proposta solicitada</option><option>Não atendeu</option><option>Fechado</option><option>Sem interesse</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Próximo Contato (Data)</label>
+              <input type="date" id="h_prox">
+            </div>
+            <div class="form-group span-2">
+              <label>Resumo da Conversa *</label>
+              <input type="text" id="h_desc" placeholder="O que foi conversado com o cliente...">
+            </div>
+            <div class="form-group">
+              <label>Próxima Ação</label>
+              <input type="text" id="h_prox_acao" placeholder="Ex: Enviar proposta PDF">
+            </div>
+            <div class="form-group span-2">
+              <label>Observações / Referência de Anexo</label>
+              <input type="text" id="h_obs" placeholder="Observação extra ou nome do arquivo enviado...">
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-success" onclick="addHistoryEntry()">+ Salvar Interação</button>
+            </div>
+          </div>
+          <div id="historicoList" style="max-height:170px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- ABA 4: FECHAMENTO -->
+      <div class="tab-pane" id="leadTab4">
+        <div class="form-section-card" style="margin-bottom:0;">
+          <div class="form-section-title">🏆 Conclusão da Venda &amp; Comissionamento</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Data da Venda / Fechamento</label>
+              <input type="date" id="f_data_fechamento">
+            </div>
+            <div class="form-group">
+              <label>Valor Final Fechado (R$)</label>
+              <input type="number" step="0.01" id="f_valor_fechamento" value="0" oninput="autoCalcModalCommission()">
+            </div>
+            <div class="form-group">
+              <label>Produto Vendido</label>
+              <select id="f_produto_vendido" onchange="autoCalcModalCommission()">
+                <option value="">Mesmo da negociação</option>
+                <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Condições de Pagamento</label>
+              <input type="text" id="f_condicoes_pagamento" placeholder="Ex: Mensalidade boleto / Pix / 3x cartão">
+            </div>
+            <div class="form-group">
+              <label>Comissão Estimada/Gerada (R$)</label>
+              <input type="number" step="0.01" id="f_comissao_valor" value="0">
+            </div>
+            <div class="form-group" style="justify-content:center;">
+              <label class="check-pill" style="margin-top:16px;">
+                <input type="checkbox" id="f_arquivado"> Arquivar Lead (ocultar da lista ativa)
+              </label>
+            </div>
+            <div class="form-group span-3" id="lossReasonGroup">
+              <label>Motivo da Perda / Cancelamento (quando aplicável)</label>
+              <input type="text" id="f_motivo_perda" placeholder="Ex: Preço, Concorrência, Sem orçamento no momento, Adiou projeto...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="stepLeadTab(-1)">◀ Etapa Anterior</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="stepLeadTab(1)">Próxima Etapa ▶</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeLeadModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">☁️ Salvar Lead</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL FICHA COMPLETA 360 DO CLIENTE (MODERNIZADO) -->
+<div class="modal-backdrop" id="clientProfileModal">
+  <div class="modal" style="max-width:920px;">
+    <div class="modal-header">
+      <h3 id="profileTitle" style="font-size:17px;font-weight:800;">Ficha 360° do Cliente</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" id="btnProfileWhats">💬 WhatsApp</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnProfileEdit">✏️ Editar Cadastro</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeClientProfile()">✕</button>
+      </div>
+    </div>
+    <div id="clientProfileBody"></div>
+  </div>
+</div>
+
+<!-- MODAL FICHA FINANCEIRA DA COMISSÃO -->
+<div class="modal-backdrop" id="commissionModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 id="comModalTitle">Ficha Financeira da Venda</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeCommissionModal()">✕</button>
+    </div>
+    <div id="comModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL DEFINIR METAS -->
+<div class="modal-backdrop" id="metaModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>🎯 Definir Metas Comerciais</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeMetaModal()">✕</button>
+    </div>
+    <form onsubmit="saveMetaConfig(event)">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group span-2">
+          <label>Mês de Referência</label>
+          <input type="month" id="m_mes" required>
+        </div>
+        <div class="form-group">
+          <label>Meta Faturamento (R$)</label>
+          <input type="number" step="0.01" id="m_fat" required value="30000">
+        </div>
+        <div class="form-group">
+          <label>Meta de Vendas (Qtd)</label>
+          <input type="number" id="m_vendas" required value="10">
+        </div>
+        <div class="form-group">
+          <label>Meta Novos Leads (Qtd)</label>
+          <input type="number" id="m_leads" required value="30">
+        </div>
+        <div class="form-group">
+          <label>Meta Propostas (Qtd)</label>
+          <input type="number" id="m_propostas" required value="15">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeMetaModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">💾 Salvar Metas</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
+<div class="print-only-sheet" id="printOnlySheet"></div>
+
+<script>
+// ============================================================================
+// CONEXÃO PADRÃO DO SUPABASE
+// ============================================================================
+const DEFAULT_SUPABASE_URL = ""; // Ex: "https://xxxxxxxxxxxx.supabase.co"
+const DEFAULT_SUPABASE_ANON_KEY = ""; // Ex: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+const NEW_LOGO_IMAGE_SRC = "./logo-crm-pedro-ivo.png";
+
+let sbClient = null;
+let currentUser = null;
+let allLeads = [];
+let allMetas = {};
+let charts = {};
+let currentCalDate = new Date();
+let agendaViewMode = 'month';
+let currentLeadTab = 1;
+let sbValidatedFlag = false;
+let kanbanExpandedCols = {};
+let printModeOverride = null; // null | 'leads_custom'
+
+const STATUS_LIST = ['Novo', 'Negociando', 'Proposta', 'Fechado', 'Cancelado', 'Pós-Venda'];
+const STATUS_STYLE_MAP_DARK = {
+  'Novo': { bg: 'rgba(0, 180, 240, 0.24)', fg: '#E0F2FE', border: '#38BDF8' },
+  'Negociando': { bg: 'rgba(245, 158, 11, 0.24)', fg: '#FEF3C7', border: '#FBBF24' },
+  'Proposta': { bg: 'rgba(139, 92, 246, 0.26)', fg: '#EDE9FE', border: '#A78BFA' },
+  'Fechado': { bg: 'rgba(16, 185, 129, 0.26)', fg: '#D1FAE5', border: '#34D399' },
+  'Cancelado': { bg: 'rgba(239, 68, 68, 0.26)', fg: '#FEE2E2', border: '#F87171' },
+  'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.26)', fg: '#CCFBF1', border: '#2DD4BF' }
+};
+const STATUS_STYLE_MAP_LIGHT = {
+  'Novo': { bg: '#E0F2FE', fg: '#075985', border: '#0284C7' },
+  'Negociando': { bg: '#FEF3C7', fg: '#92400E', border: '#D97706' },
+  'Proposta': { bg: '#EDE9FE', fg: '#5B21B6', border: '#7C3AED' },
+  'Fechado': { bg: '#D1FAE5', fg: '#065F46', border: '#059669' },
+  'Cancelado': { bg: '#FEE2E2', fg: '#991B1B', border: '#DC2626' },
+  'Pós-Venda': { bg: '#CCFBF1', fg: '#115E59', border: '#0D9488' }
+};
+
+/* Inicialização do Novo Logótipo (Login + Site) */
+function initBrandLogos() {
+  const src = localStorage.getItem('bema_new_logo_src') || NEW_LOGO_IMAGE_SRC;
+  if (!src) return;
+  const probe = new Image();
+  probe.onload = () => {
+    document.querySelectorAll('.bema-logo-instance').forEach(box => {
+      const img = box.querySelector('.bema-logo-img');
+      if (img) {
+        img.src = src;
+        box.classList.add('has-image');
+      }
+    });
+  };
+  probe.onerror = () => {
+    document.querySelectorAll('.bema-logo-instance').forEach(box => box.classList.remove('has-image'));
+  };
+  probe.src = src;
+}
+
+/* Sidebar Retrátil */
+function applySidebarState(collapsed) {
+  const sb = document.getElementById('mainSidebar');
+  const btn = document.getElementById('sidebarToggleBtn');
+  if (!sb || !btn) return;
+  sb.classList.toggle('collapsed', collapsed);
+  btn.textContent = collapsed ? '▶' : '◀';
+  localStorage.setItem('bema_sidebar_collapsed', collapsed ? 'true' : 'false');
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('mainSidebar');
+  applySidebarState(!sb.classList.contains('collapsed'));
+}
+
+/* Toast */
+function notify(message, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><div>${message}</div>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(10px)';
+    toast.style.transition = 'all 0.2s';
+    setTimeout(() => toast.remove(), 220);
+  }, duration);
+}
+
+/* Tema */
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light-theme', isLight);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.innerHTML = isLight ? '🌙 Tema Escuro' : '☀️ Tema Claro';
+  localStorage.setItem('bema_crm_theme', isLight ? 'light' : 'dark');
+  if (allLeads.length) {
+    renderDashboard();
+    renderKanban();
+    renderAgenda();
+    renderCommissions();
+    renderMetas();
+    renderReports();
+  }
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.contains('light-theme');
+  applyTheme(isLight ? 'dark' : 'light');
+}
+
+/* Feriados Nacionais + Mineiros/GO e Jataí/GO */
+function getEasterDate(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+function addDaysISO(dateObj, days) {
+  const d = new Date(dateObj.getTime());
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getHolidaysForYear(year) {
+  const map = {};
+  const addHol = (iso, name, type = 'nat') => {
+    if (!map[iso]) map[iso] = [];
+    map[iso].push({ name, type });
+  };
+  addHol(`${year}-01-01`, 'Confraternização Universal', 'nat');
+  addHol(`${year}-04-21`, 'Tiradentes', 'nat');
+  addHol(`${year}-05-01`, 'Dia do Trabalho', 'nat');
+  addHol(`${year}-09-07`, 'Independência do Brasil', 'nat');
+  addHol(`${year}-10-12`, 'Nossa Sra. Aparecida', 'nat');
+  addHol(`${year}-11-02`, 'Finados', 'nat');
+  addHol(`${year}-11-15`, 'Proclamação da República', 'nat');
+  addHol(`${year}-11-20`, 'Consciência Negra', 'nat');
+  addHol(`${year}-12-25`, 'Natal', 'nat');
+
+  const easter = getEasterDate(year);
+  addHol(addDaysISO(easter, -48), 'Segunda de Carnaval', 'nat');
+  addHol(addDaysISO(easter, -47), 'Carnaval', 'nat');
+  addHol(addDaysISO(easter, -2), 'Sexta-Feira Santa', 'nat');
+  addHol(addDaysISO(easter, 0), 'Páscoa', 'nat');
+  addHol(addDaysISO(easter, 60), 'Corpus Christi', 'nat');
+
+  addHol(`${year}-05-31`, 'Aniversário de Jataí/GO', 'mun');
+  addHol(`${year}-10-31`, 'Aniversário de Mineiros/GO', 'mun');
+  return map;
+}
+
+/* ==========================================================================
+   LOGIN & CONEXÃO SUPABASE COM DIAGNÓSTICO
+   ========================================================================== */
+function getSupabaseCreds() {
+  return {
+    url: localStorage.getItem('bema_sb_url') || DEFAULT_SUPABASE_URL,
+    key: localStorage.getItem('bema_sb_key') || DEFAULT_SUPABASE_ANON_KEY
+  };
+}
+
+function initSupabase() {
+  const { url, key } = getSupabaseCreds();
+  const urlInp = document.getElementById('sbUrlInput');
+  const keyInp = document.getElementById('sbKeyInput');
+  if (urlInp) urlInp.value = url;
+  if (keyInp) keyInp.value = key;
+  const badge = document.getElementById('loginConnBadge');
+  if (url && key && window.supabase) {
+    if (!localStorage.getItem('bema_sb_url') && DEFAULT_SUPABASE_URL) localStorage.setItem('bema_sb_url', DEFAULT_SUPABASE_URL.trim());
+    if (!localStorage.getItem('bema_sb_key') && DEFAULT_SUPABASE_ANON_KEY) localStorage.setItem('bema_sb_key', DEFAULT_SUPABASE_ANON_KEY.trim());
+    sbClient = window.supabase.createClient(url.trim(), key.trim(), {
+      auth: {
+        persistSession: true,
+        storage: localStorage.getItem('bema_remember') === 'false' ? sessionStorage : localStorage
+      }
+    });
+    if (badge) { badge.style.color = '#34D399'; badge.textContent = '● Nuvem Supabase Conectada'; }
+    return true;
+  }
+  if (badge) { badge.style.color = '#FBBF24'; badge.textContent = '● Nuvem não configurada'; }
+  return false;
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isPwd = inp.type === 'password';
+  inp.type = isPwd ? 'text' : 'password';
+  btn.textContent = isPwd ? 'Ocultar' : 'Mostrar';
+}
+
+function showAuthMsg(msg, isError = true) {
+  const errBox = document.getElementById('authErrorBox');
+  const okBox = document.getElementById('authOkBox');
+  errBox.style.display = 'none';
+  okBox.style.display = 'none';
+  if (!msg) return;
+  if (isError) {
+    errBox.textContent = msg;
+    errBox.style.display = 'block';
+  } else {
+    okBox.textContent = msg;
+    okBox.style.display = 'block';
+  }
+}
+
+function translateAuthError(raw) {
+  const m = (raw || '').toLowerCase();
+  if (m.includes('invalid login credentials')) return 'E-mail ou senha incorretos. Verifique seus dados e tente novamente.';
+  if (m.includes('email not confirmed')) return 'Seu e-mail ainda não foi confirmado no Supabase.';
+  if (m.includes('failed to fetch') || m.includes('network')) return 'Sem conexão com o servidor Supabase. Verifique sua internet ou a URL configurada.';
+  return raw;
+}
+
+async function verifyServerAdminRole() {
+  if (!sbClient) return { allowed: false, reason: 'Cliente Supabase não inicializado.' };
+  const { data: { user }, error } = await sbClient.auth.getUser();
+  if (error || !user) {
+    return { allowed: false, reason: 'Sessão administrativa não autenticada no servidor.' };
+  }
+  const appRole = user.app_metadata && user.app_metadata.role;
+  if (appRole === 'admin') return { allowed: true, user };
+
+  try {
+    const { data: rpcAdmin, error: rpcErr } = await sbClient.rpc('is_admin');
+    if (!rpcErr && rpcAdmin === true) return { allowed: true, user };
+  } catch (_) {}
+
+  return {
+    allowed: false,
+    reason: 'Acesso negado pelo servidor: sua conta não possui permissão administrativa (app_metadata.role = "admin" ou RPC is_admin).'
+  };
+}
+
+async function openAdminSupabaseModal() {
+  document.getElementById('sbUrlInput').disabled = true;
+  document.getElementById('sbKeyInput').disabled = true;
+  document.getElementById('btnTestSb').disabled = true;
+  document.getElementById('btnSaveSb').disabled = true;
+  sbValidatedFlag = false;
+
+  const notice = document.getElementById('sbAdminAuthNotice');
+  const diag = document.getElementById('sbDiagResult');
+  notice.innerHTML = '⏳ Verificando credenciais e permissão administrativa no servidor Supabase...';
+  diag.innerHTML = 'Status: Validando autorização no servidor...';
+  document.getElementById('sbAdminModal').classList.add('open');
+
+  const authCheck = await verifyServerAdminRole();
+  if (!authCheck.allowed) {
+    notice.innerHTML = `<span style="color:#FCA5A5;font-weight:700;">🔒 ${authCheck.reason}</span>`;
+    diag.innerHTML = 'Edição bloqueada pela política de segurança do servidor.';
+    return;
+  }
+
+  notice.innerHTML = `<span style="color:#34D399;font-weight:700;">✅ Administrador autenticado (${authCheck.user.email}). Edição liberada.</span>`;
+  diag.innerHTML = 'Status: Pronto para testar e validar a conexão.';
+  document.getElementById('sbUrlInput').disabled = false;
+  document.getElementById('sbKeyInput').disabled = false;
+  document.getElementById('btnTestSb').disabled = false;
+}
+
+function closeAdminSupabaseModal() {
+  document.getElementById('sbAdminModal').classList.remove('open');
+}
+
+async function testSupabaseConnection() {
+  const url = document.getElementById('sbUrlInput').value.trim();
+  const key = document.getElementById('sbKeyInput').value.trim();
+  const diag = document.getElementById('sbDiagResult');
+  sbValidatedFlag = false;
+  document.getElementById('btnSaveSb').disabled = true;
+
+  if (!url.startsWith('https://') || !url.includes('.supabase.co')) {
+    diag.innerHTML = '<span style="color:#FCA5A5;">❌ URL inválida. Deve seguir o padrão https://seuprojeto.supabase.co</span>';
+    return;
+  }
+  if (key.length < 20) {
+    diag.innerHTML = '<span style="color:#FCA5A5;">❌ Chave pública muito curta ou inválida.</span>';
+    return;
+  }
+
+  diag.innerHTML = '⏳ Testando conexão e verificando tabelas...';
+  try {
+    const tempClient = window.supabase.createClient(url, key);
+    const { error: eLeads } = await tempClient.from('leads').select('id', { count: 'exact', head: true });
+    const { error: eHist } = await tempClient.from('historico').select('id', { count: 'exact', head: true });
+    const { error: eMetas } = await tempClient.from('metas_comerciais').select('id', { count: 'exact', head: true });
+
+    if (eLeads && eLeads.message && eLeads.message.includes('Failed to fetch')) {
+      diag.innerHTML = '<span style="color:#FCA5A5;">❌ Falha de rede ao alcançar o projeto Supabase.</span>';
+      return;
+    }
+
+    const statusTabela = (err, nome) => {
+      if (!err) return `✅ Tabela <strong>${nome}</strong>: OK`;
+      if (err.code === '42P01') return `⚠️ Tabela <strong>${nome}</strong>: Não encontrada (rode o SQL de migração)`;
+      return `✅ Tabela <strong>${nome}</strong>: Detectada (RLS ativo)`;
+    };
+
+    diag.innerHTML = `
+      <div style="color:#34D399;font-weight:700;margin-bottom:4px;">✅ Conexão com Supabase estabelecida!</div>
+      <div>${statusTabela(eLeads, 'leads')}</div>
+      <div>${statusTabela(eHist, 'historico')}</div>
+      <div>${statusTabela(eMetas, 'metas_comerciais')}</div>
+    `;
+    sbValidatedFlag = true;
+    document.getElementById('btnSaveSb').disabled = false;
+  } catch (err) {
+    diag.innerHTML = `<span style="color:#FCA5A5;">❌ Erro inesperado: ${err.message}</span>`;
+  }
+}
+
+function saveSupabaseValidated() {
+  if (!sbValidatedFlag) return notify('Teste a conexão antes de salvar.', 'warning');
+  localStorage.setItem('bema_sb_url', document.getElementById('sbUrlInput').value.trim());
+  localStorage.setItem('bema_sb_key', document.getElementById('sbKeyInput').value.trim());
+  initSupabase();
+  closeAdminSupabaseModal();
+  notify('Conexão Supabase validada e salva com sucesso!', 'success');
+}
+
+async function handleForgotPassword() {
+  if (!sbClient && !initSupabase()) {
+    showAuthMsg('Configure a conexão com o Supabase em Config. Avançada primeiro.');
+    return;
+  }
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) {
+    showAuthMsg('Digite seu e-mail corporativo no campo acima antes de clicar em Recuperar Senha.');
+    return;
+  }
+  const { error } = await sbClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+  if (error) {
+    showAuthMsg('Não foi possível enviar o e-mail de recuperação: ' + error.message);
+  } else {
+    showAuthMsg(`Link de redefinição de senha enviado para ${email}. Verifique sua caixa de entrada.`, false);
+  }
+}
+
+async function checkSession() {
+  initBrandLogos();
+  applyTheme(localStorage.getItem('bema_crm_theme') || 'dark');
+  applySidebarState(localStorage.getItem('bema_sidebar_collapsed') === 'true');
+  const todayMonth = todayStr().slice(0, 7);
+  document.getElementById('dashMonthFilter').value = todayMonth;
+  document.getElementById('metaMonthSelect').value = todayMonth;
+
+  if (!initSupabase()) {
+    document.getElementById('authScreen').style.display = 'flex';
+    showAuthMsg('Serviço de autenticação indisponível no momento. Contate o administrador do sistema.');
+    return;
+  }
+  const { data: { session } } = await sbClient.auth.getSession();
+  if (session && session.user) {
+    currentUser = session.user;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('userEmailLabel').textContent = currentUser.email;
+    await loadData();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  showAuthMsg('');
+  const remember = document.getElementById('rememberMe').checked;
+  localStorage.setItem('bema_remember', remember ? 'true' : 'false');
+
+  if (!sbClient && !initSupabase()) {
+    showAuthMsg('Serviço de nuvem indisponível. Contate o administrador.');
+    return;
+  }
+
+  const btn = document.getElementById('btnLoginSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Conectando...';
+
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.textContent = '🚀 ENTRAR NO SISTEMA';
+
+  if (error) {
+    showAuthMsg(translateAuthError(error.message));
+    return;
+  }
+  currentUser = data.user;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('userEmailLabel').textContent = currentUser.email;
+  notify('Sessão iniciada com sucesso!', 'success', 2500);
+  await loadData();
+}
+
+async function handleLogout() {
+  if (sbClient) await sbClient.auth.signOut();
+  currentUser = null;
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+/* ==========================================================================
+   HELPERS & CARREGAMENTO DE DADOS
+   ========================================================================== */
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function fmtBR(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+function fmtMoney(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function getInitials(name) {
+  const parts = String(name || 'CL').trim().split(/\s+/);
+  return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+}
+function calcDaysWithoutContact(ultimo) {
+  if (!ultimo) return 0;
+  const d1 = new Date(ultimo + 'T00:00:00');
+  const d2 = new Date(todayStr() + 'T00:00:00');
+  return Math.max(0, Math.floor((d2 - d1) / 86400000));
+}
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  else el.value = v;
+}
+function openWhatsApp(phone, nome, customMsg = null) {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (!digits) return notify('Telefone inválido para WhatsApp.', 'warning');
+  const num = digits.startsWith('55') ? digits : '55' + digits;
+  const msg = encodeURIComponent(customMsg || `Olá ${nome}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial.`);
+  window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+}
+function getStatusColors(status) {
+  const isLight = document.body && document.body.classList.contains('light-theme');
+  const map = isLight ? STATUS_STYLE_MAP_LIGHT : STATUS_STYLE_MAP_DARK;
+  return map[status] || (isLight
+    ? { bg: '#E2E8F0', fg: '#0F172A', border: '#475569' }
+    : { bg: 'rgba(148,163,184,0.26)', fg: '#F8FAFC', border: '#94A3B8' });
+}
+
+function calcCommissionBreakdown(lead) {
+  const vf = Number(lead.valor_fechamento) || 0;
+  const prod = lead.produto_vendido || lead.produto || '';
+  const p1 = Boolean(lead.comissao_1a_paga);
+  const p2 = Boolean(lead.comissao_2a_paga);
+  const pe = Boolean(lead.comissao_equip_paga);
+  const hoje = todayStr();
+
+  const fechDate = lead.data_fechamento || lead.data_cadastro || hoje;
+  const baseDate = new Date(fechDate + 'T00:00:00');
+  const prev1 = lead.comissao_1a_prev || addDaysISO(baseDate, 30);
+  const prev2 = lead.comissao_2a_prev || addDaysISO(baseDate, 60);
+  const prevE = lead.comissao_equip_prev || addDaysISO(baseDate, 15);
+
+  if (prod === 'Software') {
+    const v1 = vf * 1.0, v2 = vf * 0.5;
+    const pago = (p1 ? v1 : 0) + (p2 ? v2 : 0);
+    const aReceber = (!p1 ? v1 : 0) + (!p2 ? v2 : 0);
+    const atrasado = (!p1 && prev1 < hoje) || (!p2 && prev2 < hoje);
+
+    let rowClass = 'com-row-cinza';
+    let situacaoLabel = atrasado ? 'Pendente Tudo (Atrasado ⚠️)' : 'Pendente Tudo';
+    let situacaoTipo = atrasado ? 'ATRASADO' : 'A_RECEBER';
+
+    if (p1 && p2) {
+      rowClass = 'com-row-verde';
+      situacaoLabel = 'Pago Total (OK)';
+      situacaoTipo = 'PAGO';
+    } else if (p1 || p2) {
+      rowClass = 'com-row-amarelo';
+      situacaoLabel = atrasado ? 'Pendente 1 Parcela (Atrasado ⚠️)' : 'Pendente 1 Parcela';
+      situacaoTipo = atrasado ? 'ATRASADO' : 'PARCIAL';
+    }
+
+    return {
+      valorFechamento: vf, v1, v2, ve: 0, totalComissao: v1 + v2, pago, aReceber, atrasado,
+      prev1, prev2, prevE: null, rowClass, situacaoLabel, situacaoTipo
+    };
+  }
+  if (prod === 'Equipamentos') {
+    const ve = vf * 0.03;
+    const pago = pe ? ve : 0;
+    const aReceber = !pe ? ve : 0;
+    const atrasado = !pe && prevE < hoje;
+    return {
+      valorFechamento: vf, v1: 0, v2: 0, ve, totalComissao: ve, pago, aReceber, atrasado,
+      prev1: null, prev2: null, prevE,
+      rowClass: pe ? 'com-row-verde' : 'com-row-cinza',
+      situacaoLabel: pe ? 'Pago Total (OK)' : (atrasado ? 'Pendente Tudo (Atrasado ⚠️)' : 'Pendente Tudo'),
+      situacaoTipo: pe ? 'PAGO' : (atrasado ? 'ATRASADO' : 'A_RECEBER')
+    };
+  }
+  return {
+    valorFechamento: vf, v1: 0, v2: 0, ve: 0, totalComissao: 0, pago: 0, aReceber: 0, atrasado: false,
+    prev1: null, prev2: null, prevE: null, rowClass: 'com-row-verde', situacaoLabel: 'Sem Comissão', situacaoTipo: 'PAGO'
+  };
+}
+
+async function loadData() {
+  if (!sbClient || !currentUser) return;
+  const { data: leadsData, error } = await sbClient.from('leads').select('*').order('id', { ascending: false });
+  if (error) {
+    document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot offline"></span> <span class="db-status-text">Erro de Conexão</span>';
+    notify('Erro ao carregar leads: ' + error.message, 'error');
+    return;
+  }
+  document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot"></span> <span class="db-status-text">Banco Conectado</span>';
+
+  const { data: histData } = await sbClient.from('historico').select('*').order('id', { ascending: false });
+  const histByLead = {};
+  (histData || []).forEach(h => {
+    if (!histByLead[h.lead_id]) histByLead[h.lead_id] = [];
+    histByLead[h.lead_id].push(h);
+  });
+
+  allLeads = (leadsData || []).map(l => ({ ...l, historico: histByLead[l.id] || [] }));
+
+  const { data: metasData, error: metaErr } = await sbClient.from('metas_comerciais').select('*');
+  allMetas = {};
+  if (!metaErr && metasData) {
+    metasData.forEach(m => { allMetas[m.mes_referencia] = m; });
+  } else {
+    const savedLocal = JSON.parse(localStorage.getItem('bema_metas_local') || '{}');
+    allMetas = savedLocal;
+  }
+
+  updateTopMetrics();
+  renderDashboard();
+  renderLeadsTable();
+  renderKanban();
+  renderAgenda();
+  renderCommissions();
+  renderMetas();
+  renderReports();
+  runFullCloudDiagnostic(true);
+}
+
+function updateTopMetrics() {
+  const hoje = todayStr();
+  const ativos = allLeads.filter(l => !l.arquivado);
+  let late = 0, today = 0, stale = 0;
+  ativos.forEach(l => {
+    const open = !['Fechado', 'Cancelado'].includes(l.status);
+    if (open && l.proximo_contato) {
+      if (l.proximo_contato < hoje) late++;
+      else if (l.proximo_contato === hoje) today++;
+    }
+    if (open && calcDaysWithoutContact(l.ultimo_contato) > 7) stale++;
+  });
+  document.getElementById('navTotalLeads').textContent = ativos.length;
+  document.getElementById('navAgendaCount').textContent = late + today;
+  document.getElementById('navComissoesCount').textContent = ativos.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status)).length;
+  document.getElementById('topLate').textContent = late;
+  document.getElementById('topToday').textContent = today;
+  document.getElementById('topStale').textContent = stale;
+}
+
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+function switchViewByName(name) {
+  const idxMap = { dashboard:0, leads:1, funil:2, agenda:3, comissoes:4, metas:5, relatorios:6, config:7 };
+  const items = document.querySelectorAll('.nav-item');
+  switchView(name, items[idxMap[name]]);
+}
+function normalizeSearchDigits(str) {
+  return String(str || '').replace(/\D/g, '');
+}
+
+function matchesGlobalQuery(lead, rawQuery) {
+  const q = (rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const qDigits = normalizeSearchDigits(q);
+
+  const textFields = [
+    lead.nome_lead,
+    lead.empresa,
+    lead.razao_social,
+    lead.cnpj,
+    lead.telefone,
+    lead.whatsapp,
+    lead.cidade,
+    lead.estado,
+    lead.email,
+    lead.etiquetas
+  ].map(v => String(v || '').toLowerCase());
+
+  if (textFields.some(field => field.includes(q))) return true;
+
+  if (qDigits.length >= 2) {
+    const numFields = [lead.cnpj, lead.telefone, lead.whatsapp].map(normalizeSearchDigits);
+    if (numFields.some(nf => nf && nf.includes(qDigits))) return true;
+  }
+  return false;
+}
+
+function handleGlobalSearch() {
+  const query = document.getElementById('globalSearch').value;
+  const leadsView = document.getElementById('view-leads');
+  if (leadsView && !leadsView.classList.contains('active')) {
+    switchViewByName('leads');
+  }
+  renderLeadsTable(query);
+}
+
+/* ==========================================================================
+   DASHBOARD COMERCIAL
+   ========================================================================== */
+function renderDashboard() {
+  const mesSel = document.getElementById('dashMonthFilter').value || todayStr().slice(0, 7);
+  const [y, m] = mesSel.split('-').map(Number);
+  const prevDate = new Date(y, m - 2, 1);
+  const prevMes = `${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
+  const hoje = todayStr();
+
+  const vendasMes = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(mesSel)));
+  const vendasPrev = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(prevMes)));
+
+  const fatMes = vendasMes.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const fatPrev = vendasPrev.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const diffFat = fatPrev > 0 ? (((fatMes - fatPrev) / fatPrev) * 100).toFixed(1) : null;
+
+  const totalBase = allLeads.filter(l => !l.arquivado).length;
+  const totalFechGeral = allLeads.filter(l => !l.arquivado && ['Fechado','Pós-Venda'].includes(l.status)).length;
+  const convGeral = totalBase ? ((totalFechGeral / totalBase) * 100).toFixed(1) : '0.0';
+  const ticketMedio = vendasMes.length ? (fatMes / vendasMes.length) : 0;
+
+  let comRecebida = 0, comPendente = 0;
+  allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).forEach(l => {
+    const c = calcCommissionBreakdown(l);
+    comRecebida += c.pago;
+    comPendente += c.aReceber;
+  });
+
+  document.getElementById('dashResultadoKpis').innerHTML = `
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Faturamento (${mesSel})</span><span>💵</span></div><div class="kpi-val">${fmtMoney(fatMes)}</div><div class="kpi-sub">${diffFat === null ? 'Sem base anterior' : (Number(diffFat)>=0 ? '▲ +'+diffFat+'% vs mês ant.' : '▼ '+diffFat+'% vs mês ant.')}</div></div>
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas Fechadas</span><span>✅</span></div><div class="kpi-val">${vendasMes.length}</div><div class="kpi-sub">Ticket médio: ${fmtMoney(ticketMedio)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span>🎯</span></div><div class="kpi-val">${convGeral}%</div><div class="kpi-sub">${totalFechGeral} fechados de ${totalBase} leads</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Comissões (Rec. / Pend.)</span><span>💰</span></div><div class="kpi-val">${fmtMoney(comRecebida)}</div><div class="kpi-sub">A receber: <strong style="color:#FBBF24;">${fmtMoney(comPendente)}</strong></div></div>
+  `;
+
+  const metaObj = getMetaForMonth(mesSel);
+  const pctMeta = metaObj.meta_faturamento > 0 ? Math.min(100, (fatMes / metaObj.meta_faturamento) * 100) : 0;
+  const faltaMeta = Math.max(0, metaObj.meta_faturamento - fatMes);
+  document.getElementById('dashMetaCard').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <strong style="font-size:14px;">🏆 Meta Mensal de Faturamento (${mesSel})</strong>
+        <span style="font-size:12px;color:var(--text-secondary);margin-left:8px;">Alvo: ${fmtMoney(metaObj.meta_faturamento)}</span>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:var(--bema-cyan-bright);">
+        ${fmtMoney(fatMes)} realizados (${pctMeta.toFixed(1)}%) • Restante: ${fmtMoney(faltaMeta)}
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill ${pctMeta >= 100 ? 'ok' : (pctMeta < 50 ? 'warn' : '')}" style="width:${pctMeta}%;"></div></div>
+  `;
+
+  const monthFatMap = {}, monthComMap = {};
+  allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).forEach(l => {
+    const ym = (l.data_fechamento || l.data_cadastro || hoje).slice(0, 7);
+    monthFatMap[ym] = (monthFatMap[ym] || 0) + (Number(l.valor_fechamento) || 0);
+    monthComMap[ym] = (monthComMap[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
+  });
+  const mKeys = Object.keys(monthFatMap).sort().slice(-6);
+  const labelsEv = mKeys.length ? mKeys : [mesSel];
+  renderChart('chartDashEvolucao', 'line', labelsEv, [
+    {
+      label: 'Faturamento (R$)',
+      data: mKeys.length ? mKeys.map(k => monthFatMap[k]) : [0],
+      borderColor: '#00B4F0',
+      backgroundColor: 'rgba(0, 180, 240, 0.18)',
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#38BDF8',
+      tension: 0.35,
+      fill: true
+    },
+    {
+      label: 'Comissão Gerada (R$)',
+      data: mKeys.length ? mKeys.map(k => monthComMap[k]) : [0],
+      borderColor: '#10B981',
+      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: '#34D399',
+      tension: 0.35,
+      fill: true
+    }
+  ], null, false, true);
+
+  const prods = ['Software', 'Migração BD', 'Equipamentos'];
+  const convProds = prods.map(p => {
+    const tot = allLeads.filter(l => l.produto === p).length;
+    const fch = allLeads.filter(l => l.produto === p && ['Fechado','Pós-Venda'].includes(l.status)).length;
+    return tot ? Number(((fch / tot) * 100).toFixed(1)) : 0;
+  });
+  renderChart('chartDashConvProd', 'bar', prods, convProds, ['#3B82F6','#00B4F0','#10B981'], false, false);
+
+  const emNegList = allLeads.filter(l => !l.arquivado && l.status === 'Negociando');
+  const propList = allLeads.filter(l => !l.arquivado && l.status === 'Proposta');
+  const openPipeList = allLeads.filter(l => !l.arquivado && ['Novo','Negociando','Proposta'].includes(l.status));
+
+  const getLeadPipeVal = l => Number(l.valor_com_perm || l.valor_sem_perm || l.valor_fechamento || 0);
+  const valEmNeg = emNegList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valProps = propList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valBrutoTotal = openPipeList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valPonderadoTotal = openPipeList.reduce((s, l) => {
+    const prob = Math.min(100, Math.max(0, Number(l.probabilidade ?? 30))) / 100;
+    return s + (getLeadPipeVal(l) * prob);
+  }, 0);
+
+  document.getElementById('dashPrevisaoKpis').innerHTML = `
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Em Negociação</span><span>🤝</span></div><div class="kpi-val">${emNegList.length}</div><div class="kpi-sub">Volume: ${fmtMoney(valEmNeg)}</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Propostas Enviadas</span><span>📄</span></div><div class="kpi-val">${propList.length}</div><div class="kpi-sub">Volume: ${fmtMoney(valProps)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Pipeline Bruto Ativo</span><span>📊</span></div><div class="kpi-val">${fmtMoney(valBrutoTotal)}</div><div class="kpi-sub">${openPipeList.length} oportunidades em aberto</div></div>
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Previsão Ponderada</span><span>🔮</span></div><div class="kpi-val">${fmtMoney(valPonderadoTotal)}</div><div class="kpi-sub">Ajustada pela probabilidade (%)</div></div>
+  `;
+
+  const pipeStages = ['Novo', 'Negociando', 'Proposta'];
+  const stageBruto = pipeStages.map(st => openPipeList.filter(l => l.status === st).reduce((s, l) => s + getLeadPipeVal(l), 0));
+  const stagePonderado = pipeStages.map(st => openPipeList.filter(l => l.status === st).reduce((s, l) => s + (getLeadPipeVal(l) * ((Number(l.probabilidade ?? 30))/100)), 0));
+
+  renderChart('chartDashPipeline', 'bar', pipeStages, [
+    { label: 'Volume Bruto (R$)', data: stageBruto, backgroundColor: 'rgba(56, 189, 248, 0.45)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 8 },
+    { label: 'Previsão Ponderada (R$)', data: stagePonderado, backgroundColor: '#10B981', borderRadius: 8 }
+  ], null, false, true);
+
+  const rank = prods.map(p => {
+    const vendas = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && (l.produto_vendido || l.produto) === p);
+    const val = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    return { p, qtd: vendas.length, val };
+  }).sort((a, b) => b.val - a.val);
+
+  document.getElementById('dashProdRanking').innerHTML = rank.map((r, i) => `
+    <div class="agenda-item" style="margin-bottom:0;">
+      <div><strong>#${i+1} ${r.p}</strong><br><small style="color:var(--text-secondary)">${r.qtd} venda(s) fechada(s)</small></div>
+      <strong style="color:var(--success);font-size:14px;">${fmtMoney(r.val)}</strong>
+    </div>
+  `).join('');
+
+  const openLeads = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status));
+  const lateList = openLeads.filter(l => l.proximo_contato && l.proximo_contato < hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato));
+  const hojeList = openLeads.filter(l => l.proximo_contato === hoje);
+  const staleList = openLeads.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).sort((a,b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
+
+  document.getElementById('dashAcaoKpis').innerHTML = `
+    <div class="kpi-card danger cyber-glow"><div class="kpi-head"><span class="kpi-title">Compromissos Atrasados</span><span>🚨</span></div><div class="kpi-val">${lateList.length}</div><div class="kpi-sub">Prioridade máxima de retorno</div></div>
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Compromissos de Hoje</span><span>📞</span></div><div class="kpi-val">${hojeList.length}</div><div class="kpi-sub">Agendados para ${fmtBR(hoje)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Sem Contato (&gt;7 dias)</span><span>⏳</span></div><div class="kpi-val">${staleList.length}</div><div class="kpi-sub">Risco de esfriamento</div></div>
+  `;
+
+  document.getElementById('dashLateCalls').innerHTML = lateList.length ? lateList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#EF4444;">
+      <div><strong>${l.nome_lead}</strong><br><small style="color:#FCA5A5;">${l.empresa} • Prev.: ${fmtBR(l.proximo_contato)}</small></div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="completeAgendaContact(${l.id})">✓ Tratar</button>
+    </div>
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhum compromisso atrasado.</small>';
+
+  document.getElementById('dashTodayCalls').innerHTML = hojeList.length ? hojeList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#F59E0B;">
+      <div><strong>${l.nome_lead}</strong><br><small style="color:var(--text-secondary)">${l.empresa} • ${l.telefone}</small></div>
+      <button type="button" class="btn btn-success btn-sm" onclick="completeAgendaContact(${l.id})">✓ Concluir</button>
+    </div>
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhum compromisso agendado para hoje.</small>';
+
+  document.getElementById('dashStaleLeads').innerHTML = staleList.length ? staleList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#00B4F0;">
+      <div><strong>${l.empresa}</strong><br><small style="color:#7DD3FC;">${calcDaysWithoutContact(l.ultimo_contato)} dias sem contato</small></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="openClientProfile(${l.id})">Ficha</button>
+    </div>
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhuma oportunidade parada há mais de 7 dias.</small>';
+}
+
+/* ==========================================================================
+   GESTÃO DE LEADS, FICHA 360° MODERNIZADA & IMPRESSÃO FILTRADA
+   ========================================================================== */
+function clearLeadsFilters() {
+  document.getElementById('globalSearch').value = '';
+  document.getElementById('fCidade').value = '';
+  document.getElementById('fStatus').value = '';
+  document.getElementById('fProduto').value = '';
+  document.getElementById('fOrigem').value = '';
+  document.getElementById('fDataIni').value = '';
+  document.getElementById('fDataFim').value = '';
+  document.getElementById('fSort').value = 'recente';
+  document.getElementById('fShowArchived').checked = false;
+  renderLeadsTable();
+}
+
+function renderLeadsTable(searchOverride = null) {
+  const q = searchOverride !== null ? searchOverride : (document.getElementById('globalSearch').value || '');
+  const fc = (document.getElementById('fCidade')?.value || '').trim().toLowerCase();
+  const fs = document.getElementById('fStatus').value;
+  const fp = document.getElementById('fProduto').value;
+  const fo = document.getElementById('fOrigem').value;
+  const di = document.getElementById('fDataIni').value;
+  const df = document.getElementById('fDataFim').value;
+  const sortMode = document.getElementById('fSort').value;
+  const showArch = document.getElementById('fShowArchived').checked;
+
+  let filtered = allLeads.filter(l => {
+    if (!showArch && l.arquivado) return false;
+    if (fc && !(l.cidade || '').toLowerCase().includes(fc)) return false;
+    if (fs && l.status !== fs) return false;
+    if (fp && (l.produto_vendido || l.produto) !== fp && l.produto !== fp) return false;
+    if (fo && l.origem !== fo) return false;
+    if (di && (l.data_cadastro || '') < di) return false;
+    if (df && (l.data_cadastro || '') > df) return false;
+    if (!matchesGlobalQuery(l, q)) return false;
+    return true;
+  });
+
+  if (sortMode === 'valor_desc') {
+    filtered.sort((a, b) => (Number(b.valor_fechamento || b.valor_com_perm || 0)) - (Number(a.valor_fechamento || a.valor_com_perm || 0)));
+  } else if (sortMode === 'prox_asc') {
+    filtered.sort((a, b) => (a.proximo_contato || '9999-12-31').localeCompare(b.proximo_contato || '9999-12-31'));
+  } else if (sortMode === 'parados_desc') {
+    filtered.sort((a, b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
+  }
+
+  // KPIs do recorte atual da tela de Leads
+  const sumVal = filtered.reduce((s, l) => s + (Number(l.valor_fechamento) || Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0), 0);
+  const emNegCount = filtered.filter(l => ['Negociando','Proposta'].includes(l.status)).length;
+  const fechCount = filtered.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).length;
+  const novosCount = filtered.filter(l => l.status === 'Novo').length;
+
+  const kpiEl = document.getElementById('leadsSummaryKpis');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Leads no Recorte</span><span>👥</span></div><div class="kpi-val">${filtered.length}</div><div class="kpi-sub">${novosCount} novo(s) na entrada</div></div>
+      <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Negociação / Proposta</span><span>🤝</span></div><div class="kpi-val">${emNegCount}</div><div class="kpi-sub">Em andamento ativo</div></div>
+      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Fechados / Pós-Venda</span><span>✅</span></div><div class="kpi-val">${fechCount}</div><div class="kpi-sub">Convertidos no recorte</div></div>
+      <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Volume Financeiro</span><span>💰</span></div><div class="kpi-val">${fmtMoney(sumVal)}</div><div class="kpi-sub">Soma das propostas/vendas</div></div>
+    `;
+  }
+  const cntInd = document.getElementById('leadsCountIndicator');
+  if (cntInd) cntInd.textContent = `${filtered.length} registro(s) exibido(s)`;
+
+  document.getElementById('leadsTableBody').innerHTML = filtered.length ? filtered.map(l => {
+    const dias = calcDaysWithoutContact(l.ultimo_contato);
+    const isStale = dias > 7 && !['Fechado','Cancelado'].includes(l.status);
+    const valRef = Number(l.valor_fechamento) || Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0;
+    const prob = Math.min(100, Math.max(0, Number(l.probabilidade ?? 30)));
+    const tagsHtml = (l.etiquetas || '').split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tag-pill">${t}</span>`).join('');
+    return `
+      <tr class="lead-row-${l.status}" style="cursor:pointer;" onclick="openClientProfile(${l.id})">
+        <td>${fmtBR(l.data_cadastro)}</td>
+        <td>
+          <div class="lead-client-cell">
+            <div class="lead-avatar">${getInitials(l.empresa || l.nome_lead)}</div>
+            <div>
+              <strong>${l.nome_lead}</strong> ${l.arquivado ? '<span class="badge">Arquivado</span>' : ''}<br>
+              <small style="color:var(--text-secondary)">${l.empresa}${l.razao_social ? ' • ' + l.razao_social : ''}</small>
+              <div>${tagsHtml}</div>
+            </div>
+          </div>
+        </td>
+        <td><strong>${l.cidade || '—'}</strong>/${l.estado || ''}</td>
+        <td><strong>${l.produto_vendido || l.produto}</strong><br><small style="color:var(--text-secondary)">${l.origem || '—'}</small></td>
+        <td><span class="badge st-${l.status}">${l.status}</span></td>
+        <td style="white-space:nowrap;">
+          <div class="prob-mini-bar"><div class="prob-mini-fill" style="width:${prob}%;"></div></div>
+          <small style="font-weight:700;">${prob}%</small>
+        </td>
+        <td>${isStale ? `<span style="color:#EF4444;font-weight:800;">${dias}d ⚠️</span>` : `${dias}d`}</td>
+        <td>${fmtBR(l.proximo_contato)}</td>
+        <td><strong>${fmtMoney(valRef)}</strong></td>
+        <td style="white-space:nowrap;" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-success btn-sm" title="WhatsApp" onclick="openWhatsApp('${l.whatsapp || l.telefone}','${l.nome_lead}')">💬</button>
+          <button type="button" class="btn btn-outline btn-sm" title="Editar" onclick="openLeadModal(${l.id})">✏️</button>
+          <button type="button" class="btn btn-outline btn-sm" title="Duplicar Lead" onclick="duplicateLead(${l.id})">📋</button>
+          <button type="button" class="btn btn-outline btn-sm" title="${l.arquivado ? 'Desarquivar' : 'Arquivar'}" onclick="toggleArchiveLead(${l.id})">📦</button>
+          <button type="button" class="btn btn-danger btn-sm" title="Excluir" onclick="deleteLead(${l.id})">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhum lead encontrado.</td></tr>';
+
+  document.getElementById('leadsTableFoot').innerHTML = `
+    <tr>
+      <td colspan="8">Recorte Filtrado: <strong>${filtered.length}</strong> cliente(s)</td>
+      <td>${fmtMoney(sumVal)}</td>
+      <td></td>
+    </tr>
+  `;
+}
+
+/* Modal de Impressão Filtrada de Leads */
+function getCustomLeadsPrintFiltered() {
+  const cid = (document.getElementById('lp_cidade')?.value || '').trim().toLowerCase();
+  const prod = document.getElementById('lp_produto')?.value || '';
+  const st = document.getElementById('lp_status')?.value || '';
+  const arch = document.getElementById('lp_arquivados')?.value || 'nao';
+  const di = document.getElementById('lp_data_ini')?.value || '';
+  const df = document.getElementById('lp_data_fim')?.value || '';
+
+  return allLeads.filter(l => {
+    if (arch === 'nao' && l.arquivado) return false;
+    if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
+    if (prod && (l.produto_vendido || l.produto) !== prod && l.produto !== prod) return false;
+    if (st && l.status !== st) return false;
+    if (di && (l.data_cadastro || '') < di) return false;
+    if (df && (l.data_cadastro || '') > df) return false;
+    return true;
+  });
+}
+
+function updateLeadsPrintPreviewCount() {
+  const list = getCustomLeadsPrintFiltered();
+  const sum = list.reduce((s, l) => s + (Number(l.valor_fechamento) || Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0), 0);
+  const el = document.getElementById('lp_preview_count');
+  if (el) {
+    el.innerHTML = `📊 Total selecionado para impressão: <strong>${list.length} lead(s)</strong> • Volume Financeiro: <strong>${fmtMoney(sum)}</strong>`;
+  }
+}
+
+function openLeadsPrintModal() {
+  // Sincroniza inicialmente com os filtros atuais da tela de Leads
+  document.getElementById('lp_cidade').value = document.getElementById('fCidade')?.value || '';
+  document.getElementById('lp_produto').value = document.getElementById('fProduto')?.value || '';
+  document.getElementById('lp_status').value = document.getElementById('fStatus')?.value || '';
+  document.getElementById('lp_data_ini').value = document.getElementById('fDataIni')?.value || '';
+  document.getElementById('lp_data_fim').value = document.getElementById('fDataFim')?.value || '';
+  document.getElementById('lp_arquivados').value = document.getElementById('fShowArchived')?.checked ? 'sim' : 'nao';
+
+  ['lp_cidade','lp_produto','lp_status','lp_arquivados','lp_data_ini','lp_data_fim'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.oninput = updateLeadsPrintPreviewCount;
+      el.onchange = updateLeadsPrintPreviewCount;
+    }
+  });
+
+  updateLeadsPrintPreviewCount();
+  document.getElementById('leadsPrintModal').classList.add('open');
+}
+
+function closeLeadsPrintModal() {
+  document.getElementById('leadsPrintModal').classList.remove('open');
+}
+
+function resetLeadsPrintFilters() {
+  ['lp_cidade','lp_produto','lp_status','lp_data_ini','lp_data_fim'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('lp_arquivados').value = 'nao';
+  updateLeadsPrintPreviewCount();
+}
+
+function executeLeadsPrintReport() {
+  printModeOverride = 'leads_custom';
+  closeLeadsPrintModal();
+  setTimeout(() => {
+    window.print();
+  }, 120);
+}
+
+function triggerDefaultPrint() {
+  printModeOverride = null;
+  window.print();
+}
+
+/* Ficha Completa 360° Modernizada */
+function openClientProfile(id) {
+  const l = allLeads.find(x => x.id === id);
+  if (!l) return;
+  const com = calcCommissionBreakdown(l);
+  const diasSemContato = calcDaysWithoutContact(l.ultimo_contato);
+  const valProposta = Number(l.valor_com_perm || l.valor_sem_perm || 0);
+  const valFechado = Number(l.valor_fechamento || 0);
+  const prob = Math.min(100, Math.max(0, Number(l.probabilidade ?? 30)));
+
+  document.getElementById('profileTitle').textContent = `Ficha 360° — ${l.empresa}`;
+  document.getElementById('btnProfileWhats').onclick = () => openWhatsApp(l.whatsapp || l.telefone, l.nome_lead);
+  document.getElementById('btnProfileEdit').onclick = () => { closeClientProfile(); openLeadModal(l.id); };
+
+  const currentIdx = STATUS_LIST.indexOf(l.status);
+  const isLost = l.status === 'Cancelado';
+  const stageTrackHtml = STATUS_LIST.map((st, idx) => {
+    let cls = '';
+    if (isLost && st === 'Cancelado') cls = 'lost';
+    else if (!isLost && idx < currentIdx) cls = 'passed';
+    else if (!isLost && idx === currentIdx) cls = 'current';
+    return `<div class="stage-step ${cls}">${st}</div>`;
+  }).join('');
+
+  const tagsHtml = (l.etiquetas || '').split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tag-pill">${t}</span>`).join('');
+
+  document.getElementById('clientProfileBody').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-hero-left">
+        <div class="profile-hero-avatar">${getInitials(l.empresa || l.nome_lead)}</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:18px;font-weight:900;color:var(--text-primary);">${l.empresa}</h3>
+            <span class="badge st-${l.status}">${l.status}</span>
+            <span class="tag-pill">${l.produto_vendido || l.produto}</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">
+            👤 <strong>${l.nome_lead}</strong> • 📍 ${l.cidade || '—'}/${l.estado || ''} • 📞 ${l.telefone || '—'}
+          </p>
+          <div style="margin-top:4px;">${tagsHtml}</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <small style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;font-weight:700;">Probabilidade</small>
+        <div style="font-size:20px;font-weight:900;color:var(--bema-cyan-bright);">${prob}%</div>
+      </div>
+    </div>
+
+    <div class="profile-stage-track">${stageTrackHtml}</div>
+
+    <div class="profile-mini-kpis">
+      <div class="profile-mini-box">
+        <small>Valor Proposta</small>
+        <strong>${fmtMoney(valProposta)}</strong>
+      </div>
+      <div class="profile-mini-box">
+        <small>Valor Fechado</small>
+        <strong style="color:var(--success);">${fmtMoney(valFechado)}</strong>
+      </div>
+      <div class="profile-mini-box">
+        <small>Comissão Total</small>
+        <strong style="color:var(--bema-cyan-bright);">${fmtMoney(com.totalComissao)}</strong>
+      </div>
+      <div class="profile-mini-box">
+        <small>Tempo s/ Contato</small>
+        <strong style="${diasSemContato > 7 && !['Fechado','Cancelado'].includes(l.status) ? 'color:#EF4444;' : ''}">${diasSemContato} dia(s)</strong>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card futuristic-chart-card">
+        <div class="card-header"><h3>🏢 Dados Cadastrais &amp; Contato</h3><span>Cadastro: ${fmtBR(l.data_cadastro)}</span></div>
+        <div style="font-size:12.5px;line-height:1.85;color:var(--text-primary);">
+          <strong>Razão Social:</strong> ${l.razao_social || 'Não informada'}<br>
+          <strong>CNPJ:</strong> ${l.cnpj || 'Não informado'}<br>
+          <strong>Telefone / WhatsApp:</strong> ${l.telefone || '—'} ${l.whatsapp ? '/ ' + l.whatsapp : ''}<br>
+          <strong>E-mail:</strong> ${l.email || '—'}<br>
+          <strong>Endereço:</strong> ${l.endereco || '—'} (${l.cidade}/${l.estado})<br>
+          <strong>Origem:</strong> ${l.origem || '—'} • <strong>Responsável:</strong> ${l.responsavel || 'Pedro Ivo'}
+        </div>
+      </div>
+      <div class="card futuristic-chart-card">
+        <div class="card-header"><h3>💼 Condições &amp; Financeiro</h3><span>${l.produto_vendido || l.produto}</span></div>
+        <div style="font-size:12.5px;line-height:1.85;color:var(--text-primary);">
+          <strong>Proposta s/ Permanência:</strong> ${fmtMoney(l.valor_sem_perm)}<br>
+          <strong>Proposta c/ Permanência:</strong> ${fmtMoney(l.valor_com_perm)}<br>
+          <strong>Condições Comerciais:</strong> ${l.condicoes_comerciais || '—'}<br>
+          <strong>Condições Pagamento:</strong> ${l.condicoes_pagamento || '—'}<br>
+          <strong>Comissão Pago / Pend.:</strong> <span style="color:var(--success);font-weight:700;">${fmtMoney(com.pago)}</span> / <span style="color:#F59E0B;font-weight:700;">${fmtMoney(com.aReceber)}</span><br>
+          <strong>Próximo Contato:</strong> <span style="color:var(--bema-cyan-bright);font-weight:700;">${fmtBR(l.proximo_contato)}</span>
+        </div>
+      </div>
+    </div>
+
+    ${l.observacoes ? `
+      <div class="card" style="margin-bottom:14px;padding:12px 16px;">
+        <strong style="font-size:12px;color:var(--bema-cyan-bright);">📝 Observações Gerais:</strong>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${l.observacoes}</p>
+      </div>
+    ` : ''}
+
+    <div class="card futuristic-chart-card">
+      <div class="card-header">
+        <h3>📋 Timeline de Atendimento (${(l.historico || []).length})</h3>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeClientProfile(); openLeadModal(${l.id}, 3);">+ Nova Interação</button>
+      </div>
+      <div style="max-height:230px;overflow-y:auto;padding-right:4px;">
+        ${(l.historico || []).length ? `<div class="timeline-list">` + l.historico.map(h => `
+          <div class="timeline-node">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+              <strong style="font-size:12px;color:var(--bema-cyan-bright);">${h.tipo}</strong>
+              <small style="color:var(--text-secondary);font-size:11px;">${h.data_hora}</small>
+            </div>
+            ${h.resultado ? `<div style="margin-bottom:4px;"><span class="tag-pill">${h.resultado}</span></div>` : ''}
+            <div style="font-size:12.5px;color:var(--text-primary);">${h.descricao}</div>
+            ${h.proxima_acao ? `<div style="margin-top:4px;font-size:11.5px;color:var(--text-secondary);">➡️ Próxima ação: <strong>${h.proxima_acao}</strong></div>` : ''}
+            ${h.anexo_nome ? `<div style="margin-top:3px;font-size:11.5px;color:var(--text-secondary);">📎 Anexo: ${h.anexo_nome}</div>` : ''}
+          </div>
+        `).join('') + `</div>` : '<small style="color:var(--text-secondary)">Nenhuma interação registrada ainda.</small>'}
+      </div>
+    </div>
+  `;
+  document.getElementById('clientProfileModal').classList.add('open');
+}
+
+function closeClientProfile() { document.getElementById('clientProfileModal').classList.remove('open'); }
+
+async function duplicateLead(id) {
+  const orig = allLeads.find(x => x.id === id);
+  if (!orig) return;
+  const clone = { ...orig };
+  delete clone.id;
+  delete clone.created_at;
+  delete clone.historico;
+  clone.nome_lead = `${orig.nome_lead} (Cópia)`;
+  clone.data_cadastro = todayStr();
+  clone.status = 'Novo';
+  clone.comissao_1a_paga = false;
+  clone.comissao_2a_paga = false;
+  clone.comissao_equip_paga = false;
+
+  const { error } = await sbClient.from('leads').insert(clone);
+  if (error) return notify('Erro ao duplicar lead: ' + error.message, 'error');
+  notify('Cadastro duplicado com sucesso!', 'success');
+  await loadData();
+}
+
+async function toggleArchiveLead(id) {
+  const l = allLeads.find(x => x.id === id);
+  if (!l) return;
+  const novoEstado = !l.arquivado;
+  const { error } = await sbClient.from('leads').update({ arquivado: novoEstado }).eq('id', id);
+  if (error) return notify('Erro ao arquivar: ' + error.message, 'error');
+  notify(novoEstado ? 'Lead arquivado.' : 'Lead restaurado para ativos.', 'info');
+  await loadData();
+}
+
+/* ==========================================================================
+   KANBAN (ÚLTIMOS 6 CARDS + BOTÃO VER MAIS)
+   ========================================================================== */
+function toggleKanbanColExpand(status) {
+  kanbanExpandedCols[status] = !kanbanExpandedCols[status];
+  renderKanban();
+}
+
+function renderKanban() {
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = STATUS_LIST.map(st => {
+    const items = allLeads.filter(l => !l.arquivado && l.status === st);
+    const totalVal = items.reduce((s, l) => s + (Number(l.valor_fechamento) || Number(l.valor_com_perm) || 0), 0);
+    const sc = getStatusColors(st);
+    const isExpanded = Boolean(kanbanExpandedCols[st]);
+    const visibleItems = isExpanded ? items : items.slice(0, 6);
+    const hiddenCount = items.length - visibleItems.length;
+
+    return `
+      <div class="kanban-col" style="border-top:4px solid ${sc.border};" ondragover="event.preventDefault()" ondrop="dropKanban(event, '${st}')">
+        <div class="kanban-header">
+          <span class="badge st-${st}">${st} (${items.length})</span>
+          <small style="color:var(--text-secondary);font-weight:700;">${fmtMoney(totalVal)}</small>
+        </div>
+        ${visibleItems.map(l => `
+          <div class="kanban-card" style="border-left-color:${sc.border};" draggable="true" ondragstart="dragKanban(event, ${l.id})" onclick="openClientProfile(${l.id})">
+            <h4>${l.empresa}</h4>
+            <p>${l.nome_lead} • ${l.cidade}/${l.estado}</p>
+            <div class="kanban-footer">
+              <span class="tag-pill">${l.produto}</span>
+              <span style="color:var(--bema-cyan-bright);">${fmtMoney(l.valor_fechamento || l.valor_com_perm)}</span>
+            </div>
+          </div>
+        `).join('')}
+        ${items.length > 6 ? `
+          <button type="button" class="kanban-more-btn" onclick="toggleKanbanColExpand('${st}')">
+            ${isExpanded ? '▲ Recolher (mostrar últimos 6)' : `▼ Ver mais (+${hiddenCount})`}
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+let draggedLeadId = null;
+function dragKanban(e, id) { draggedLeadId = id; }
+async function dropKanban(e, newStatus) {
+  e.preventDefault();
+  if (!draggedLeadId) return;
+  const lead = allLeads.find(l => l.id === draggedLeadId);
+  if (!lead || lead.status === newStatus) return;
+
+  const updates = { status: newStatus };
+  if (newStatus === 'Fechado') {
+    updates.probabilidade = 100;
+    if (!Number(lead.valor_fechamento)) updates.valor_fechamento = Number(lead.valor_com_perm || lead.valor_sem_perm || 0);
+    if (!lead.data_fechamento) updates.data_fechamento = todayStr();
+  }
+  if (newStatus === 'Cancelado') updates.probabilidade = 0;
+
+  const { error } = await sbClient.from('leads').update(updates).eq('id', lead.id);
+  if (error) return notify('Erro ao mover card: ' + error.message, 'error');
+
+  await sbClient.from('historico').insert({
+    lead_id: lead.id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
+    tipo: 'Funil Kanban', descricao: `Movido de '${lead.status}' para '${newStatus}'.`
+  });
+  notify(`"${lead.empresa}" movido para ${newStatus}.`, 'success', 2500);
+  draggedLeadId = null;
+  await loadData();
+}
+
+/* ==========================================================================
+   AGENDA COMERCIAL FUTURÍSTICA
+   ========================================================================== */
+function setAgendaMode(mode) {
+  agendaViewMode = mode;
+  ['Day','Week','Month'].forEach(m => {
+    const btn = document.getElementById('btnAgView' + m);
+    btn.className = (m.toLowerCase() === mode) ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+  });
+  renderAgenda();
+}
+
+function navigateAgenda(delta) {
+  if (agendaViewMode === 'month') currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+  else if (agendaViewMode === 'week') currentCalDate.setDate(currentCalDate.getDate() + (delta * 7));
+  else currentCalDate.setDate(currentCalDate.getDate() + delta);
+  renderAgenda();
+}
+
+function quickFilterAgendaStatus(st) {
+  const sel = document.getElementById('agendaStatusFilter');
+  sel.value = sel.value === st ? '' : st;
+  renderAgenda();
+}
+function clearAgendaFilter() { document.getElementById('agendaStatusFilter').value = ''; renderAgenda(); }
+
+async function quickReschedule(leadId, daysToAdd) {
+  const base = new Date(todayStr() + 'T00:00:00');
+  const novaData = addDaysISO(base, daysToAdd);
+  const { error } = await sbClient.from('leads').update({ proximo_contato: novaData }).eq('id', leadId);
+  if (error) return notify('Erro ao reagendar: ' + error.message, 'error');
+  notify(`Reagendado para ${fmtBR(novaData)}.`, 'success', 2400);
+  await loadData();
+}
+
+function completeAgendaContact(leadId) {
+  openLeadModal(leadId, 3);
+  setTimeout(() => {
+    const descInp = document.getElementById('h_desc');
+    if (descInp) descInp.focus();
+    notify('Registre o resultado da ligação e defina a data do próximo contato.', 'info', 4500);
+  }, 150);
+}
+
+function renderAgenda() {
+  const statusFilter = document.getElementById('agendaStatusFilter').value;
+  const year = currentCalDate.getFullYear();
+  const month = currentCalDate.getMonth();
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const hoje = todayStr();
+  const holidaysMap = getHolidaysForYear(year);
+
+  const filtered = allLeads.filter(l => {
+    if (l.arquivado || !l.proximo_contato) return false;
+    if (statusFilter && l.status !== statusFilter) return false;
+    return true;
+  });
+
+  const container = document.getElementById('calendarContainer');
+
+  if (agendaViewMode === 'month') {
+    document.getElementById('calMonthTitle').textContent = `${monthNames[month]} • ${year}`;
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const headers = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    let html = '<div class="cal-grid">' + headers.map((h, idx) => `<div class="cal-day-name ${(idx===0||idx===6)?'wknd':''}">${h}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell other ${(i===0||i===6)?'weekend':''}"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dow = new Date(year, month, d).getDay();
+      const isWknd = dow === 0 || dow === 6;
+      const hols = holidaysMap[iso] || [];
+      let cls = hols.some(h=>h.type==='mun') ? 'holiday-municipal' : (hols.some(h=>h.type==='nat') ? 'holiday' : (isWknd ? 'weekend' : ''));
+      const evs = filtered.filter(l => l.proximo_contato === iso);
+
+      html += `
+        <div class="cal-cell ${cls} ${iso === hoje ? 'today' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            ${iso === hoje ? `<span class="cal-today-pill">${d} • HOJE</span>` : `<span class="cal-day-num">${String(d).padStart(2,'0')}</span>`}
+            ${evs.length ? `<span style="font-size:10px;font-weight:800;color:var(--bema-cyan-bright);">${evs.length}x</span>` : ''}
+          </div>
+          ${hols.map(h => `<div class="cal-hol-tag ${h.type}" title="${h.name}">✦ ${h.name}</div>`).join('')}
+          ${evs.slice(0, 2).map(ev => {
+            const sc = getStatusColors(ev.status);
+            return `<div class="cal-dot" style="background:${sc.bg};color:${sc.fg};border-left-color:${sc.border};" onclick="openClientProfile(${ev.id})">${ev.nome_lead}</div>`;
+          }).join('')}
+          ${evs.length > 2 ? `<small style="color:var(--bema-cyan-bright);font-weight:700;font-size:10px;">+${evs.length - 2} agendamentos</small>` : ''}
+        </div>
+      `;
+    }
+    html += '</div>';
+    container.innerHTML = html;
+  } else if (agendaViewMode === 'week') {
+    const startOfWeek = new Date(currentCalDate);
+    startOfWeek.setDate(currentCalDate.getDate() - currentCalDate.getDay());
+    const endOfWeek = addDaysISO(startOfWeek, 6);
+    document.getElementById('calMonthTitle').textContent = `Semana: ${fmtBR(addDaysISO(startOfWeek, 0))} a ${fmtBR(endOfWeek)}`;
+    let html = '<div style="display:flex;flex-direction:column;gap:8px;">';
+    for (let i = 0; i < 7; i++) {
+      const iso = addDaysISO(startOfWeek, i);
+      const evs = filtered.filter(l => l.proximo_contato === iso);
+      html += `
+        <div class="card" style="padding:12px;">
+          <strong>${fmtBR(iso)} ${iso === hoje ? '(HOJE)' : ''}</strong>
+          <div style="margin-top:6px;">
+            ${evs.length ? evs.map(ev => `<div class="agenda-item"><span><strong>${ev.nome_lead}</strong> (${ev.empresa})</span><button type="button" class="btn btn-success btn-sm" onclick="completeAgendaContact(${ev.id})">✓ Concluir</button></div>`).join('') : '<small style="color:var(--text-secondary)">Sem compromissos</small>'}
+          </div>
+        </div>
+      `;
+    }
+    html += '</div>';
+    container.innerHTML = html;
+  } else {
+    const iso = addDaysISO(currentCalDate, 0);
+    document.getElementById('calMonthTitle').textContent = `Agenda Diária — ${fmtBR(iso)}`;
+    const evs = filtered.filter(l => l.proximo_contato === iso);
+    container.innerHTML = evs.length ? evs.map(ev => `
+      <div class="agenda-item">
+        <div><strong>${ev.nome_lead}</strong> — ${ev.empresa} <span class="badge st-${ev.status}">${ev.status}</span><br><small>${ev.telefone} • ${ev.produto}</small></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-success btn-sm" onclick="openWhatsApp('${ev.whatsapp||ev.telefone}','${ev.nome_lead}')">💬</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="completeAgendaContact(${ev.id})">✓ Concluir Contato</button>
+        </div>
+      </div>
+    `).join('') : '<p style="color:var(--text-secondary);padding:12px;">Nenhum compromisso nesta data.</p>';
+  }
+
+  const openFiltered = filtered.filter(l => !['Fechado','Cancelado'].includes(l.status) || statusFilter);
+  const late = openFiltered.filter(l => l.proximo_contato < hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato));
+  const todayList = openFiltered.filter(l => l.proximo_contato === hoje);
+  const upcoming = openFiltered.filter(l => l.proximo_contato > hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato)).slice(0, 8);
+
+  document.getElementById('cntLateBadge').textContent = late.length;
+  document.getElementById('cntTodayBadge').textContent = todayList.length;
+  document.getElementById('cntUpBadge').textContent = upcoming.length;
+
+  const renderAgendaCard = l => {
+    const sc = getStatusColors(l.status);
+    const whatsMsg = `Olá ${l.nome_lead}, tudo bem? Passando para dar retorno conforme combinamos sobre a solução BemaSoft.`;
+    return `
+      <div class="agenda-item" style="border-left-color:${sc.border};">
+        <div>
+          <strong>${l.nome_lead}</strong> <small style="color:var(--text-secondary)">(${l.empresa})</small>
+          <span class="badge st-${l.status}" style="margin-left:4px;">${l.status}</span><br>
+          <small style="color:var(--text-secondary)">📅 ${fmtBR(l.proximo_contato)} • ${l.telefone}</small>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn btn-success btn-sm" title="Lembrete WhatsApp" onclick="openWhatsApp('${l.whatsapp||l.telefone}','${l.nome_lead}','${whatsMsg}')">💬</button>
+          <button type="button" class="btn btn-outline btn-sm" title="Adiar +2 dias" onclick="quickReschedule(${l.id}, 2)">+2d</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="completeAgendaContact(${l.id})">✓ Concluir</button>
+        </div>
+      </div>
+    `;
+  };
+  document.getElementById('agendaLateList').innerHTML = late.length ? late.map(renderAgendaCard).join('') : '<small style="color:var(--text-secondary)">Nenhum contato atrasado.</small>';
+  document.getElementById('agendaTodayList').innerHTML = todayList.length ? todayList.map(renderAgendaCard).join('') : '<small style="color:var(--text-secondary)">Tudo em dia hoje.</small>';
+  document.getElementById('agendaUpcomingList').innerHTML = upcoming.length ? upcoming.map(renderAgendaCard).join('') : '<small style="color:var(--text-secondary)">Sem compromissos futuros.</small>';
+}
+
+/* ==========================================================================
+   CONTROLE DE COMISSÕES & FICHA FINANCEIRA POR VENDA
+   ========================================================================== */
+function clearCommissionFilters() {
+  document.getElementById('cStatusFilter').value = '';
+  document.getElementById('cProdutoFilter').value = '';
+  document.getElementById('cMonthFilter').value = '';
+  document.getElementById('cRecebimentoFilter').value = '';
+  renderCommissions();
+}
+
+function getFilteredCommissions() {
+  const stF = document.getElementById('cStatusFilter').value;
+  const prF = document.getElementById('cProdutoFilter').value;
+  const mF = document.getElementById('cMonthFilter').value;
+  const recF = document.getElementById('cRecebimentoFilter').value;
+
+  return allLeads
+    .filter(l => ['Fechado','Pós-Venda'].includes(l.status))
+    .filter(l => !stF || l.status === stF)
+    .filter(l => !prF || (l.produto_vendido || l.produto) === prF)
+    .filter(l => !mF || ((l.data_fechamento || l.data_cadastro || '').startsWith(mF)))
+    .map(l => ({ lead: l, calc: calcCommissionBreakdown(l) }))
+    .filter(({ calc }) => {
+      if (!recF) return true;
+      if (recF === 'A_RECEBER') return calc.aReceber > 0;
+      return calc.situacaoTipo === recF;
+    });
+}
+
+function renderCommissions() {
+  const rows = getFilteredCommissions();
+  const totalGerada = rows.reduce((s, r) => s + r.calc.totalComissao, 0);
+  const totalPagas = rows.reduce((s, r) => s + r.calc.pago, 0);
+  const totalPendente = rows.reduce((s, r) => s + r.calc.aReceber, 0);
+  const qtdAtrasadas = rows.filter(r => r.calc.atrasado).length;
+
+  document.getElementById('commissionsKpis').innerHTML = `
+    <div class="kpi-card purple"><div class="kpi-title">Total Comissão Gerada</div><div class="kpi-val">${fmtMoney(totalGerada)}</div><div class="kpi-sub">${rows.length} venda(s) no recorte</div></div>
+    <div class="kpi-card green"><div class="kpi-title">Total Recebido</div><div class="kpi-val">${fmtMoney(totalPagas)}</div><div class="kpi-sub">Parcelas liquidadas</div></div>
+    <div class="kpi-card amber"><div class="kpi-title">Previsão / Pendente</div><div class="kpi-val">${fmtMoney(totalPendente)}</div><div class="kpi-sub">A receber</div></div>
+    <div class="kpi-card danger"><div class="kpi-title">Parcelas Atrasadas</div><div class="kpi-val">${qtdAtrasadas}</div><div class="kpi-sub">Vencidas e não pagas</div></div>
+  `;
+
+  const comProds = ['Software', 'Equipamentos'];
+  renderChart('chartComissoes', 'bar', comProds, [
+    { label: 'Recebido (R$)', data: comProds.map(p => rows.filter(r => (r.lead.produto_vendido||r.lead.produto)===p).reduce((s,r)=>s+r.calc.pago,0)), backgroundColor: '#10B981', borderRadius: 6 },
+    { label: 'Pendente (R$)', data: comProds.map(p => rows.filter(r => (r.lead.produto_vendido||r.lead.produto)===p).reduce((s,r)=>s+r.calc.aReceber,0)), backgroundColor: '#F59E0B', borderRadius: 6 }
+  ], null, false, true);
+
+  document.getElementById('commissionsTableBody').innerHTML = rows.length ? rows.map(({ lead: l, calc }) => {
+    const prod = l.produto_vendido || l.produto;
+    let parcelasHtml = '';
+    if (prod === 'Software') {
+      parcelasHtml = `
+        <div>1ª Mens. (100%): <strong>${fmtMoney(calc.v1)}</strong> — ${l.comissao_1a_paga ? `✅ Pago em ${fmtBR(l.comissao_1a_data)}` : `⏳ Prev. ${fmtBR(calc.prev1)}`}</div>
+        <div>2ª Mens. (50%): <strong>${fmtMoney(calc.v2)}</strong> — ${l.comissao_2a_paga ? `✅ Pago em ${fmtBR(l.comissao_2a_data)}` : `⏳ Prev. ${fmtBR(calc.prev2)}`}</div>
+      `;
+    } else if (prod === 'Equipamentos') {
+      parcelasHtml = `<div>Equip. (3%): <strong>${fmtMoney(calc.ve)}</strong> — ${l.comissao_equip_paga ? `✅ Pago em ${fmtBR(l.comissao_equip_data)}` : `⏳ Prev. ${fmtBR(calc.prevE)}`}</div>`;
+    } else {
+      parcelasHtml = '<small style="color:var(--text-secondary)">Sem comissão (Migração BD)</small>';
+    }
+
+    return `
+      <tr class="${calc.rowClass}">
+        <td><strong>${l.empresa}</strong><br><small style="color:var(--text-secondary)">${l.nome_lead} • ${l.cidade}/${l.estado}</small></td>
+        <td><strong>${prod}</strong><br><small style="color:var(--text-secondary)">Fech.: ${fmtBR(l.data_fechamento || l.data_cadastro)}</small></td>
+        <td><strong>${fmtMoney(calc.valorFechamento)}</strong></td>
+        <td>${parcelasHtml}</td>
+        <td>
+          <strong>${calc.situacaoLabel}</strong><br>
+          <small>Pago: <strong>${fmtMoney(calc.pago)}</strong> | Pend.: <strong>${fmtMoney(calc.aReceber)}</strong></small>
+        </td>
+        <td>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCommissionModal(${l.id})">💳 Gerenciar Parcelas</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhuma comissão encontrada.</td></tr>';
+}
+
+function openCommissionModal(leadId) {
+  const l = allLeads.find(x => x.id === leadId);
+  if (!l) return;
+  const calc = calcCommissionBreakdown(l);
+  const prod = l.produto_vendido || l.produto;
+  document.getElementById('comModalTitle').textContent = `Ficha Financeira — ${l.empresa}`;
+
+  let fieldsHtml = '';
+  if (prod === 'Software') {
+    fieldsHtml = `
+      <div class="card" style="margin-bottom:12px;">
+        <strong>1ª Mensalidade (100% = ${fmtMoney(calc.v1)})</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <label class="check-pill ${l.comissao_1a_paga ? 'checked' : ''}">
+            <input type="checkbox" id="cm_1a_paga" ${l.comissao_1a_paga ? 'checked' : ''}> Parcela Recebida
+          </label>
+          <div class="form-group"><label>Previsão</label><input type="date" id="cm_1a_prev" value="${calc.prev1}"></div>
+          <div class="form-group"><label>Data Recebimento</label><input type="date" id="cm_1a_data" value="${l.comissao_1a_data || ''}"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <strong>2ª Mensalidade (50% = ${fmtMoney(calc.v2)})</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <label class="check-pill ${l.comissao_2a_paga ? 'checked' : ''}">
+            <input type="checkbox" id="cm_2a_paga" ${l.comissao_2a_paga ? 'checked' : ''}> Parcela Recebida
+          </label>
+          <div class="form-group"><label>Previsão</label><input type="date" id="cm_2a_prev" value="${calc.prev2}"></div>
+          <div class="form-group"><label>Data Recebimento</label><input type="date" id="cm_2a_data" value="${l.comissao_2a_data || ''}"></div>
+        </div>
+      </div>
+    `;
+  } else if (prod === 'Equipamentos') {
+    fieldsHtml = `
+      <div class="card" style="margin-bottom:12px;">
+        <strong>Comissão Equipamentos (3% = ${fmtMoney(calc.ve)})</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <label class="check-pill ${l.comissao_equip_paga ? 'checked' : ''}">
+            <input type="checkbox" id="cm_eq_paga" ${l.comissao_equip_paga ? 'checked' : ''}> Recebida
+          </label>
+          <div class="form-group"><label>Previsão</label><input type="date" id="cm_eq_prev" value="${calc.prevE}"></div>
+          <div class="form-group"><label>Data Recebimento</label><input type="date" id="cm_eq_data" value="${l.comissao_equip_data || ''}"></div>
+        </div>
+      </div>
+    `;
+  } else {
+    fieldsHtml = '<p style="margin-bottom:12px;">Produto Migração BD não possui comissionamento.</p>';
+  }
+
+  document.getElementById('comModalBody').innerHTML = `
+    <p style="font-size:13px;margin-bottom:12px;">Valor de Fechamento: <strong>${fmtMoney(calc.valorFechamento)}</strong> • Produto: <strong>${prod}</strong></p>
+    ${fieldsHtml}
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-outline" onclick="closeCommissionModal()">Fechar</button>
+      <button type="button" class="btn btn-success" onclick="saveCommissionDetails(${l.id}, '${prod}')">💾 Salvar Datas &amp; Pagamentos</button>
+    </div>
+  `;
+  document.getElementById('commissionModal').classList.add('open');
+}
+function closeCommissionModal() { document.getElementById('commissionModal').classList.remove('open'); }
+
+async function saveCommissionDetails(leadId, prod) {
+  const payload = {};
+  if (prod === 'Software') {
+    const p1 = document.getElementById('cm_1a_paga').checked;
+    const p2 = document.getElementById('cm_2a_paga').checked;
+    payload.comissao_1a_paga = p1;
+    payload.comissao_1a_prev = document.getElementById('cm_1a_prev').value || null;
+    payload.comissao_1a_data = p1 ? (document.getElementById('cm_1a_data').value || todayStr()) : null;
+    payload.comissao_2a_paga = p2;
+    payload.comissao_2a_prev = document.getElementById('cm_2a_prev').value || null;
+    payload.comissao_2a_data = p2 ? (document.getElementById('cm_2a_data').value || todayStr()) : null;
+  } else if (prod === 'Equipamentos') {
+    const pe = document.getElementById('cm_eq_paga').checked;
+    payload.comissao_equip_paga = pe;
+    payload.comissao_equip_prev = document.getElementById('cm_eq_prev').value || null;
+    payload.comissao_equip_data = pe ? (document.getElementById('cm_eq_data').value || todayStr()) : null;
+  }
+
+  const { error } = await sbClient.from('leads').update(payload).eq('id', leadId);
+  if (error) return notify('Erro ao salvar ficha financeira: ' + error.message, 'error', 6000);
+
+  await sbClient.from('historico').insert({
+    lead_id: leadId, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
+    tipo: 'Financeiro / Comissão', descricao: 'Ficha financeira de comissões e datas atualizada.'
+  });
+  notify('Ficha financeira atualizada!', 'success');
+  closeCommissionModal();
+  await loadData();
+}
+
+/* ==========================================================================
+   METAS COMERCIAIS FUTURÍSTICAS
+   ========================================================================== */
+function getMetaForMonth(ym) {
+  return allMetas[ym] || { mes_referencia: ym, meta_faturamento: 30000, meta_vendas: 10, meta_leads: 30, meta_propostas: 15 };
+}
+
+function openMetaConfigModal() {
+  const ym = document.getElementById('metaMonthSelect').value || todayStr().slice(0, 7);
+  const m = getMetaForMonth(ym);
+  document.getElementById('m_mes').value = ym;
+  document.getElementById('m_fat').value = m.meta_faturamento;
+  document.getElementById('m_vendas').value = m.meta_vendas;
+  document.getElementById('m_leads').value = m.meta_leads;
+  document.getElementById('m_propostas').value = m.meta_propostas;
+  document.getElementById('metaModal').classList.add('open');
+}
+function closeMetaModal() { document.getElementById('metaModal').classList.remove('open'); }
+
+async function saveMetaConfig(e) {
+  e.preventDefault();
+  const ym = document.getElementById('m_mes').value;
+  const record = {
+    user_id: currentUser.id,
+    mes_referencia: ym,
+    meta_faturamento: Number(document.getElementById('m_fat').value),
+    meta_vendas: Number(document.getElementById('m_vendas').value),
+    meta_leads: Number(document.getElementById('m_leads').value),
+    meta_propostas: Number(document.getElementById('m_propostas').value)
+  };
+  allMetas[ym] = record;
+  localStorage.setItem('bema_metas_local', JSON.stringify(allMetas));
+
+  const { error } = await sbClient.from('metas_comerciais').upsert(record, { onConflict: 'user_id,mes_referencia' });
+  if (error) {
+    notify('Metas salvas localmente.', 'warning', 4000);
+  } else {
+    notify(`Metas de ${ym} salvas na nuvem!`, 'success');
+  }
+  closeMetaModal();
+  renderMetas();
+  renderDashboard();
+}
+
+function renderMetas() {
+  const ym = document.getElementById('metaMonthSelect').value || todayStr().slice(0, 7);
+  const meta = getMetaForMonth(ym);
+
+  const vendasMes = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(ym)));
+  const fatAtual = vendasMes.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const leadsAtual = allLeads.filter(l => (l.data_cadastro || '').startsWith(ym)).length;
+  const propsAtual = allLeads.filter(l => ['Proposta','Fechado','Pós-Venda'].includes(l.status) && (l.data_cadastro || '').startsWith(ym)).length;
+
+  const now = new Date();
+  const [my, mm] = ym.split('-').map(Number);
+  const diasNoMes = new Date(my, mm, 0).getDate();
+  const diaAtual = (now.getFullYear() === my && (now.getMonth()+1) === mm) ? now.getDate() : diasNoMes;
+  const diasRestantes = Math.max(0, diasNoMes - diaAtual);
+  const pctTempo = ((diaAtual / diasNoMes) * 100);
+
+  const projecaoFat = diaAtual > 0 ? (fatAtual / diaAtual) * diasNoMes : 0;
+  const projecaoVendas = diaAtual > 0 ? (vendasMes.length / diaAtual) * diasNoMes : 0;
+  const projecaoLeads = diaAtual > 0 ? (leadsAtual / diaAtual) * diasNoMes : 0;
+  const projecaoProps = diaAtual > 0 ? (propsAtual / diaAtual) * diasNoMes : 0;
+
+  const pctFat = meta.meta_faturamento > 0 ? (fatAtual / meta.meta_faturamento) * 100 : 0;
+  const ritmoStatus = pctFat >= pctTempo ? 'Acima do Ritmo Ideal 🚀' : 'Abaixo do Ritmo Ideal ⚡';
+
+  // Hero Telemetry Banner
+  const heroEl = document.getElementById('metasHeroBanner');
+  if (heroEl) {
+    heroEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span class="dash-tier-badge" style="background:rgba(0,180,240,0.16);color:var(--bema-cyan-bright);border:1px solid var(--border-strong);">Telemetria • ${ym}</span>
+            <span class="badge ${pctFat >= pctTempo ? 'st-Fechado' : 'st-Negociando'}">${ritmoStatus}</span>
+          </div>
+          <h3 style="font-size:18px;font-weight:900;color:var(--text-primary);">Ciclo Comercial: Dia ${diaAtual} de ${diasNoMes} (${pctTempo.toFixed(0)}% do mês decorrido)</h3>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">
+            Restam <strong>${diasRestantes} dia(s)</strong> no período • Meta diária necessária para faturamento: <strong>${fmtMoney(diasRestantes > 0 ? Math.max(0, meta.meta_faturamento - fatAtual) / diasRestantes : 0)}/dia</strong>
+          </p>
+        </div>
+        <div style="text-align:right;">
+          <small style="font-size:11px;text-transform:uppercase;color:var(--text-secondary);font-weight:700;">Projeção de Fechamento</small>
+          <div style="font-size:24px;font-weight:900;color:${projecaoFat >= meta.meta_faturamento ? 'var(--success)' : 'var(--bema-cyan-bright)'};">${fmtMoney(projecaoFat)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('metasKpis').innerHTML = `
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Atingimento Faturamento</span><span>🎯</span></div><div class="kpi-val">${pctFat.toFixed(1)}%</div><div class="kpi-sub">${fmtMoney(fatAtual)} de ${fmtMoney(meta.meta_faturamento)}</div></div>
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Saldo para Meta</span><span>⚡</span></div><div class="kpi-val">${fmtMoney(Math.max(0, meta.meta_faturamento - fatAtual))}</div><div class="kpi-sub">Faltam ${diasRestantes} dia(s)</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Projeção Algorítmica</span><span>🔮</span></div><div class="kpi-val">${fmtMoney(projecaoFat)}</div><div class="kpi-sub">Ritmo atual de ${fmtMoney(fatAtual / Math.max(1, diaAtual))}/dia</div></div>
+  `;
+
+  const cards = [
+    {
+      titulo: 'Faturamento Mensal', icon: '💵', color: '#10B981',
+      atual: fatAtual, alvo: meta.meta_faturamento, proj: projecaoFat, isMoney: true,
+      ritmo: `${fmtMoney(fatAtual / Math.max(1, diaAtual))}/dia`
+    },
+    {
+      titulo: 'Vendas Fechadas', icon: '🏆', color: '#00B4F0',
+      atual: vendasMes.length, alvo: meta.meta_vendas, proj: Math.round(projecaoVendas), isMoney: false,
+      ritmo: `${(vendasMes.length / Math.max(1, diaAtual)).toFixed(2)} vendas/dia`
+    },
+    {
+      titulo: 'Novos Leads Captados', icon: '👥', color: '#8B5CF6',
+      atual: leadsAtual, alvo: meta.meta_leads, proj: Math.round(projecaoLeads), isMoney: false,
+      ritmo: `${(leadsAtual / Math.max(1, diaAtual)).toFixed(2)} leads/dia`
+    },
+    {
+      titulo: 'Propostas Enviadas', icon: '📄', color: '#F59E0B',
+      atual: propsAtual, alvo: meta.meta_propostas, proj: Math.round(projecaoProps), isMoney: false,
+      ritmo: `${(propsAtual / Math.max(1, diaAtual)).toFixed(2)} prop./dia`
+    }
+  ];
+
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+
+  document.getElementById('metasCardsGrid').innerHTML = cards.map(c => {
+    const pctReal = c.alvo > 0 ? (c.atual / c.alvo) * 100 : 0;
+    const pctClamped = Math.min(100, Math.max(0, pctReal));
+    const offset = circumference - (pctClamped / 100) * circumference;
+    const falta = Math.max(0, c.alvo - c.atual);
+    const fmt = v => c.isMoney ? fmtMoney(v) : v;
+
+    return `
+      <div class="meta-cyber-card" style="border-top:3px solid ${c.color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;font-weight:800;color:var(--text-primary);">${c.icon} ${c.titulo}</strong>
+          <span class="badge ${pctReal >= 100 ? 'st-Fechado' : 'st-Novo'}">${pctReal >= 100 ? 'META BATIDA' : 'EM CURSO'}</span>
+        </div>
+
+        <div class="meta-gauge-wrap">
+          <div class="meta-gauge-center">
+            <svg class="meta-gauge-svg" viewBox="0 0 92 92">
+              <circle class="meta-gauge-bg" cx="46" cy="46" r="${radius}"></circle>
+              <circle class="meta-gauge-fg" cx="46" cy="46" r="${radius}"
+                stroke="${c.color}"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offset}"></circle>
+            </svg>
+            <span class="meta-gauge-pct">${pctReal.toFixed(0)}%</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <small style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;font-weight:700;">Realizado / Alvo</small>
+            <div style="font-size:17px;font-weight:900;color:var(--text-primary);margin:2px 0;">${fmt(c.atual)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Meta: <strong>${fmt(c.alvo)}</strong></div>
+          </div>
+        </div>
+
+        <div class="meta-stats-pills">
+          <div class="meta-stat-item">
+            <small>Saldo Restante</small>
+            <strong>${fmt(falta)}</strong>
+          </div>
+          <div class="meta-stat-item">
+            <small>Projeção Mês (${c.ritmo})</small>
+            <strong style="color:${c.proj >= c.alvo ? 'var(--success)' : 'var(--bema-cyan-bright)'};">${fmt(c.proj)}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Gráfico Radar / Barras Comparativas de Atingimento (%)
+  const labelsRadar = ['Faturamento', 'Vendas Fechadas', 'Novos Leads', 'Propostas'];
+  const pctAlvo = [100, 100, 100, 100];
+  const pctAtingido = cards.map(c => c.alvo > 0 ? Number(((c.atual / c.alvo) * 100).toFixed(1)) : 0);
+  const pctProjetado = cards.map(c => c.alvo > 0 ? Number(((c.proj / c.alvo) * 100).toFixed(1)) : 0);
+
+  renderChart('chartMetasRadar', 'bar', labelsRadar, [
+    { label: 'Meta Alvo (100%)', data: pctAlvo, backgroundColor: 'rgba(148, 163, 184, 0.25)', borderColor: '#94A3B8', borderWidth: 1.5, borderRadius: 8 },
+    { label: 'Realizado Atual (%)', data: pctAtingido, backgroundColor: '#00B4F0', borderRadius: 8 },
+    { label: 'Projeção Fim do Mês (%)', data: pctProjetado, backgroundColor: '#10B981', borderRadius: 8 }
+  ], null, false, false);
+}
+
+/* ==========================================================================
+   RELATÓRIOS GERENCIAIS + CHECKBOXES REGIONAIS (EQUIP / SOFT / AMBOS)
+   ========================================================================== */
+function syncRegionalCheckboxes(section, changed) {
+  const prefix = section === 'rank' ? 'Rank' : 'Table';
+  const chkEquip = document.getElementById(`chk${prefix}Equip`);
+  const chkSoft = document.getElementById(`chk${prefix}Soft`);
+  const chkAmbos = document.getElementById(`chk${prefix}Ambos`);
+
+  if (changed === 'ambos') {
+    const state = chkAmbos.checked;
+    chkEquip.checked = state;
+    chkSoft.checked = state;
+  } else {
+    chkAmbos.checked = chkEquip.checked && chkSoft.checked;
+  }
+
+  // Atualiza classes visuais dos chips
+  document.getElementById(`lbl${prefix}Equip`).classList.toggle('active', chkEquip.checked);
+  document.getElementById(`lbl${prefix}Soft`).classList.toggle('active', chkSoft.checked);
+  document.getElementById(`lbl${prefix}Ambos`).classList.toggle('active', chkAmbos.checked);
+
+  if (section === 'rank') renderRegionalChartOnly();
+  else renderRegionalTableOnly();
+}
+
+function getRegionalProductPredicate(section) {
+  const prefix = section === 'rank' ? 'Rank' : 'Table';
+  const equip = document.getElementById(`chk${prefix}Equip`)?.checked ?? true;
+  const soft = document.getElementById(`chk${prefix}Soft`)?.checked ?? true;
+  const ambos = document.getElementById(`chk${prefix}Ambos`)?.checked ?? true;
+
+  return (lead) => {
+    const p = lead.produto_vendido || lead.produto || '';
+    if (ambos || (equip && soft)) return true;
+    if (equip && !soft) return p === 'Equipamentos';
+    if (soft && !equip) return p === 'Software';
+    return false;
+  };
+}
+
+function clearReportFilters() {
+  document.getElementById('rDataIni').value = '';
+  document.getElementById('rDataFim').value = '';
+  document.getElementById('rCompIni').value = '';
+  document.getElementById('rCompFim').value = '';
+  document.getElementById('rProduto').value = '';
+  document.getElementById('rCidade').value = '';
+  renderReports();
+}
+
+function getFilteredReportLeads(di, df) {
+  const prod = document.getElementById('rProduto').value;
+  const cid = document.getElementById('rCidade').value.trim().toLowerCase();
+  return allLeads.filter(l => {
+    const dt = l.data_fechamento || l.data_cadastro || '';
+    if (di && dt < di) return false;
+    if (df && dt > df) return false;
+    if (prod && (l.produto_vendido || l.produto) !== prod && l.produto !== prod) return false;
+    if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
+    return true;
+  });
+}
+
+function renderRegionalChartOnly() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const baseList = getFilteredReportLeads(di, df);
+  const pred = getRegionalProductPredicate('rank');
+  const list = baseList.filter(pred);
+
+  const cityMap = {};
+  list.forEach(l => {
+    const key = `${(l.cidade || 'Não Informada').trim()}/${l.estado || 'GO'}`;
+    if (!cityMap[key]) cityMap[key] = { leads: 0, vendas: 0, fat: 0 };
+    cityMap[key].leads++;
+    if (['Fechado','Pós-Venda'].includes(l.status)) {
+      cityMap[key].vendas++;
+      cityMap[key].fat += Number(l.valor_fechamento) || 0;
+    }
+  });
+
+  const sortedCities = Object.entries(cityMap).sort((a, b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
+  const topCities = sortedCities.slice(0, 7);
+
+  renderChart('chartRepRegional', 'bar', topCities.length ? topCities.map(c => c[0]) : ['Sem dados'], [
+    { label: 'Faturamento Fechado (R$)', data: topCities.length ? topCities.map(c => c[1].fat) : [0], backgroundColor: '#00B4F0', borderRadius: 8 },
+    { label: 'Leads Captados (Qtd)', data: topCities.length ? topCities.map(c => c[1].leads) : [0], backgroundColor: '#8B5CF6', borderRadius: 8 }
+  ], null, true, true);
+}
+
+function renderRegionalTableOnly() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const baseList = getFilteredReportLeads(di, df);
+  const pred = getRegionalProductPredicate('table');
+  const list = baseList.filter(pred);
+
+  const cityMap = {};
+  list.forEach(l => {
+    const key = `${(l.cidade || 'Não Informada').trim()}/${l.estado || 'GO'}`;
+    if (!cityMap[key]) cityMap[key] = { leads: 0, vendas: 0, fat: 0 };
+    cityMap[key].leads++;
+    if (['Fechado','Pós-Venda'].includes(l.status)) {
+      cityMap[key].vendas++;
+      cityMap[key].fat += Number(l.valor_fechamento) || 0;
+    }
+  });
+
+  const sortedCities = Object.entries(cityMap).sort((a, b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
+  document.getElementById('reportCityBody').innerHTML = sortedCities.length
+    ? sortedCities.map(([city, s]) => {
+        const conv = s.leads ? ((s.vendas / s.leads) * 100).toFixed(1) : '0.0';
+        return `
+          <tr>
+            <td><strong>${city}</strong></td>
+            <td>${s.leads}</td>
+            <td>${s.vendas}</td>
+            <td><span class="tag-pill">${conv}%</span></td>
+            <td><strong style="color:var(--success);">${fmtMoney(s.fat)}</strong></td>
+          </tr>
+        `;
+      }).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Nenhum dado encontrado para o filtro selecionado.</td></tr>';
+}
+
+function renderReports() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const ci = document.getElementById('rCompIni').value;
+  const cf = document.getElementById('rCompFim').value;
+
+  const list = getFilteredReportLeads(di, df);
+  const vendas = list.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+  const cancelados = list.filter(l => l.status === 'Cancelado');
+  const fat = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const comTotal = vendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
+  const conv = list.length ? ((vendas.length / list.length) * 100).toFixed(1) : '0.0';
+  const ticketMedio = vendas.length ? (fat / vendas.length) : 0;
+
+  let compSubFat = 'Base completa do recorte';
+  if (ci || cf) {
+    const compList = getFilteredReportLeads(ci, cf);
+    const compFat = compList.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    const delta = compFat > 0 ? (((fat - compFat) / compFat) * 100).toFixed(1) : '100.0';
+    compSubFat = `${Number(delta) >= 0 ? '▲ +' : '▼ '}${delta}% vs período anterior (${fmtMoney(compFat)})`;
+  }
+
+  document.getElementById('reportKpis').innerHTML = `
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Faturamento no Período</span><span>💵</span></div><div class="kpi-val">${fmtMoney(fat)}</div><div class="kpi-sub">${compSubFat}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas &amp; Ticket Médio</span><span>🏆</span></div><div class="kpi-val">${vendas.length}</div><div class="kpi-sub">Ticket médio: ${fmtMoney(ticketMedio)}</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Conversão &amp; Perdas</span><span>🎯</span></div><div class="kpi-val">${conv}%</div><div class="kpi-sub">${cancelados.length} cancelado(s) de ${list.length} leads</div></div>
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Comissões Geradas</span><span>💰</span></div><div class="kpi-val">${fmtMoney(comTotal)}</div><div class="kpi-sub">No período filtrado</div></div>
+  `;
+
+  // 1. Evolução Mensal de Faturamento e Comissões
+  const mFat = {}, mCom = {};
+  vendas.forEach(l => {
+    const ym = (l.data_fechamento || l.data_cadastro || todayStr()).slice(0, 7);
+    mFat[ym] = (mFat[ym] || 0) + (Number(l.valor_fechamento) || 0);
+    mCom[ym] = (mCom[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
+  });
+  const mKeys = Object.keys(mFat).sort();
+  renderChart('chartVendasMes', 'line', mKeys.length ? mKeys : ['Atual'], [
+    {
+      label: 'Faturamento (R$)',
+      data: mKeys.length ? mKeys.map(k => mFat[k]) : [0],
+      borderColor: '#00B4F0',
+      backgroundColor: 'rgba(0,180,240,0.18)',
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#38BDF8',
+      tension: 0.35,
+      fill: true
+    },
+    {
+      label: 'Comissão (R$)',
+      data: mKeys.length ? mKeys.map(k => mCom[k]) : [0],
+      borderColor: '#10B981',
+      backgroundColor: 'rgba(16,185,129,0.12)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: '#34D399',
+      tension: 0.35,
+      fill: true
+    }
+  ], null, false, true);
+
+  // 2. Faturamento por Produto
+  const prods = ['Software', 'Migração BD', 'Equipamentos'];
+  const prodFatData = prods.map(p => vendas.filter(l => (l.produto_vendido||l.produto)===p).reduce((s,l)=>s+(Number(l.valor_fechamento)||0),0));
+  renderChart('chartRepProduto', 'doughnut', prods, prodFatData, ['#00B4F0', '#8B5CF6', '#10B981'], false, true);
+
+  // 3. Canais de Origem (Leads vs Vendas)
+  const origens = ['Indicação', 'Contador', 'Instagram', 'WhatsApp'];
+  renderChart('chartRepOrigem', 'bar', origens, [
+    { label: 'Total Leads', data: origens.map(o => list.filter(l=>l.origem===o).length), backgroundColor: 'rgba(56, 189, 248, 0.48)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 8 },
+    { label: 'Vendas Fechadas', data: origens.map(o => vendas.filter(l=>l.origem===o).length), backgroundColor: '#10B981', borderRadius: 8 }
+  ], null, false, false);
+
+  // 4. Motivos de Perda / Cancelamento
+  const lossMap = {};
+  cancelados.forEach(l => {
+    const mot = (l.motivo_perda || 'Não especificado').trim();
+    lossMap[mot] = (lossMap[mot] || 0) + 1;
+  });
+  const lKeys = Object.keys(lossMap);
+  renderChart('chartRepPerdas', 'bar', lKeys.length ? lKeys : ['Sem cancelamentos'], lKeys.length ? lKeys.map(k => lossMap[k]) : [0], ['#EF4444','#F59E0B','#8B5CF6','#64748B'], true, false);
+
+  // 5 & 6. Ranking Regional + Tabela Consolidada respeitando os checkboxes individuais
+  renderRegionalChartOnly();
+  renderRegionalTableOnly();
+}
+
+/* ==========================================================================
+   MODAL CRUD LEAD (4 ABAS & HISTÓRICO ESTRUTURADO)
+   ========================================================================== */
+function switchLeadFormTab(tabIdx, btnEl) {
+  currentLeadTab = tabIdx;
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('leadTab' + tabIdx).classList.add('active');
+  document.querySelectorAll('.modal-step-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  else document.querySelectorAll('.modal-step-btn')[tabIdx - 1].classList.add('active');
+}
+
+function stepLeadTab(delta) {
+  const next = Math.min(4, Math.max(1, currentLeadTab + delta));
+  switchLeadFormTab(next);
+}
+
+function handleStatusChangeInModal() {
+  const st = document.getElementById('f_status').value;
+  if (st === 'Fechado') {
+    document.getElementById('f_probabilidade').value = 100;
+    if (!document.getElementById('f_data_fechamento').value) document.getElementById('f_data_fechamento').value = todayStr();
+    const vf = Number(document.getElementById('f_valor_fechamento').value) || 0;
+    if (!vf) {
+      document.getElementById('f_valor_fechamento').value = Number(document.getElementById('f_valor_com_perm').value || document.getElementById('f_valor_sem_perm').value || 0);
+    }
+    autoCalcModalCommission();
+  } else if (st === 'Cancelado') {
+    document.getElementById('f_probabilidade').value = 0;
+  }
+}
+
+function autoCalcModalCommission() {
+  const vf = Number(document.getElementById('f_valor_fechamento').value) || 0;
+  const prod = document.getElementById('f_produto_vendido').value || document.getElementById('f_produto').value;
+  let com = 0;
+  if (prod === 'Software') com = vf * 1.5;
+  else if (prod === 'Equipamentos') com = vf * 0.03;
+  document.getElementById('f_comissao_valor').value = com.toFixed(2);
+}
+
+function openLeadModal(id = null, initialTab = 1) {
+  document.getElementById('leadForm').reset();
+  document.getElementById('leadId').value = '';
+  document.getElementById('f_data_cadastro').value = todayStr();
+  document.getElementById('f_responsavel').value = 'Pedro Ivo';
+  document.getElementById('historicoSection').style.display = 'none';
+  switchLeadFormTab(initialTab);
+
+  if (id) {
+    const l = allLeads.find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('modalTitle').textContent = `Editar Lead — ${l.empresa}`;
+    document.getElementById('leadId').value = l.id;
+    document.getElementById('f_nome_lead').value = l.nome_lead || '';
+    document.getElementById('f_empresa').value = l.empresa || '';
+    document.getElementById('f_razao_social').value = l.razao_social || '';
+    document.getElementById('f_cnpj').value = l.cnpj || '';
+    document.getElementById('f_telefone').value = l.telefone || '';
+    document.getElementById('f_whatsapp').value = l.whatsapp || '';
+    document.getElementById('f_email').value = l.email || '';
+    document.getElementById('f_cidade').value = l.cidade || '';
+    document.getElementById('f_estado').value = l.estado || 'GO';
+    document.getElementById('f_etiquetas').value = l.etiquetas || '';
+    document.getElementById('f_endereco').value = l.endereco || '';
+
+    document.getElementById('f_produto').value = l.produto || 'Software';
+    document.getElementById('f_origem').value = l.origem || 'Indicação';
+    document.getElementById('f_status').value = l.status || 'Novo';
+    document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm || 0;
+    document.getElementById('f_valor_com_perm').value = l.valor_com_perm || 0;
+    document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
+    document.getElementById('f_data_prevista_fechamento').value = l.data_prevista_fechamento || '';
+    document.getElementById('f_condicoes_comerciais').value = l.condicoes_comerciais || '';
+
+    document.getElementById('f_data_cadastro').value = l.data_cadastro || todayStr();
+    document.getElementById('f_ultimo_contato').value = l.ultimo_contato || '';
+    document.getElementById('f_proximo_contato').value = l.proximo_contato || '';
+    document.getElementById('f_responsavel').value = l.responsavel || 'Pedro Ivo';
+    document.getElementById('f_observacoes').value = l.observacoes || '';
+
+    document.getElementById('f_data_fechamento').value = l.data_fechamento || '';
+    document.getElementById('f_valor_fechamento').value = l.valor_fechamento || 0;
+    document.getElementById('f_produto_vendido').value = l.produto_vendido || '';
+    document.getElementById('f_condicoes_pagamento').value = l.condicoes_pagamento || '';
+    document.getElementById('f_comissao_valor').value = l.comissao_valor || 0;
+    document.getElementById('f_arquivado').checked = Boolean(l.arquivado);
+    document.getElementById('f_motivo_perda').value = l.motivo_perda || '';
+
+    document.getElementById('historicoSection').style.display = 'block';
+    renderHistoryList(l.historico || []);
+  } else {
+    document.getElementById('modalTitle').textContent = 'Cadastrar Novo Lead';
+  }
+  document.getElementById('leadModal').classList.add('open');
+}
+function closeLeadModal() { document.getElementById('leadModal').classList.remove('open'); }
+
+function renderHistoryList(hist) {
+  const box = document.getElementById('historicoList');
+  box.innerHTML = hist.length ? hist.map(h => `
+    <div class="hist-item">
+      <strong>[${h.data_hora}] ${h.tipo}</strong> ${h.resultado ? `• <span class="tag-pill">${h.resultado}</span>` : ''}<br>
+      ${h.descricao}
+      ${h.proxima_acao ? `<br><small>➡️ Próx. Ação: <strong>${h.proxima_acao}</strong></small>` : ''}
+      ${h.anexo_nome ? `<br><small>📎 Anexo: ${h.anexo_nome}</small>` : ''}
+    </div>
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhuma interação registrada.</small>';
+}
+
+async function addHistoryEntry() {
+  const id = Number(document.getElementById('leadId').value);
+  const desc = document.getElementById('h_desc').value.trim();
+  const tipo = document.getElementById('h_tipo').value;
+  const resultado = document.getElementById('h_resultado').value;
+  const prox = document.getElementById('h_prox').value;
+  const proxAcao = document.getElementById('h_prox_acao').value.trim();
+  const obsAnexo = document.getElementById('h_obs').value.trim();
+
+  if (!id || !desc) return notify('Informe o resumo da conversa antes de salvar.', 'warning');
+
+  const { error } = await sbClient.from('historico').insert({
+    lead_id: id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
+    tipo, resultado, descricao: desc, proxima_acao: proxAcao || null, anexo_nome: obsAnexo || null
+  });
+  if (error) return notify('Erro ao salvar histórico: ' + error.message, 'error');
+
+  const updates = { ultimo_contato: todayStr() };
+  if (prox) {
+    updates.proximo_contato = prox;
+    document.getElementById('f_proximo_contato').value = prox;
+  }
+  document.getElementById('f_ultimo_contato').value = todayStr();
+
+  await sbClient.from('leads').update(updates).eq('id', id);
+  document.getElementById('h_desc').value = '';
+  document.getElementById('h_prox_acao').value = '';
+  document.getElementById('h_obs').value = '';
+  notify('Interação salva e agenda atualizada!', 'success', 2800);
+  await loadData();
+  const updated = allLeads.find(x => x.id === id);
+  if (updated) renderHistoryList(updated.historico || []);
+}
+
+async function saveLead(e) {
+  e.preventDefault();
+  const id = document.getElementById('leadId').value;
+  const status = document.getElementById('f_status').value;
+  const dataCad = document.getElementById('f_data_cadastro').value || todayStr();
+
+  const payload = {
+    user_id: currentUser.id,
+    data_cadastro: dataCad,
+    nome_lead: document.getElementById('f_nome_lead').value.trim(),
+    empresa: document.getElementById('f_empresa').value.trim(),
+    razao_social: document.getElementById('f_razao_social').value.trim() || null,
+    cnpj: document.getElementById('f_cnpj').value.trim() || null,
+    telefone: document.getElementById('f_telefone').value.trim(),
+    whatsapp: document.getElementById('f_whatsapp').value.trim() || null,
+    email: document.getElementById('f_email').value.trim() || null,
+    cidade: document.getElementById('f_cidade').value.trim(),
+    estado: document.getElementById('f_estado').value,
+    etiquetas: document.getElementById('f_etiquetas').value.trim() || null,
+    endereco: document.getElementById('f_endereco').value.trim() || null,
+    produto: document.getElementById('f_produto').value,
+    origem: document.getElementById('f_origem').value,
+    status: status,
+    valor_sem_perm: Number(document.getElementById('f_valor_sem_perm').value) || 0,
+    valor_com_perm: Number(document.getElementById('f_valor_com_perm').value) || 0,
+    probabilidade: Number(document.getElementById('f_probabilidade').value) || 0,
+    data_prevista_fechamento: document.getElementById('f_data_prevista_fechamento').value || null,
+    condicoes_comerciais: document.getElementById('f_condicoes_comerciais').value.trim() || null,
+    ultimo_contato: document.getElementById('f_ultimo_contato').value || dataCad,
+    proximo_contato: document.getElementById('f_proximo_contato').value || null,
+    responsavel: document.getElementById('f_responsavel').value.trim() || 'Pedro Ivo',
+    observacoes: document.getElementById('f_observacoes').value.trim() || null,
+    data_fechamento: document.getElementById('f_data_fechamento').value || (status === 'Fechado' ? todayStr() : null),
+    valor_fechamento: Number(document.getElementById('f_valor_fechamento').value) || 0,
+    produto_vendido: document.getElementById('f_produto_vendido').value || null,
+    condicoes_pagamento: document.getElementById('f_condicoes_pagamento').value.trim() || null,
+    comissao_valor: Number(document.getElementById('f_comissao_valor').value) || 0,
+    arquivado: document.getElementById('f_arquivado').checked,
+    motivo_perda: document.getElementById('f_motivo_perda').value.trim() || null
+  };
+
+  if (id) {
+    const { error } = await sbClient.from('leads').update(payload).eq('id', Number(id));
+    if (error) return notify('Erro ao atualizar lead: ' + error.message, 'error', 6000);
+    notify('Cadastro atualizado com sucesso!', 'success');
+  } else {
+    const { data: inserted, error } = await sbClient.from('leads').insert(payload).select().single();
+    if (error) return notify('Erro ao cadastrar lead: ' + error.message, 'error', 6000);
+    await sbClient.from('historico').insert({
+      lead_id: inserted.id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
+      tipo: 'Cadastro', descricao: 'Lead cadastrado no CRM Pedro Ivo.'
+    });
+    notify('Novo lead cadastrado na nuvem!', 'success');
+  }
+  closeLeadModal();
+  await loadData();
+}
+
+async function deleteLead(id) {
+  if (!confirm('Deseja realmente excluir este lead e todo o seu histórico?')) return;
+  const { error } = await sbClient.from('leads').delete().eq('id', id);
+  if (error) return notify('Erro ao excluir: ' + error.message, 'error');
+  notify('Lead excluído.', 'info');
+  await loadData();
+}
+
+/* ==========================================================================
+   DIAGNÓSTICO COMPLETO DA NUVEM, EXPORTAÇÕES & BACKUP
+   ========================================================================== */
+async function runFullCloudDiagnostic(silent = false) {
+  const box = document.getElementById('cloudDiagBox');
+  if (!box || !sbClient) return;
+  const { error: eLeads } = await sbClient.from('leads').select('id', { count: 'exact', head: true });
+  const { error: eHist } = await sbClient.from('historico').select('id', { count: 'exact', head: true });
+  const { error: eMetas } = await sbClient.from('metas_comerciais').select('id', { count: 'exact', head: true });
+
+  box.innerHTML = `
+    <div><strong>Usuário Logado:</strong> ${currentUser ? currentUser.email : '—'}</div>
+    <div><strong>Tabela leads:</strong> ${!eLeads ? '✅ Conectada (' + allLeads.length + ' registros)' : '❌ ' + eLeads.message}</div>
+    <div><strong>Tabela historico:</strong> ${!eHist ? '✅ Conectada' : '❌ ' + eHist.message}</div>
+    <div><strong>Tabela metas_comerciais:</strong> ${!eMetas ? '✅ Conectada' : '⚠️ Não criada ainda (usando fallback local)'}</div>
+    <div><strong>Última Verificação:</strong> ${new Date().toLocaleTimeString('pt-BR')}</div>
+  `;
+  if (!silent) notify('Diagnóstico concluído!', 'info');
+}
+
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function exportLeadsCSV() {
+  const rows = [['ID','Cadastro','Contato','Nome Fantasia','Razao Social','CNPJ','Telefone','Cidade','UF','Produto','Origem','Status','Proposta','Fechado','Proximo Contato']];
+  allLeads.forEach(l => rows.push([l.id, l.data_cadastro, l.nome_lead, l.empresa, l.razao_social||'', l.cnpj||'', l.telefone, l.cidade, l.estado, l.produto, l.origem, l.status, l.valor_com_perm, l.valor_fechamento, l.proximo_contato||'']));
+  downloadCSV(`leads_crm_pedro_ivo_${todayStr()}.csv`, rows);
+  notify('Planilha de Leads exportada!', 'success');
+}
+
+function exportCommissionsCSV() {
+  const filtered = getFilteredCommissions();
+  const rows = [['Empresa','Contato','Cidade/UF','Produto','Status','Data Fechamento','Valor Fechamento','1a Mensalidade','1a Pago','Data 1a','2a Mensalidade','2a Pago','Data 2a','Comissao Equip','Equip Pago','Data Equip','Total Recebido','Total Pendente','Situacao']];
+  filtered.forEach(({ lead: l, calc }) => {
+    rows.push([l.empresa, l.nome_lead, `${l.cidade}/${l.estado}`, l.produto_vendido||l.produto, l.status, l.data_fechamento||'', calc.valorFechamento, calc.v1, l.comissao_1a_paga?'SIM':'NAO', l.comissao_1a_data||'', calc.v2, l.comissao_2a_paga?'SIM':'NAO', l.comissao_2a_data||'', calc.ve, l.comissao_equip_paga?'SIM':'NAO', l.comissao_equip_data||'', calc.pago, calc.aReceber, calc.situacaoLabel]);
+  });
+  downloadCSV(`comissoes_crm_pedro_ivo_${todayStr()}.csv`, rows);
+  notify('Planilha de Comissões exportada!', 'success');
+}
+
+function exportAnalyticalReportCSV() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const list = getFilteredReportLeads(di, df);
+  const rows = [['Cadastro','Fechamento','Empresa','Contato','Cidade/UF','Produto','Origem','Status','Valor Proposta','Valor Fechado','Comissao Total','Motivo Perda']];
+  list.forEach(l => {
+    const c = calcCommissionBreakdown(l);
+    rows.push([l.data_cadastro, l.data_fechamento||'', l.empresa, l.nome_lead, `${l.cidade}/${l.estado}`, l.produto_vendido||l.produto, l.origem, l.status, l.valor_com_perm, l.valor_fechamento, c.totalComissao, l.motivo_perda||'']);
+  });
+  downloadCSV(`relatorio_gerencial_bemasoft_${todayStr()}.csv`, rows);
+  notify('Relatório Gerencial exportado!', 'success');
+}
+
+function downloadBackupJSON() {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), leads: allLeads, metas: allMetas }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_crm_pedro_ivo_${todayStr()}.json`;
+  a.click();
+  notify('Backup JSON baixado!', 'success');
+}
+
+async function restoreBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const list = Array.isArray(parsed) ? parsed : (parsed.leads || []);
+      for (const item of list) {
+        const clean = { ...item, user_id: currentUser.id };
+        delete clean.id;
+        delete clean.created_at;
+        delete clean.historico;
+        await sbClient.from('leads').insert(clean);
+      }
+      notify(`${list.length} registro(s) importado(s)!`, 'success');
+      await loadData();
+    } catch (err) {
+      notify('Erro ao importar JSON: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================================
+   CHARTS HELPER
+   ========================================================================== */
+function renderChart(canvasId, type, labels, datasetsOrData, colors, horizontal = false, isCurrency = false) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (charts[canvasId]) charts[canvasId].destroy();
+
+  const isLight = document.body.classList.contains('light-theme');
+  const tickColor = isLight ? '#334155' : '#CBD5E1';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.12)';
+  const legendColor = isLight ? '#0F172A' : '#E2E8F0';
+  const isMulti = Array.isArray(datasetsOrData) && typeof datasetsOrData[0] === 'object';
+
+  const datasets = isMulti
+    ? datasetsOrData
+    : [{
+        data: datasetsOrData,
+        backgroundColor: colors,
+        borderColor: type === 'line' ? '#00B4F0' : (isLight ? '#FFFFFF' : '#0C182D'),
+        borderWidth: type === 'line' ? 3 : 2,
+        borderRadius: type === 'bar' ? 8 : 0,
+        tension: 0.35,
+        fill: type === 'line'
+      }];
+
+  charts[canvasId] = new Chart(canvas.getContext('2d'), {
+    type,
+    data: { labels, datasets },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: isMulti || type === 'doughnut', labels: { color: legendColor, font: { weight: '700' } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = Number(ctx.raw) || 0;
+              const prefix = ctx.dataset.label ? ctx.dataset.label + ': ' : '';
+              return prefix + (isCurrency ? fmtMoney(v) : v);
+            }
+          }
+        }
+      },
+      scales: type === 'doughnut' ? {} : {
+        x: {
+          ticks: { color: tickColor, callback: v => (horizontal && isCurrency) ? fmtMoney(v) : (horizontal ? v : labels[v]) },
+          grid: { color: gridColor }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: tickColor, callback: v => (!horizontal && isCurrency) ? fmtMoney(v) : v },
+          grid: { color: gridColor }
+        }
+      }
+    }
+  });
+}
+
+/* ==========================================================================
+   GERADOR DE PLANILHA TABULAR LIMPA PARA IMPRESSÃO / PDF (A4 LANDSCAPE)
+   ========================================================================== */
+function buildPrintSheet() {
+  const sheet = document.getElementById('printOnlySheet');
+  if (!sheet) return;
+
+  const activeView = document.querySelector('.view.active')?.id || 'view-dashboard';
+  const dataGeracao = new Date().toLocaleString('pt-BR');
+  let titulo = 'Relatório Comercial Consolidado';
+  let subtitulo = 'CRM Pedro Ivo — BemaSoft Automação Comercial';
+  let bodyHtml = '';
+
+  if (printModeOverride === 'leads_custom') {
+    const filtered = getCustomLeadsPrintFiltered();
+    const cid = document.getElementById('lp_cidade')?.value.trim() || 'Todas';
+    const prod = document.getElementById('lp_produto')?.value || 'Todos';
+    const st = document.getElementById('lp_status')?.value || 'Todos';
+    const di = document.getElementById('lp_data_ini')?.value ? fmtBR(document.getElementById('lp_data_ini').value) : 'Início';
+    const df = document.getElementById('lp_data_fim')?.value ? fmtBR(document.getElementById('lp_data_fim').value) : 'Hoje';
+
+    titulo = 'Relatório Filtrado de Leads & Carteira Comercial';
+    subtitulo = `Filtros: Cidade [${cid}] • Produto [${prod}] • Status [${st}] • Período [${di} a ${df}]`;
+
+    let sumProp = 0, sumFech = 0;
+    const rowsHtml = filtered.map(l => {
+      const vp = Number(l.valor_com_perm || l.valor_sem_perm || 0);
+      const vf = Number(l.valor_fechamento || 0);
+      sumProp += vp;
+      sumFech += vf;
+      return `
+        <tr>
+          <td>${fmtBR(l.data_cadastro)}</td>
+          <td><strong>${l.empresa || '—'}</strong></td>
+          <td>${l.nome_lead || '—'}</td>
+          <td>${l.telefone || l.whatsapp || '—'}</td>
+          <td>${l.cidade || '—'}/${l.estado || ''}</td>
+          <td>${l.produto_vendido || l.produto || '—'}</td>
+          <td>${l.status || '—'}</td>
+          <td>${fmtBR(l.proximo_contato)}</td>
+          <td class="num-right">${fmtMoney(vp)}</td>
+          <td class="num-right"><strong>${fmtMoney(vf)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">Listagem Analítica de Leads (${filtered.length} registros)</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Cadastro</th>
+            <th>Empresa / Nome Fantasia</th>
+            <th>Contato</th>
+            <th>Telefone</th>
+            <th>Cidade/UF</th>
+            <th>Produto</th>
+            <th>Status</th>
+            <th>Próx. Contato</th>
+            <th class="num-right">Proposta</th>
+            <th class="num-right">Vlr. Fechado</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || '<tr><td colspan="10">Nenhum lead encontrado para os filtros aplicados.</td></tr>'}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="8">TOTAL CONSOLIDADO (${filtered.length} registros)</td>
+            <td class="num-right">${fmtMoney(sumProp)}</td>
+            <td class="num-right">${fmtMoney(sumFech)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+  } else if (activeView === 'view-comissoes') {
+    titulo = 'Demonstrativo Financeiro de Comissões';
+    const rows = getFilteredCommissions();
+    let sumVenda = 0, sumCom = 0, sumPago = 0, sumPend = 0;
+
+    const trs = rows.map(({ lead: l, calc }) => {
+      const prod = l.produto_vendido || l.produto;
+      sumVenda += calc.valorFechamento;
+      sumCom += calc.totalComissao;
+      sumPago += calc.pago;
+      sumPend += calc.aReceber;
+
+      let parcelasTxt = 'Sem comissão';
+      if (prod === 'Software') {
+        parcelasTxt = `1ª: ${fmtMoney(calc.v1)} (${l.comissao_1a_paga ? 'Pago ' + fmtBR(l.comissao_1a_data) : 'Prev ' + fmtBR(calc.prev1)}) | 2ª: ${fmtMoney(calc.v2)} (${l.comissao_2a_paga ? 'Pago ' + fmtBR(l.comissao_2a_data) : 'Prev ' + fmtBR(calc.prev2)})`;
+      } else if (prod === 'Equipamentos') {
+        parcelasTxt = `3%: ${fmtMoney(calc.ve)} (${l.comissao_equip_paga ? 'Pago ' + fmtBR(l.comissao_equip_data) : 'Prev ' + fmtBR(calc.prevE)})`;
+      }
+
+      return `
+        <tr>
+          <td>${fmtBR(l.data_fechamento || l.data_cadastro)}</td>
+          <td><strong>${l.empresa}</strong> (${l.nome_lead})</td>
+          <td>${l.cidade}/${l.estado}</td>
+          <td>${prod}</td>
+          <td>${parcelasTxt}</td>
+          <td>${calc.situacaoLabel}</td>
+          <td class="num-right">${fmtMoney(calc.valorFechamento)}</td>
+          <td class="num-right">${fmtMoney(calc.totalComissao)}</td>
+          <td class="num-right">${fmtMoney(calc.pago)}</td>
+          <td class="num-right">${fmtMoney(calc.aReceber)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">Tabela Consolidada de Comissões (${rows.length} vendas)</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Data Fech.</th>
+            <th>Cliente / Contato</th>
+            <th>Praça</th>
+            <th>Produto</th>
+            <th>Detalhamento Parcelas &amp; Datas</th>
+            <th>Situação</th>
+            <th class="num-right">Vlr. Venda</th>
+            <th class="num-right">Comissão</th>
+            <th class="num-right">Recebido</th>
+            <th class="num-right">Pendente</th>
+          </tr>
+        </thead>
+        <tbody>${trs || '<tr><td colspan="10">Nenhum registro encontrado.</td></tr>'}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6">TOTAIS CONSOLIDADOS</td>
+            <td class="num-right">${fmtMoney(sumVenda)}</td>
+            <td class="num-right">${fmtMoney(sumCom)}</td>
+            <td class="num-right">${fmtMoney(sumPago)}</td>
+            <td class="num-right">${fmtMoney(sumPend)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+  } else if (activeView === 'view-relatorios') {
+    const di = document.getElementById('rDataIni').value;
+    const df = document.getElementById('rDataFim').value;
+    titulo = 'Relatório Gerencial — Inteligência Comercial';
+    subtitulo = `Período: ${di ? fmtBR(di) : 'Início'} até ${df ? fmtBR(df) : 'Hoje'}`;
+
+    const list = getFilteredReportLeads(di, df);
+    const vendas = list.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+    const fatTotal = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    const comTotal = vendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
+
+    const prods = ['Software', 'Migração BD', 'Equipamentos'];
+    const prodRows = prods.map(p => {
+      const pLeads = list.filter(l => (l.produto_vendido || l.produto) === p);
+      const pVendas = vendas.filter(l => (l.produto_vendido || l.produto) === p);
+      const pFat = pVendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+      const pCom = pVendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
+      const conv = pLeads.length ? ((pVendas.length / pLeads.length) * 100).toFixed(1) + '%' : '0.0%';
+      return `
+        <tr>
+          <td><strong>${p}</strong></td>
+          <td class="num-right">${pLeads.length}</td>
+          <td class="num-right">${pVendas.length}</td>
+          <td class="num-right">${conv}</td>
+          <td class="num-right">${fmtMoney(pFat)}</td>
+          <td class="num-right">${fmtMoney(pCom)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const vendasRows = vendas.map(l => {
+      const c = calcCommissionBreakdown(l);
+      return `
+        <tr>
+          <td>${fmtBR(l.data_fechamento || l.data_cadastro)}</td>
+          <td><strong>${l.empresa}</strong></td>
+          <td>${l.nome_lead}</td>
+          <td>${l.cidade}/${l.estado}</td>
+          <td>${l.produto_vendido || l.produto}</td>
+          <td>${l.origem}</td>
+          <td class="num-right">${fmtMoney(l.valor_fechamento)}</td>
+          <td class="num-right">${fmtMoney(c.totalComissao)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">1. Resumo Consolidado por Linha de Produto</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="num-right">Leads</th>
+            <th class="num-right">Vendas</th>
+            <th class="num-right">Conversão</th>
+            <th class="num-right">Faturamento</th>
+            <th class="num-right">Comissão Gerada</th>
+          </tr>
+        </thead>
+        <tbody>${prodRows}</tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL GERAL</td>
+            <td class="num-right">${list.length}</td>
+            <td class="num-right">${vendas.length}</td>
+            <td class="num-right">${list.length ? ((vendas.length / list.length) * 100).toFixed(1) + '%' : '0.0%'}</td>
+            <td class="num-right">${fmtMoney(fatTotal)}</td>
+            <td class="num-right">${fmtMoney(comTotal)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="print-sheet-section-title">2. Relação Analítica de Negócios Fechados (${vendas.length})</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Fechamento</th>
+            <th>Empresa</th>
+            <th>Contato</th>
+            <th>Cidade/UF</th>
+            <th>Produto</th>
+            <th>Origem</th>
+            <th class="num-right">Vlr. Fechado</th>
+            <th class="num-right">Comissão</th>
+          </tr>
+        </thead>
+        <tbody>${vendasRows || '<tr><td colspan="8">Nenhuma venda no período.</td></tr>'}</tbody>
+      </table>
+    `;
+  } else {
+    const mesSel = document.getElementById('dashMonthFilter')?.value || todayStr().slice(0, 7);
+    titulo = `Resumo Executivo Comercial — Competência ${mesSel}`;
+
+    const vendasMes = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(mesSel)));
+    const pipeAtivo = allLeads.filter(l => !l.arquivado && ['Novo','Negociando','Proposta'].includes(l.status));
+
+    const fatMes = vendasMes.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    const pipeVal = pipeAtivo.reduce((s, l) => s + (Number(l.valor_com_perm || l.valor_sem_perm || 0)), 0);
+
+    const pipeRows = pipeAtivo.slice(0, 35).map(l => `
+      <tr>
+        <td>${fmtBR(l.data_cadastro)}</td>
+        <td><strong>${l.empresa}</strong> (${l.nome_lead})</td>
+        <td>${l.cidade}/${l.estado}</td>
+        <td>${l.produto}</td>
+        <td>${l.status}</td>
+        <td>${fmtBR(l.proximo_contato)}</td>
+        <td class="num-right">${fmtMoney(l.valor_com_perm || l.valor_sem_perm || 0)}</td>
+      </tr>
+    `).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">1. Indicadores Executivos (${mesSel})</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Vendas Fechadas no Mês</th>
+            <th class="num-right">Faturamento Realizado</th>
+            <th class="num-right">Oportunidades Ativas</th>
+            <th class="num-right">Volume em Pipeline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>${vendasMes.length} venda(s)</strong></td>
+            <td class="num-right"><strong>${fmtMoney(fatMes)}</strong></td>
+            <td class="num-right">${pipeAtivo.length} lead(s)</td>
+            <td class="num-right"><strong>${fmtMoney(pipeVal)}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="print-sheet-section-title">2. Carteira Ativa em Negociação / Proposta</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Cadastro</th>
+            <th>Cliente / Empresa</th>
+            <th>Cidade/UF</th>
+            <th>Produto</th>
+            <th>Etapa</th>
+            <th>Próx. Contato</th>
+            <th class="num-right">Valor Proposta</th>
+          </tr>
+        </thead>
+        <tbody>${pipeRows || '<tr><td colspan="7">Nenhuma oportunidade ativa.</td></tr>'}</tbody>
+      </table>
+    `;
+  }
+
+  sheet.innerHTML = `
+    <div class="print-sheet-header">
+      <div>
+        <h1>${titulo}</h1>
+        <p>${subtitulo}</p>
+      </div>
+      <div class="print-sheet-meta">
+        <div><strong>Emitido em:</strong> ${dataGeracao}</div>
+        <div><strong>Consultor:</strong> Pedro Ivo</div>
+      </div>
+    </div>
+    ${bodyHtml}
+  `;
+}
+
+window.addEventListener('beforeprint', buildPrintSheet);
+window.addEventListener('afterprint', () => { printModeOverride = null; });
+
+checkSession();
+</script>
+</body>
+</html>
