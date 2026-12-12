@@ -29,26 +29,26 @@
     --bema-royal: #1D4ED8;
 
     --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-    --chart-grid: rgba(148, 163, 184, 0.08);
-    --chart-tick: #94A3B8;
-    --chart-legend: #CBD5E1;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --chart-grid: rgba(148, 163, 184, 0.12);
+    --chart-tick: #CBD5E1;
+    --chart-legend: #E2E8F0;
 
     --success: #10B981;
     --warning: #F59E0B;
     --danger: #EF4444;
     --purple: #8B5CF6;
 
-    --cal-wknd-bg: rgba(148, 163, 184, 0.06);
-    --cal-wknd-border: rgba(148, 163, 184, 0.18);
-    --cal-wknd-fg: #94A3B8;
-    --cal-hol-bg: rgba(244, 63, 94, 0.14);
-    --cal-hol-border: rgba(244, 63, 94, 0.42);
-    --cal-hol-fg: #FDA4AF;
-    --cal-mun-bg: rgba(245, 158, 11, 0.15);
-    --cal-mun-border: rgba(245, 158, 11, 0.45);
-    --cal-mun-fg: #FCD34D;
+    --cal-wknd-bg: rgba(148, 163, 184, 0.10);
+    --cal-wknd-border: rgba(148, 163, 184, 0.28);
+    --cal-wknd-fg: #CBD5E1;
+    --cal-hol-bg: rgba(244, 63, 94, 0.18);
+    --cal-hol-border: rgba(244, 63, 94, 0.52);
+    --cal-hol-fg: #FECDD3;
+    --cal-mun-bg: rgba(245, 158, 11, 0.18);
+    --cal-mun-border: rgba(245, 158, 11, 0.55);
+    --cal-mun-fg: #FDE68A;
   }
 
   body.light-theme {
@@ -69,21 +69,21 @@
     --bema-cyan-dark: #075985;
 
     --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
-    --chart-grid: rgba(15, 23, 42, 0.08);
-    --chart-tick: #475569;
-    --chart-legend: #1E293B;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --chart-grid: rgba(15, 23, 42, 0.10);
+    --chart-tick: #334155;
+    --chart-legend: #0F172A;
 
     --cal-wknd-bg: #E2E8F0;
-    --cal-wknd-border: #CBD5E1;
-    --cal-wknd-fg: #475569;
+    --cal-wknd-border: #94A3B8;
+    --cal-wknd-fg: #1E293B;
     --cal-hol-bg: #FFE4E6;
-    --cal-hol-border: #FDA4AF;
-    --cal-hol-fg: #BE123C;
+    --cal-hol-border: #FB7185;
+    --cal-hol-fg: #9F1239;
     --cal-mun-bg: #FEF3C7;
-    --cal-mun-border: #FCD34D;
-    --cal-mun-fg: #B45309;
+    --cal-mun-border: #F59E0B;
+    --cal-mun-fg: #92400E;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -459,20 +459,43 @@
   body.light-theme tr.com-row-verde td { background-color: #A7F3D0 !important; }
   body.light-theme tr.com-row-amarelo td { background-color: #FDE68A !important; }
 
-  .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; white-space: nowrap; border: 1px solid transparent; }
-  .st-Novo { background: rgba(0, 180, 240, 0.22); color: #7DD3FC; border-color: rgba(0,180,240,0.5); }
-  .st-Negociando { background: rgba(245, 158, 11, 0.22); color: #FDE68A; border-color: rgba(245,158,11,0.5); }
-  .st-Proposta { background: rgba(139, 92, 246, 0.24); color: #DDD6FE; border-color: rgba(139,92,246,0.5); }
-  .st-Fechado { background: rgba(16, 185, 129, 0.24); color: #6EE7B7; border-color: rgba(16,185,129,0.5); }
-  .st-Cancelado { background: rgba(239, 68, 68, 0.24); color: #FECACA; border-color: rgba(239,68,68,0.5); }
-  .st-Pós-Venda { background: rgba(20, 184, 166, 0.24); color: #99F6E4; border-color: rgba(20,184,166,0.5); }
+  /* Acessibilidade: Estados de Foco (:focus-visible) de Alto Contraste */
+  :focus-visible {
+    outline: 2.5px solid #38BDF8 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+  }
+  body.light-theme :focus-visible {
+    outline: 2.5px solid #0369A1 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.24) !important;
+  }
 
-  body.light-theme .st-Novo { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
-  body.light-theme .st-Negociando { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
-  body.light-theme .st-Proposta { background: #EDE9FE; color: #6D28D9; border-color: #C4B5FD; }
-  body.light-theme .st-Fechado { background: #D1FAE5; color: #047857; border-color: #6EE7B7; }
-  body.light-theme .st-Cancelado { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
-  body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #0F766E; border-color: #5EEAD4; }
+  .badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; display: inline-block; white-space: nowrap; border: 1px solid transparent; letter-spacing: 0.2px; }
+  .st-Novo { background: rgba(0, 180, 240, 0.26); color: #E0F2FE; border-color: rgba(56, 189, 248, 0.72); }
+  .st-Negociando { background: rgba(245, 158, 11, 0.26); color: #FEF3C7; border-color: rgba(251, 191, 36, 0.72); }
+  .st-Proposta { background: rgba(139, 92, 246, 0.28); color: #EDE9FE; border-color: rgba(167, 139, 250, 0.75); }
+  .st-Fechado { background: rgba(16, 185, 129, 0.28); color: #D1FAE5; border-color: rgba(52, 211, 153, 0.75); }
+  .st-Cancelado { background: rgba(239, 68, 68, 0.28); color: #FEE2E2; border-color: rgba(248, 113, 113, 0.75); }
+  .st-Pós-Venda { background: rgba(20, 184, 166, 0.28); color: #CCFBF1; border-color: rgba(45, 212, 191, 0.75); }
+
+  body.light-theme .st-Novo { background: #E0F2FE; color: #075985; border-color: #0284C7; }
+  body.light-theme .st-Negociando { background: #FEF3C7; color: #92400E; border-color: #D97706; }
+  body.light-theme .st-Proposta { background: #EDE9FE; color: #5B21B6; border-color: #7C3AED; }
+  body.light-theme .st-Fechado { background: #D1FAE5; color: #065F46; border-color: #059669; }
+  body.light-theme .st-Cancelado { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
+  body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #115E59; border-color: #0D9488; }
+
+  /* Contraste reforçado em linhas coloridas no tema claro */
+  body.light-theme tr.lead-row-Novo td { background-color: #F0F9FF; color: #0F172A; }
+  body.light-theme tr.lead-row-Negociando td { background-color: #FFFBEB; color: #0F172A; }
+  body.light-theme tr.lead-row-Proposta td { background-color: #F5F3FF; color: #0F172A; }
+  body.light-theme tr.lead-row-Fechado td { background-color: #ECFDF5; color: #0F172A; }
+  body.light-theme tr.lead-row-Cancelado td { background-color: #FEF2F2; color: #0F172A; }
+  body.light-theme tr.lead-row-Pós-Venda td { background-color: #F0FDFA; color: #0F172A; }
+  body.light-theme tr.com-row-cinza td,
+  body.light-theme tr.com-row-verde td,
+  body.light-theme tr.com-row-amarelo td { color: #0F172A !important; }
 
   .tag-pill {
     display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
@@ -576,14 +599,18 @@
     padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 800;
     box-shadow: 0 0 12px rgba(0, 180, 240, 0.6);
   }
-  .cal-hol-tag { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cal-hol-tag.nat { background: rgba(244, 63, 94, 0.22); color: var(--cal-hol-fg); }
-  .cal-hol-tag.mun { background: rgba(245, 158, 11, 0.25); color: var(--cal-mun-fg); }
+  .cal-hol-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-hol-tag.nat { background: rgba(244, 63, 94, 0.28); color: var(--cal-hol-fg); }
+  .cal-hol-tag.mun { background: rgba(245, 158, 11, 0.28); color: var(--cal-mun-fg); }
+  body.light-theme .cal-hol-tag.nat { background: #FECDD3; color: #881337; }
+  body.light-theme .cal-hol-tag.mun { background: #FDE68A; color: #78350F; }
   .cal-dot {
-    padding: 3px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+    padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-left: 3px solid transparent;
     transition: filter 0.15s;
   }
+  body.light-theme .cal-cell.other { opacity: 0.52; }
+  body.light-theme .cal-day-num { color: #1E293B; }
   .cal-dot:hover { filter: brightness(1.18); }
 
   .agenda-item {
@@ -636,12 +663,129 @@
   }
   .check-pill.checked { background: rgba(16, 185, 129, 0.22); border-color: #10B981; }
 
+  /* Planilha Oculta na Tela (Exclusiva para Impressão / PDF Tabular A4) */
+  .print-only-sheet {
+    display: none;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm 12mm;
+  }
+
   @media print {
-    .sidebar, .topbar, .filters-bar, .btn, .toast-container, .no-print { display: none !important; }
-    body, .main, .content { display: block !important; height: auto !important; overflow: visible !important; background: #FFF !important; color: #000 !important; }
-    .card, .table-wrap, .kpi-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; background: #FFF !important; color: #000 !important; break-inside: avoid; }
-    th { background: #E2E8F0 !important; color: #0F172A !important; }
-    td { color: #0F172A !important; }
+    .sidebar, .topbar, .filters-bar, .btn, .toast-container, .no-print,
+    .auth-screen, .modal-backdrop, .view, .card, .kpi-grid, .dash-tier,
+    .chart-box, .chart-box-tall, canvas, .table-wrap, .page-header {
+      display: none !important;
+    }
+
+    html, body, .main, .content {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .print-only-sheet {
+      display: block !important;
+      width: 100% !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+
+    .print-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #0F172A;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .print-sheet-header h1 {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0F172A;
+      margin: 0 0 2px 0;
+    }
+
+    .print-sheet-header p {
+      font-size: 8.5pt;
+      color: #334155;
+      margin: 0;
+    }
+
+    .print-sheet-meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #1E293B;
+      line-height: 1.35;
+    }
+
+    .print-sheet-section-title {
+      font-size: 9.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0F172A;
+      background: #E2E8F0;
+      border: 1px solid #94A3B8;
+      border-bottom: none;
+      padding: 4px 7px;
+      margin-top: 10px;
+    }
+
+    .print-sheet-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      font-size: 8pt !important;
+      margin-bottom: 10px !important;
+      table-layout: auto !important;
+    }
+
+    .print-sheet-table th {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      font-size: 7.5pt !important;
+      padding: 4px 6px !important;
+      border: 1px solid #94A3B8 !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+    }
+
+    .print-sheet-table td {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      padding: 3.5px 6px !important;
+      border: 1px solid #CBD5E1 !important;
+      vertical-align: middle !important;
+      font-size: 8pt !important;
+    }
+
+    .print-sheet-table tr:nth-child(even) td {
+      background: #F8FAFC !important;
+    }
+
+    .print-sheet-table tfoot td,
+    .print-sheet-table tr.subtotal-row td {
+      background: #E2E8F0 !important;
+      color: #0F172A !important;
+      font-weight: 800 !important;
+      border-top: 1.5px solid #475569 !important;
+      border-bottom: 1.5px solid #475569 !important;
+    }
+
+    .num-right {
+      text-align: right !important;
+      white-space: nowrap !important;
+    }
   }
 
   @media (max-width: 1100px) {
@@ -1183,43 +1327,76 @@
 
       <div class="kpi-grid" id="reportKpis"></div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>Vendas Mensais (Evolução R$)</h3><span>Fechado &amp; Pós-Venda</span></div>
-          <div class="chart-box"><canvas id="chartVendasMes"></canvas></div>
+      <div class="dash-tier tier-resultado" style="margin-bottom:18px;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Receita &amp; Mix</span>
+            <span class="dash-tier-title">Evolução de Vendas &amp; Participação por Produto</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Análise de Faturamento</span>
         </div>
-        <div class="card">
-          <div class="card-header"><h3>Faturamento &amp; Participação por Produto</h3><span>Qual produto gera mais receita</span></div>
-          <div class="chart-box"><canvas id="chartRepProduto"></canvas></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>Canais de Origem (Leads vs. Vendas)</h3><span>Quais canais trazem mais fechamentos</span></div>
-          <div class="chart-box"><canvas id="chartRepOrigem"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>Motivos de Perda / Cancelamento</h3><span>Diagnóstico de negócios perdidos</span></div>
-          <div class="chart-box"><canvas id="chartRepPerdas"></canvas></div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>📈 Vendas &amp; Comissões Mensais (R$)</h3><span>Fechado &amp; Pós-Venda</span></div>
+            <div class="chart-box-tall"><canvas id="chartVendasMes"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>🎯 Faturamento &amp; Participação por Produto</h3><span>Mix de receita fechada</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepProduto"></canvas></div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header"><h3>Desempenho Regional por Cidade / UF</h3><span>Faturamento, volume e conversão</span></div>
-        <div class="table-wrap" style="border:none;">
-          <table>
-            <thead>
-              <tr>
-                <th>Cidade / UF</th>
-                <th>Leads</th>
-                <th>Vendas Fechadas</th>
-                <th>Conversão</th>
-                <th>Faturamento Fechado</th>
-              </tr>
-            </thead>
-            <tbody id="reportCityBody"></tbody>
-          </table>
+      <div class="dash-tier tier-previsao" style="margin-bottom:18px;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Aquisição &amp; Perdas</span>
+            <span class="dash-tier-title">Eficiência de Canais &amp; Diagnóstico de Cancelamentos</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Funil de Conversão</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>🚀 Canais de Origem (Leads vs. Vendas)</h3><span>Conversão por canal de entrada</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepOrigem"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>⚠️ Motivos de Perda / Cancelamento</h3><span>Diagnóstico de negócios perdidos</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepPerdas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-tier tier-acao" style="margin-bottom:0;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Inteligência • Expansão Geográfica</span>
+            <span class="dash-tier-title">Desempenho Regional por Cidade / UF</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Faturamento, Volume &amp; Conversão</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>🗺️ Ranking Regional de Faturamento &amp; Vendas</h3><span>Top praças por Cidade / UF</span></div>
+            <div class="chart-box-tall"><canvas id="chartRepRegional"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header"><h3>📋 Detalhamento por Praça (Cidade / UF)</h3><span>Tabela consolidada</span></div>
+            <div class="table-wrap" style="border:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cidade / UF</th>
+                    <th>Leads</th>
+                    <th>Vendas Fechadas</th>
+                    <th>Conversão</th>
+                    <th>Faturamento Fechado</th>
+                  </tr>
+                </thead>
+                <tbody id="reportCityBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1555,6 +1732,9 @@
   </div>
 </div>
 
+<!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
+<div class="print-only-sheet" id="printOnlySheet"></div>
+
 <script>
 // ============================================================================
 // CONEXÃO PADRÃO DO SUPABASE (PREENCHA AQUI PARA NÃO PRECISAR CONFIGURAR EM NOVOS NAVEGADORES)
@@ -1575,13 +1755,21 @@ let sbValidatedFlag = false;
 let kanbanExpandedCols = {};
 
 const STATUS_LIST = ['Novo', 'Negociando', 'Proposta', 'Fechado', 'Cancelado', 'Pós-Venda'];
-const STATUS_STYLE_MAP = {
-  'Novo': { bg: 'rgba(0, 180, 240, 0.16)', fg: '#38BDF8', border: '#00B4F0' },
-  'Negociando': { bg: 'rgba(245, 158, 11, 0.16)', fg: '#FBBF24', border: '#F59E0B' },
-  'Proposta': { bg: 'rgba(139, 92, 246, 0.18)', fg: '#C4B5FD', border: '#8B5CF6' },
-  'Fechado': { bg: 'rgba(16, 185, 129, 0.18)', fg: '#34D399', border: '#10B981' },
-  'Cancelado': { bg: 'rgba(239, 68, 68, 0.18)', fg: '#FCA5A5', border: '#EF4444' },
-  'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.18)', fg: '#5EEAD4', border: '#14B8A6' }
+const STATUS_STYLE_MAP_DARK = {
+  'Novo': { bg: 'rgba(0, 180, 240, 0.24)', fg: '#E0F2FE', border: '#38BDF8' },
+  'Negociando': { bg: 'rgba(245, 158, 11, 0.24)', fg: '#FEF3C7', border: '#FBBF24' },
+  'Proposta': { bg: 'rgba(139, 92, 246, 0.26)', fg: '#EDE9FE', border: '#A78BFA' },
+  'Fechado': { bg: 'rgba(16, 185, 129, 0.26)', fg: '#D1FAE5', border: '#34D399' },
+  'Cancelado': { bg: 'rgba(239, 68, 68, 0.26)', fg: '#FEE2E2', border: '#F87171' },
+  'Pós-Venda': { bg: 'rgba(20, 184, 166, 0.26)', fg: '#CCFBF1', border: '#2DD4BF' }
+};
+const STATUS_STYLE_MAP_LIGHT = {
+  'Novo': { bg: '#E0F2FE', fg: '#075985', border: '#0284C7' },
+  'Negociando': { bg: '#FEF3C7', fg: '#92400E', border: '#D97706' },
+  'Proposta': { bg: '#EDE9FE', fg: '#5B21B6', border: '#7C3AED' },
+  'Fechado': { bg: '#D1FAE5', fg: '#065F46', border: '#059669' },
+  'Cancelado': { bg: '#FEE2E2', fg: '#991B1B', border: '#DC2626' },
+  'Pós-Venda': { bg: '#CCFBF1', fg: '#115E59', border: '#0D9488' }
 };
 
 /* Inicialização do Novo Logótipo (Login + Site) */
@@ -1645,6 +1833,8 @@ function applyTheme(theme) {
   localStorage.setItem('bema_crm_theme', isLight ? 'light' : 'dark');
   if (allLeads.length) {
     renderDashboard();
+    renderKanban();
+    renderAgenda();
     renderCommissions();
     renderReports();
   }
@@ -1986,7 +2176,11 @@ function openWhatsApp(phone, nome, customMsg = null) {
   window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
 }
 function getStatusColors(status) {
-  return STATUS_STYLE_MAP[status] || { bg: 'rgba(148,163,184,0.2)', fg: '#E2E8F0', border: '#64748B' };
+  const isLight = document.body && document.body.classList.contains('light-theme');
+  const map = isLight ? STATUS_STYLE_MAP_LIGHT : STATUS_STYLE_MAP_DARK;
+  return map[status] || (isLight
+    ? { bg: '#E2E8F0', fg: '#0F172A', border: '#475569' }
+    : { bg: 'rgba(148,163,184,0.26)', fg: '#F8FAFC', border: '#94A3B8' });
 }
 
 function calcCommissionBreakdown(lead) {
@@ -3046,13 +3240,37 @@ function renderReports() {
     <div class="kpi-card purple"><div class="kpi-title">Taxa de Conversão</div><div class="kpi-val">${conv}%</div><div class="kpi-sub">Ticket médio: ${fmtMoney(closed.length ? fat/closed.length : 0)}</div></div>
   `;
 
-  const mMap = {};
+  const mMap = {}, mComMap = {};
   closed.forEach(l => {
     const ym = (l.data_fechamento || l.data_cadastro || todayStr()).slice(0, 7);
     mMap[ym] = (mMap[ym] || 0) + (Number(l.valor_fechamento) || 0);
+    mComMap[ym] = (mComMap[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
   });
   const mKeys = Object.keys(mMap).sort();
-  renderChart('chartVendasMes', 'bar', mKeys.length ? mKeys : ['Sem dados'], mKeys.length ? mKeys.map(k => mMap[k]) : [0], '#10B981', false, true);
+  renderChart('chartVendasMes', 'line', mKeys.length ? mKeys : ['Sem dados'], [
+    {
+      label: 'Faturamento (R$)',
+      data: mKeys.length ? mKeys.map(k => mMap[k]) : [0],
+      borderColor: '#00B4F0',
+      backgroundColor: 'rgba(0, 180, 240, 0.20)',
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#38BDF8',
+      tension: 0.35,
+      fill: true
+    },
+    {
+      label: 'Comissão Gerada (R$)',
+      data: mKeys.length ? mKeys.map(k => mComMap[k]) : [0],
+      borderColor: '#10B981',
+      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: '#34D399',
+      tension: 0.35,
+      fill: true
+    }
+  ], null, false, true);
 
   const prods = ['Software', 'Migração BD', 'Equipamentos'];
   const prodVals = prods.map(p => closed.filter(l => (l.produto_vendido||l.produto)===p).reduce((s,l)=>s+(Number(l.valor_fechamento)||0),0));
@@ -3060,8 +3278,8 @@ function renderReports() {
 
   const origs = ['Indicação', 'Contador', 'Instagram', 'WhatsApp'];
   renderChart('chartRepOrigem', 'bar', origs, [
-    { label: 'Total Leads', data: origs.map(o => list.filter(l => l.origem === o).length), backgroundColor: '#38BDF8', borderRadius: 5 },
-    { label: 'Vendas Fechadas', data: origs.map(o => closed.filter(l => l.origem === o).length), backgroundColor: '#10B981', borderRadius: 5 }
+    { label: 'Total Leads', data: origs.map(o => list.filter(l => l.origem === o).length), backgroundColor: 'rgba(56, 189, 248, 0.50)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 8 },
+    { label: 'Vendas Fechadas', data: origs.map(o => closed.filter(l => l.origem === o).length), backgroundColor: '#10B981', borderRadius: 8 }
   ]);
 
   const lossMap = {};
@@ -3070,7 +3288,16 @@ function renderReports() {
     lossMap[m] = (lossMap[m] || 0) + 1;
   });
   const lKeys = Object.keys(lossMap);
-  renderChart('chartRepPerdas', 'bar', lKeys.length ? lKeys : ['Sem perdas'], lKeys.length ? lKeys.map(k => lossMap[k]) : [0], '#EF4444', true);
+  renderChart('chartRepPerdas', 'bar', lKeys.length ? lKeys : ['Sem perdas'], [
+    {
+      label: 'Negócios Perdidos',
+      data: lKeys.length ? lKeys.map(k => lossMap[k]) : [0],
+      backgroundColor: 'rgba(239, 68, 68, 0.65)',
+      borderColor: '#EF4444',
+      borderWidth: 1.5,
+      borderRadius: 8
+    }
+  ], null, true, false);
 
   const cityMap = {};
   list.forEach(l => {
@@ -3082,7 +3309,27 @@ function renderReports() {
       cityMap[k].val += Number(l.valor_fechamento) || 0;
     }
   });
-  const sortedCities = Object.entries(cityMap).sort((a,b) => b[1].val - a[1].val);
+  const sortedCities = Object.entries(cityMap).sort((a,b) => b[1].val - a[1].val || b[1].leads - a[1].leads);
+  const topCities = sortedCities.slice(0, 8);
+  renderChart(
+    'chartRepRegional',
+    'bar',
+    topCities.length ? topCities.map(([k]) => k) : ['Sem dados'],
+    [
+      {
+        label: 'Faturamento Fechado (R$)',
+        data: topCities.length ? topCities.map(([, v]) => v.val) : [0],
+        backgroundColor: 'rgba(0, 180, 240, 0.68)',
+        borderColor: '#38BDF8',
+        borderWidth: 1.5,
+        borderRadius: 8
+      }
+    ],
+    null,
+    true,
+    true
+  );
+
   document.getElementById('reportCityBody').innerHTML = sortedCities.length ? sortedCities.map(([k, v]) => `
     <tr>
       <td><strong>${k}</strong></td>
@@ -3422,6 +3669,258 @@ async function restoreBackupJSON(event) {
     notify('Arquivo JSON inválido: ' + err.message, 'error');
   }
 }
+
+
+/* ==========================================================================
+   GERADOR DE PLANILHA LIMPA PARA IMPRESSÃO A4 / PDF (.print-only-sheet)
+   ========================================================================== */
+function escapeHtmlPrint(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildPrintSheet() {
+  const container = document.getElementById('printOnlySheet');
+  if (!container) return;
+
+  const activeViewEl = document.querySelector('.view.active');
+  const activeViewId = activeViewEl ? activeViewEl.id : 'view-dashboard';
+  const nowStr = new Date().toLocaleString('pt-BR');
+  const userEmail = currentUser ? currentUser.email : '—';
+
+  let reportTitle = 'Relatório Gerencial Consolidado';
+  let filterSummary = 'Base completa ativa';
+  let bodyHtml = '';
+
+  if (activeViewId === 'view-comissoes') {
+    reportTitle = 'Planilha Financeira de Comissões';
+    const rows = getFilteredCommissions();
+    const stF = document.getElementById('cStatusFilter').value || 'Fechado e Pós-Venda';
+    const prF = document.getElementById('cProdutoFilter').value || 'Todos';
+    const mF = document.getElementById('cMonthFilter').value || 'Todos os meses';
+    filterSummary = `Status: ${stF} | Produto: ${prF} | Mês Fech.: ${mF}`;
+
+    let sumFech = 0, sumCom = 0, sumPago = 0, sumPend = 0;
+    const trs = rows.map(({ lead: l, calc }, idx) => {
+      sumFech += calc.valorFechamento;
+      sumCom += calc.totalComissao;
+      sumPago += calc.pago;
+      sumPend += calc.aReceber;
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtmlPrint(fmtBR(l.data_fechamento || l.data_cadastro))}</td>
+          <td><strong>${escapeHtmlPrint(l.empresa)}</strong></td>
+          <td>${escapeHtmlPrint(l.nome_lead)}</td>
+          <td>${escapeHtmlPrint(l.cidade)}/${escapeHtmlPrint(l.estado)}</td>
+          <td>${escapeHtmlPrint(l.produto_vendido || l.produto)}</td>
+          <td>${escapeHtmlPrint(l.status)}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(calc.valorFechamento))}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(calc.totalComissao))}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(calc.pago))}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(calc.aReceber))}</td>
+          <td>${escapeHtmlPrint(calc.situacaoLabel)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">Demonstrativo de Comissões por Venda (${rows.length} registros)</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Data Fech.</th>
+            <th>Empresa / Nome Fantasia</th>
+            <th>Contato</th>
+            <th>Cidade/UF</th>
+            <th>Produto</th>
+            <th>Status</th>
+            <th class="num-right">Vlr. Venda</th>
+            <th class="num-right">Comissão Total</th>
+            <th class="num-right">Recebido</th>
+            <th class="num-right">A Receber</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trs || '<tr><td colspan="12">Nenhum registro encontrado para o filtro selecionado.</td></tr>'}
+        </tbody>
+        <tfoot>
+          <tr class="subtotal-row">
+            <td colspan="7">SUBTOTAL GERAL (${rows.length} vendas)</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumFech))}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumCom))}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumPago))}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumPend))}</td>
+            <td>—</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+  } else {
+    // Dashboard ou Relatórios Gerenciais -> Planilha analítica de leads/vendas + resumo regional
+    const isRelatorios = activeViewId === 'view-relatorios';
+    reportTitle = isRelatorios ? 'Relatório Analítico Comercial (Planilhado)' : 'Resumo Executivo Comercial (Planilhado)';
+
+    const di = isRelatorios ? document.getElementById('rDataIni').value : '';
+    const df = isRelatorios ? document.getElementById('rDataFim').value : '';
+    const rp = isRelatorios ? document.getElementById('rProduto').value : '';
+    const rc = isRelatorios ? (document.getElementById('rCidade').value || '').toLowerCase().trim() : '';
+    const dashMes = !isRelatorios ? (document.getElementById('dashMonthFilter').value || '') : '';
+
+    const list = allLeads.filter(l => {
+      if (l.arquivado) return false;
+      const dt = l.data_fechamento || l.data_cadastro || '';
+      if (isRelatorios) {
+        if (di && dt < di) return false;
+        if (df && dt > df) return false;
+        if (rp && (l.produto_vendido || l.produto) !== rp) return false;
+        if (rc && !(l.cidade || '').toLowerCase().includes(rc)) return false;
+      } else if (dashMes) {
+        if (!dt.startsWith(dashMes)) return false;
+      }
+      return true;
+    });
+
+    filterSummary = isRelatorios
+      ? `Período: ${di ? fmtBR(di) : 'Início'} a ${df ? fmtBR(df) : 'Hoje'} | Produto: ${rp || 'Todos'} | Cidade: ${rc || 'Todas'}`
+      : `Mês de Referência: ${dashMes || 'Geral'}`;
+
+    let sumProp = 0, sumFech = 0, sumCom = 0, qtdFech = 0;
+    const cityAgg = {};
+
+    const leadRows = list.map((l, idx) => {
+      const propVal = Number(l.valor_com_perm || l.valor_sem_perm || 0);
+      const isClosed = ['Fechado', 'Pós-Venda'].includes(l.status);
+      const fechVal = isClosed ? (Number(l.valor_fechamento) || 0) : 0;
+      const comVal = isClosed ? calcCommissionBreakdown(l).totalComissao : 0;
+
+      sumProp += propVal;
+      sumFech += fechVal;
+      sumCom += comVal;
+      if (isClosed) qtdFech++;
+
+      const cKey = `${l.cidade || 'Não Inf.'}/${l.estado || ''}`;
+      if (!cityAgg[cKey]) cityAgg[cKey] = { leads: 0, fech: 0, fat: 0 };
+      cityAgg[cKey].leads++;
+      if (isClosed) {
+        cityAgg[cKey].fech++;
+        cityAgg[cKey].fat += fechVal;
+      }
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtmlPrint(fmtBR(l.data_cadastro))}</td>
+          <td><strong>${escapeHtmlPrint(l.empresa)}</strong></td>
+          <td>${escapeHtmlPrint(l.nome_lead)}</td>
+          <td>${escapeHtmlPrint(l.cidade)}/${escapeHtmlPrint(l.estado)}</td>
+          <td>${escapeHtmlPrint(l.origem)}</td>
+          <td>${escapeHtmlPrint(l.produto_vendido || l.produto)}</td>
+          <td>${escapeHtmlPrint(l.status)}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(propVal))}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(fechVal))}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(comVal))}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const sortedCityEntries = Object.entries(cityAgg).sort((a, b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
+    let totCityLeads = 0, totCityFech = 0, totCityFat = 0;
+    const cityRows = sortedCityEntries.map(([city, st]) => {
+      totCityLeads += st.leads;
+      totCityFech += st.fech;
+      totCityFat += st.fat;
+      const conv = st.leads ? ((st.fech / st.leads) * 100).toFixed(1) + '%' : '0.0%';
+      return `
+        <tr>
+          <td><strong>${escapeHtmlPrint(city)}</strong></td>
+          <td class="num-right">${st.leads}</td>
+          <td class="num-right">${st.fech}</td>
+          <td class="num-right">${conv}</td>
+          <td class="num-right">${escapeHtmlPrint(fmtMoney(st.fat))}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="print-sheet-section-title">1. Base Analítica de Oportunidades e Vendas (${list.length} registros | ${qtdFech} fechados)</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cadastro</th>
+            <th>Empresa / Nome Fantasia</th>
+            <th>Contato</th>
+            <th>Cidade/UF</th>
+            <th>Origem</th>
+            <th>Produto</th>
+            <th>Status</th>
+            <th class="num-right">Vlr. Proposta</th>
+            <th class="num-right">Vlr. Fechado</th>
+            <th class="num-right">Comissão</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${leadRows || '<tr><td colspan="11">Nenhum registro encontrado para os filtros aplicados.</td></tr>'}
+        </tbody>
+        <tfoot>
+          <tr class="subtotal-row">
+            <td colspan="8">SUBTOTAL GERAL (${list.length} leads • ${qtdFech} vendas fechadas)</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumProp))}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumFech))}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(sumCom))}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="print-sheet-section-title">2. Resumo Regional por Cidade / UF</div>
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>Cidade / UF</th>
+            <th class="num-right">Total Leads</th>
+            <th class="num-right">Vendas Fechadas</th>
+            <th class="num-right">Taxa Conversão</th>
+            <th class="num-right">Faturamento Fechado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${cityRows || '<tr><td colspan="5">Sem dados regionais.</td></tr>'}
+        </tbody>
+        <tfoot>
+          <tr class="subtotal-row">
+            <td>SUBTOTAL REGIONAL (${sortedCityEntries.length} praças)</td>
+            <td class="num-right">${totCityLeads}</td>
+            <td class="num-right">${totCityFech}</td>
+            <td class="num-right">${totCityLeads ? ((totCityFech / totCityLeads) * 100).toFixed(1) + '%' : '0.0%'}</td>
+            <td class="num-right">${escapeHtmlPrint(fmtMoney(totCityFat))}</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="print-sheet-header">
+      <div>
+        <h1>CRM Pedro Ivo — BemaSoft Automação Comercial</h1>
+        <p><strong>${escapeHtmlPrint(reportTitle)}</strong> • ${escapeHtmlPrint(filterSummary)}</p>
+      </div>
+      <div class="print-sheet-meta">
+        <div><strong>Emissão:</strong> ${escapeHtmlPrint(nowStr)}</div>
+        <div><strong>Usuário:</strong> ${escapeHtmlPrint(userEmail)}</div>
+      </div>
+    </div>
+    ${bodyHtml}
+  `;
+}
+
+window.addEventListener('beforeprint', buildPrintSheet);
 
 checkSession();
 </script>
