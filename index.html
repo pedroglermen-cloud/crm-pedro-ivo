@@ -446,6 +446,7 @@
   td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; color: var(--text-primary); }
   tfoot td { background: var(--bg-table-head); font-weight: 800; border-top: 2px solid var(--border-strong); }
 
+ /*
   tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.11); }
   tr.lead-row-Novo td:first-child { border-left: 4px solid #00B4F0; }
   tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.12); }
@@ -458,7 +459,20 @@
   tr.lead-row-Cancelado td:first-child { border-left: 4px solid #EF4444; }
   tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.13); }
   tr.lead-row-Pós-Venda td:first-child { border-left: 4px solid #14B8A6; }
-
+*/
+  tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.24) !important; }
+  tr.lead-row-Novo td:first-child { border-left: 4px solid #00B4F0; }
+  tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.25) !important; }
+  tr.lead-row-Negociando td:first-child { border-left: 4px solid #F59E0B; }
+  tr.lead-row-Proposta td { background-color: rgba(139, 92, 246, 0.26) !important; }
+  tr.lead-row-Proposta td:first-child { border-left: 4px solid #8B5CF6; }
+  tr.lead-row-Fechado td { background-color: rgba(16, 185, 129, 0.26) !important; }
+  tr.lead-row-Fechado td:first-child { border-left: 4px solid #10B981; }
+  tr.lead-row-Cancelado td { background-color: rgba(239, 68, 68, 0.25) !important; }
+  tr.lead-row-Cancelado td:first-child { border-left: 4px solid #EF4444; }
+  tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.26) !important; }
+  tr.lead-row-Pós-Venda td:first-child { border-left: 4px solid #14B8A6; }
+  
   /* ========================================================================
      LEADS MODERNOS, FICHA 360° & MODAL DE CADASTRO FUTURÍSTICO
      ======================================================================== */
@@ -661,12 +675,19 @@
   body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #115E59; border-color: #0D9488; }
 
   /* Contraste reforçado em linhas coloridas no tema claro */
-  body.light-theme tr.lead-row-Novo td { background-color: #F0F9FF; color: #0F172A; }
+  /*body.light-theme tr.lead-row-Novo td { background-color: #F0F9FF; color: #0F172A; }
   body.light-theme tr.lead-row-Negociando td { background-color: #FFFBEB; color: #0F172A; }
   body.light-theme tr.lead-row-Proposta td { background-color: #F5F3FF; color: #0F172A; }
   body.light-theme tr.lead-row-Fechado td { background-color: #ECFDF5; color: #0F172A; }
   body.light-theme tr.lead-row-Cancelado td { background-color: #FEF2F2; color: #0F172A; }
-  body.light-theme tr.lead-row-Pós-Venda td { background-color: #F0FDFA; color: #0F172A; }
+  body.light-theme tr.lead-row-Pós-Venda td { background-color: #F0FDFA; color: #0F172A; }*/
+  /* Contraste reforçado em linhas coloridas no tema claro */
+  body.light-theme tr.lead-row-Novo td { background-color: #BAE6FD !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Negociando td { background-color: #FDE68A !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Proposta td { background-color: #DDD6FE !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Fechado td { background-color: #A7F3D0 !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Cancelado td { background-color: #FECACA !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Pós-Venda td { background-color: #99F6E4 !important; color: #0F172A; }
   body.light-theme tr.com-row-cinza td,
   body.light-theme tr.com-row-verde td,
   body.light-theme tr.com-row-amarelo td { color: #0F172A !important; }
