@@ -147,56 +147,104 @@
 
   .auth-card {
     position: relative; z-index: 2;
-    width: 100%; max-width: 450px;
-    background: linear-gradient(165deg, rgba(13, 27, 52, 0.92) 0%, rgba(6, 13, 28, 0.96) 100%);
-    backdrop-filter: blur(22px);
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    border-radius: 24px; padding: 38px 34px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.85), 0 0 50px rgba(0, 180, 240, 0.18), inset 0 1px 0 rgba(255,255,255,0.14);
+    width: 100%; max-width: 460px;
+    background: linear-gradient(165deg, rgba(13, 27, 52, 0.94) 0%, rgba(5, 11, 24, 0.98) 100%);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 26px; padding: 44px 38px;
+    box-shadow: 0 32px 90px rgba(0,0,0,0.88), 0 0 60px rgba(0, 180, 240, 0.22), inset 0 1px 0 rgba(255,255,255,0.16);
     color: #F8FAFC;
   }
   .auth-card::before {
-    content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 2px;
-    background: linear-gradient(90deg, transparent, #00B4F0, #38BDF8, transparent);
+    content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 2.5px;
+    background: linear-gradient(90deg, transparent, #00B4F0, #38BDF8, #818CF8, transparent);
   }
   .auth-hero-logo {
-    display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 30px;
   }
   .auth-hero-logo .bema-logo-box {
-    width: 72px; height: 72px; border-radius: 20px; margin-bottom: 14px;
-    box-shadow: 0 0 32px rgba(0, 180, 240, 0.5), inset 0 1px 2px rgba(255,255,255,0.8);
+    width: 96px; height: 96px; border-radius: 24px; margin-bottom: 16px;
+    box-shadow: 0 10px 38px rgba(0, 180, 240, 0.52), inset 0 1px 2px rgba(255,255,255,0.9);
+    border: 2px solid rgba(56, 189, 248, 0.8);
   }
-  .auth-hero-logo .bema-logo-box svg.bema-fallback-svg { width: 42px; height: 42px; }
+  .auth-hero-logo .bema-logo-box img.bema-logo-img { padding: 6px; }
+  .auth-hero-logo .bema-logo-box svg.bema-fallback-svg { width: 56px; height: 56px; }
   .auth-brand-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px;
-    background: rgba(0, 180, 240, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #38BDF8; font-size: 11px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
-    margin-bottom: 8px;
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 99px;
+    background: rgba(0, 180, 240, 0.14); border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #38BDF8; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+    margin-bottom: 10px;
   }
   .auth-card input {
-    background: rgba(5, 12, 26, 0.9) !important; color: #F8FAFC !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important; width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 13.5px;
+    background: rgba(4, 10, 22, 0.94) !important; color: #F8FAFC !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.28) !important; width: 100%; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 15px;
     transition: all 0.2s;
   }
-  .auth-card input:focus { border-color: #00B4F0 !important; outline: none; box-shadow: 0 0 0 3px rgba(0,180,240,0.22), 0 0 18px rgba(0,180,240,0.2); }
+  .auth-card input:focus { border-color: #38BDF8 !important; outline: none; box-shadow: 0 0 0 4px rgba(0,180,240,0.22), 0 0 24px rgba(0,180,240,0.25); }
   .pwd-wrap { position: relative; display: flex; align-items: center; }
   .pwd-toggle {
-    position: absolute; right: 12px; background: transparent; border: none; color: #94A3B8;
-    cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 4px 6px;
+    position: absolute; right: 14px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 8px; color: #7DD3FC;
+    cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 5px 9px;
   }
-  .pwd-toggle:hover { color: #38BDF8; }
-  .auth-row-opts { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 20px; font-size: 12.5px; color: #CBD5E1; }
-  .auth-link { color: #38BDF8; cursor: pointer; text-decoration: none; font-weight: 600; background: none; border: none; font-size: 12.5px; }
-  .auth-link:hover { text-decoration: underline; }
+  .pwd-toggle:hover { background: rgba(56, 189, 248, 0.22); color: #FFF; }
+  .auth-row-opts { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 24px; font-size: 13px; color: #CBD5E1; }
+  .auth-link { color: #38BDF8; cursor: pointer; text-decoration: none; font-weight: 600; background: none; border: none; font-size: 13px; }
+  .auth-link:hover { text-decoration: underline; color: #7DD3FC; }
   .btn-cyber-login {
-    width: 100%; padding: 13px; font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
-    border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.55);
-    background: linear-gradient(135deg, #00B4F0 0%, #0284C7 50%, #1D4ED8 100%);
+    width: 100%; height: 54px; padding: 0 20px; font-size: 15.5px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
+    border-radius: 14px; border: 1px solid rgba(125, 211, 252, 0.7);
+    background: linear-gradient(135deg, #00C6FF 0%, #0284C7 48%, #1D4ED8 100%);
     color: #FFFFFF; cursor: pointer;
-    box-shadow: 0 8px 25px rgba(0, 180, 240, 0.35);
-    transition: all 0.2s;
+    box-shadow: 0 12px 32px rgba(0, 180, 240, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: all 0.22s ease;
   }
-  .btn-cyber-login:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(0, 180, 240, 0.5); filter: brightness(1.08); }
+  .btn-cyber-login:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0, 180, 240, 0.65); filter: brightness(1.1); }
+  .btn-cyber-login:active { transform: translateY(0); }
+
+  /* DASHBOARD FUTURÍSTICO EM 3 NÍVEIS */
+  .dash-tier {
+    margin-bottom: 24px; padding: 20px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(14, 28, 54, 0.85) 0%, rgba(7, 15, 30, 0.94) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative;
+  }
+  body.light-theme .dash-tier {
+    background: #FFFFFF; border-color: rgba(2, 132, 199, 0.22); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  .dash-tier.tier-resultado { border-top: 3px solid #10B981; }
+  .dash-tier.tier-previsao { border-top: 3px solid #00B4F0; }
+  .dash-tier.tier-acao { border-top: 3px solid #F59E0B; }
+
+  .dash-tier-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+  }
+  .dash-tier-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase;
+  }
+  .tier-resultado .dash-tier-badge { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .tier-previsao .dash-tier-badge { background: rgba(0, 180, 240, 0.16); color: #38BDF8; border: 1px solid rgba(0, 180, 240, 0.35); }
+  .tier-acao .dash-tier-badge { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+  body.light-theme .tier-resultado .dash-tier-badge { color: #047857; }
+  body.light-theme .tier-previsao .dash-tier-badge { color: #0369A1; }
+  body.light-theme .tier-acao .dash-tier-badge { color: #B45309; }
+
+  .dash-tier-title { font-size: 16px; font-weight: 800; color: var(--text-primary); margin-left: 8px; }
+  .futuristic-chart-card {
+    background: linear-gradient(165deg, rgba(16, 33, 63, 0.92) 0%, rgba(8, 18, 36, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  body.light-theme .futuristic-chart-card { background: #F8FAFC; border-color: rgba(2, 132, 199, 0.22); }
+  .chart-box-tall { position: relative; width: 100%; flex: 1; min-height: 270px; }
+  .kpi-card.cyber-glow {
+    position: relative; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .kpi-card.cyber-glow:hover { transform: translateY(-2px); border-color: var(--bema-cyan-bright); }
   .auth-error-box {
     display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px;
     background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
@@ -658,32 +706,24 @@
         <button type="button" class="auth-link" onclick="handleForgotPassword()">Esqueci minha senha</button>
       </div>
 
-      <button type="submit" class="btn-cyber-login" id="btnLoginSubmit">🔐 ACESSAR SISTEMA</button>
+      <button type="submit" class="btn-cyber-login" id="btnLoginSubmit">🚀 ENTRAR NO SISTEMA</button>
 
       <div class="auth-error-box" id="authErrorBox"></div>
       <div class="auth-ok-box" id="authOkBox"></div>
     </form>
 
-    <div style="margin-top:22px;padding-top:14px;border-top:1px solid rgba(56,189,248,0.18);display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#64748B;">
-      <span id="loginConnBadge">● Verificando nuvem...</span>
-      <button type="button" class="auth-link" style="font-size:11.5px;color:#94A3B8;" onclick="openAdminSupabaseModal()">⚙️ Config. Avançada</button>
-    </div>
   </div>
 </div>
 
-<!-- MODAL RESTRITO DE CONEXÃO SUPABASE -->
+<!-- MODAL ADMINISTRATIVO PROTEGIDO POR SESSÃO AUTENTICADA NO SERVIDOR (SUPABASE AUTH + RLS) -->
 <div class="modal-backdrop" id="sbAdminModal" style="z-index: 3000;">
   <div class="modal" style="max-width:520px;">
     <div class="modal-header">
-      <h3>🔌 Conexão &amp; Diagnóstico Supabase</h3>
+      <h3>🔌 Conexão &amp; Diagnóstico Supabase (Área Administrativa)</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSupabaseModal()">✕</button>
     </div>
-    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5;">
-      A conexão é configurada uma única vez e fica salva no navegador. Valide a conexão antes de salvar.
-    </p>
-    <div class="form-group" style="margin-bottom:10px;">
-      <label>PIN Administrativo (padrão: 2026)</label>
-      <input type="password" id="sbAdminPin" placeholder="Digite o PIN para liberar edição" oninput="unlockSbFields()">
+    <div id="sbAdminAuthNotice" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5;">
+      Acesso restrito a administradores autenticados pelo servidor Supabase.
     </div>
     <div class="form-group" style="margin-bottom:10px;">
       <label>Supabase Project URL</label>
@@ -694,10 +734,10 @@
       <input type="text" id="sbKeyInput" disabled placeholder="eyJhbGci... ou sb_publishable_...">
     </div>
     <div id="sbDiagResult" style="font-size:12.5px;padding:10px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);margin-bottom:14px;line-height:1.5;">
-      Status: Aguardando teste de conexão.
+      Status: Aguardando validação administrativa.
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-outline" onclick="testSupabaseConnection()">🩺 Testar &amp; Diagnosticar</button>
+      <button type="button" class="btn btn-outline" id="btnTestSb" disabled onclick="testSupabaseConnection()">🩺 Testar &amp; Diagnosticar</button>
       <button type="button" class="btn btn-success" id="btnSaveSb" disabled onclick="saveSupabaseValidated()">💾 Validar e Salvar</button>
     </div>
   </div>
@@ -768,7 +808,7 @@
   <header class="topbar">
     <div class="search-box">
       <span>🔍</span>
-      <input type="text" id="globalSearch" placeholder="Buscar nome, fantasia, razão social, cidade..." oninput="handleGlobalSearch()">
+      <input type="text" id="globalSearch" placeholder="Buscar nome, empresa, CNPJ, telefone, cidade, e-mail ou etiqueta..." oninput="handleGlobalSearch()">
     </div>
     <div class="top-alerts">
       <div class="alert-pill danger" onclick="switchViewByName('agenda')">⚠️ Atrasados: <strong id="topLate">0</strong></div>
@@ -782,12 +822,12 @@
   </header>
 
   <div class="content">
-    <!-- 1. DASHBOARD COMERCIAL -->
+    <!-- 1. DASHBOARD COMERCIAL FUTURÍSTICO EM 3 NÍVEIS -->
     <section id="view-dashboard" class="view active">
       <div class="page-header">
         <div>
-          <h2>Dashboard Comercial</h2>
-          <p>Indicadores executivos, comparativo mensal, metas e prioridades do dia</p>
+          <h2>Central de Comando Comercial</h2>
+          <p>Visão estratégica estruturada em Resultado, Previsão de Pipeline e Ação Imediata</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;" class="no-print">
           <input type="month" id="dashMonthFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
@@ -795,49 +835,102 @@
         </div>
       </div>
 
-      <div class="kpi-grid" id="dashboardKpis"></div>
-
-      <!-- Barra de Meta Mensal no Dashboard -->
-      <div class="card" style="margin-bottom:18px;" id="dashMetaCard"></div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3>Evolução Vendas Software (R$)</h3>
-            <span>Últimos meses registrados</span>
+      <!-- NÍVEL 1: RESULTADO -->
+      <div class="dash-tier tier-resultado">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 1 • Resultado</span>
+            <span class="dash-tier-title">Faturamento, Vendas, Conversão &amp; Comissões</span>
           </div>
-          <div class="chart-box"><canvas id="chartDashEvolucao"></canvas></div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Performance Realizada</span>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <h3>Conversão por Produto (%)</h3>
-            <span>Taxa de fechamento sobre leads</span>
+
+        <div class="kpi-grid" id="dashResultadoKpis"></div>
+
+        <div class="card" style="margin-bottom:18px;" id="dashMetaCard"></div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>📈 Evolução de Receita &amp; Comissões (R$)</h3>
+              <span>Histórico mensal consolidado</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashEvolucao"></canvas></div>
           </div>
-          <div class="chart-box"><canvas id="chartDashConvProd"></canvas></div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🎯 Eficiência de Conversão por Produto (%)</h3>
+              <span>Taxa de fechamento sobre leads</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashConvProd"></canvas></div>
+          </div>
         </div>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-header">
-            <h3>Ranking de Produtos Vendidos</h3>
-            <span>Faturamento fechado</span>
+      <!-- NÍVEL 2: PREVISÃO -->
+      <div class="dash-tier tier-previsao">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 2 • Previsão</span>
+            <span class="dash-tier-title">Pipeline em Negociação, Propostas &amp; Receita Ponderada</span>
           </div>
-          <div id="dashProdRanking" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Projeção por Probabilidade</span>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <h3>Compromissos de Hoje</h3>
-            <span>Ação rápida</span>
+
+        <div class="kpi-grid" id="dashPrevisaoKpis"></div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🔮 Pipeline Bruto vs. Ponderado por Etapa (R$)</h3>
+              <span>Valor total vs. esperado pela probabilidade</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashPipeline"></canvas></div>
           </div>
-          <div id="dashTodayCalls"></div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🏆 Ranking de Produtos Vendidos</h3>
+              <span>Receita fechada acumulada</span>
+            </div>
+            <div id="dashProdRanking" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <h3>Oportunidades Paradas (&gt;7 dias)</h3>
-            <span>Sem contato recente</span>
+      </div>
+
+      <!-- NÍVEL 3: AÇÃO -->
+      <div class="dash-tier tier-acao">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 3 • Ação</span>
+            <span class="dash-tier-title">Prioridades Operacionais &amp; Follow-up Imediato</span>
           </div>
-          <div id="dashStaleLeads"></div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Execução Diária</span>
+        </div>
+
+        <div class="kpi-grid" id="dashAcaoKpis"></div>
+
+        <div class="grid-3" style="margin-bottom:0;">
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3>
+              <span>Ação urgente</span>
+            </div>
+            <div id="dashLateCalls"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3>
+              <span>Agenda do dia</span>
+            </div>
+            <div id="dashTodayCalls"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="color:var(--bema-cyan-bright);">⏳ Oportunidades Sem Contato (&gt;7d)</h3>
+              <span>Resgate de pipeline</span>
+            </div>
+            <div id="dashStaleLeads"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1466,9 +1559,8 @@
 // ============================================================================
 // CONEXÃO PADRÃO DO SUPABASE (PREENCHA AQUI PARA NÃO PRECISAR CONFIGURAR EM NOVOS NAVEGADORES)
 // ============================================================================
-const DEFAULT_SUPABASE_URL = "https://sjpydjgymwnodbvglihu.supabase.co"; // Ex: "https://xxxxxxxxxxxx.supabase.co"
-const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_nGREn5gqN9w8J8jbq1polA_zFgCACwl"; // Ex: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-const ADMIN_CONFIG_PIN = "2026";
+const DEFAULT_SUPABASE_URL = ""; // Ex: "https://xxxxxxxxxxxx.supabase.co"
+const DEFAULT_SUPABASE_ANON_KEY = ""; // Ex: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 const NEW_LOGO_IMAGE_SRC = "./logo-crm-pedro-ivo.png";
 
 let sbClient = null;
@@ -1673,24 +1765,56 @@ function translateAuthError(raw) {
   return raw;
 }
 
-function openAdminSupabaseModal() {
-  document.getElementById('sbAdminPin').value = '';
+async function verifyServerAdminRole() {
+  if (!sbClient) return { allowed: false, reason: 'Cliente Supabase não inicializado.' };
+  const { data: { user }, error } = await sbClient.auth.getUser();
+  if (error || !user) {
+    return { allowed: false, reason: 'Sessão administrativa não autenticada no servidor.' };
+  }
+  // Valida papel administrativo vindo do servidor (app_metadata.role === 'admin' ou RPC is_admin no Postgres)
+  const appRole = user.app_metadata && user.app_metadata.role;
+  if (appRole === 'admin') return { allowed: true, user };
+
+  try {
+    const { data: rpcAdmin, error: rpcErr } = await sbClient.rpc('is_admin');
+    if (!rpcErr && rpcAdmin === true) return { allowed: true, user };
+  } catch (_) {}
+
+  return {
+    allowed: false,
+    reason: 'Acesso negado pelo servidor: sua conta não possui permissão administrativa (app_metadata.role = "admin" ou RPC is_admin).'
+  };
+}
+
+async function openAdminSupabaseModal() {
   document.getElementById('sbUrlInput').disabled = true;
   document.getElementById('sbKeyInput').disabled = true;
+  document.getElementById('btnTestSb').disabled = true;
   document.getElementById('btnSaveSb').disabled = true;
   sbValidatedFlag = false;
+
+  const notice = document.getElementById('sbAdminAuthNotice');
+  const diag = document.getElementById('sbDiagResult');
+  notice.innerHTML = '⏳ Verificando credenciais e permissão administrativa no servidor Supabase...';
+  diag.innerHTML = 'Status: Validando autorização no servidor...';
   document.getElementById('sbAdminModal').classList.add('open');
+
+  const authCheck = await verifyServerAdminRole();
+  if (!authCheck.allowed) {
+    notice.innerHTML = `<span style="color:#FCA5A5;font-weight:700;">🔒 ${authCheck.reason}</span>`;
+    diag.innerHTML = 'Edição bloqueada pela política de segurança do servidor.';
+    return;
+  }
+
+  notice.innerHTML = `<span style="color:#34D399;font-weight:700;">✅ Administrador autenticado (${authCheck.user.email}). Edição liberada.</span>`;
+  diag.innerHTML = 'Status: Pronto para testar e validar a conexão.';
+  document.getElementById('sbUrlInput').disabled = false;
+  document.getElementById('sbKeyInput').disabled = false;
+  document.getElementById('btnTestSb').disabled = false;
 }
 
 function closeAdminSupabaseModal() {
   document.getElementById('sbAdminModal').classList.remove('open');
-}
-
-function unlockSbFields() {
-  const pin = document.getElementById('sbAdminPin').value.trim();
-  const unlocked = pin === ADMIN_CONFIG_PIN;
-  document.getElementById('sbUrlInput').disabled = !unlocked;
-  document.getElementById('sbKeyInput').disabled = !unlocked;
 }
 
 async function testSupabaseConnection() {
@@ -1779,7 +1903,7 @@ async function checkSession() {
 
   if (!initSupabase()) {
     document.getElementById('authScreen').style.display = 'flex';
-    showAuthMsg('Nuvem ainda não configurada neste navegador. Clique em "Config. Avançada" abaixo para conectar.');
+    showAuthMsg('Serviço de autenticação indisponível no momento. Contate o administrador do sistema.');
     return;
   }
   const { data: { session } } = await sbClient.auth.getSession();
@@ -1800,7 +1924,7 @@ async function handleLogin(e) {
   localStorage.setItem('bema_remember', remember ? 'true' : 'false');
 
   if (!sbClient && !initSupabase()) {
-    showAuthMsg('Configure a conexão Supabase em "Config. Avançada" antes de entrar.');
+    showAuthMsg('Serviço de nuvem indisponível. Contate o administrador.');
     return;
   }
 
@@ -1993,9 +2117,44 @@ function switchViewByName(name) {
   const items = document.querySelectorAll('.nav-item');
   switchView(name, items[idxMap[name]]);
 }
+function normalizeSearchDigits(str) {
+  return String(str || '').replace(/\D/g, '');
+}
+
+function matchesGlobalQuery(lead, rawQuery) {
+  const q = (rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const qDigits = normalizeSearchDigits(q);
+
+  const textFields = [
+    lead.nome_lead,
+    lead.empresa,
+    lead.razao_social,
+    lead.cnpj,
+    lead.telefone,
+    lead.whatsapp,
+    lead.cidade,
+    lead.estado,
+    lead.email,
+    lead.etiquetas
+  ].map(v => String(v || '').toLowerCase());
+
+  if (textFields.some(field => field.includes(q))) return true;
+
+  if (qDigits.length >= 2) {
+    const numFields = [lead.cnpj, lead.telefone, lead.whatsapp].map(normalizeSearchDigits);
+    if (numFields.some(nf => nf && nf.includes(qDigits))) return true;
+  }
+  return false;
+}
+
 function handleGlobalSearch() {
-  switchViewByName('leads');
-  renderLeadsTable();
+  const query = document.getElementById('globalSearch').value;
+  const leadsView = document.getElementById('view-leads');
+  if (leadsView && !leadsView.classList.contains('active')) {
+    switchViewByName('leads');
+  }
+  renderLeadsTable(query);
 }
 
 /* ==========================================================================
@@ -2006,23 +2165,20 @@ function renderDashboard() {
   const [y, m] = mesSel.split('-').map(Number);
   const prevDate = new Date(y, m - 2, 1);
   const prevMes = `${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
+  const hoje = todayStr();
 
-  const leadsMes = allLeads.filter(l => (l.data_cadastro || '').startsWith(mesSel));
-  const leadsPrev = allLeads.filter(l => (l.data_cadastro || '').startsWith(prevMes));
-
-  const emNeg = allLeads.filter(l => !l.arquivado && l.status === 'Negociando').length;
-  const propsEnv = allLeads.filter(l => !l.arquivado && l.status === 'Proposta').length;
-
+  // --- NÍVEL 1: RESULTADO (Faturamento, Vendas, Conversão, Comissões) ---
   const vendasMes = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(mesSel)));
   const vendasPrev = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(prevMes)));
 
   const fatMes = vendasMes.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
   const fatPrev = vendasPrev.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-  const diffFat = fatPrev > 0 ? (((fatMes - fatPrev) / fatPrev) * 100).toFixed(1) : '—';
+  const diffFat = fatPrev > 0 ? (((fatMes - fatPrev) / fatPrev) * 100).toFixed(1) : null;
 
   const totalBase = allLeads.filter(l => !l.arquivado).length;
   const totalFechGeral = allLeads.filter(l => !l.arquivado && ['Fechado','Pós-Venda'].includes(l.status)).length;
   const convGeral = totalBase ? ((totalFechGeral / totalBase) * 100).toFixed(1) : '0.0';
+  const ticketMedio = vendasMes.length ? (fatMes / vendasMes.length) : 0;
 
   let comRecebida = 0, comPendente = 0;
   allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).forEach(l => {
@@ -2031,15 +2187,11 @@ function renderDashboard() {
     comPendente += c.aReceber;
   });
 
-  document.getElementById('dashboardKpis').innerHTML = `
-    <div class="kpi-card"><div class="kpi-head"><span class="kpi-title">Leads Cadastrados</span><span>👥</span></div><div class="kpi-val">${totalBase}</div><div class="kpi-sub">No mês: ${leadsMes.length} (ant.: ${leadsPrev.length})</div></div>
-    <div class="kpi-card amber"><div class="kpi-head"><span class="kpi-title">Em Negociação</span><span>🤝</span></div><div class="kpi-val">${emNeg}</div><div class="kpi-sub">Oportunidades ativas</div></div>
-    <div class="kpi-card purple"><div class="kpi-head"><span class="kpi-title">Propostas Enviadas</span><span>📄</span></div><div class="kpi-val">${propsEnv}</div><div class="kpi-sub">Aguardando resposta</div></div>
-    <div class="kpi-card green"><div class="kpi-head"><span class="kpi-title">Vendas Fechadas (${mesSel})</span><span>✅</span></div><div class="kpi-val">${vendasMes.length}</div><div class="kpi-sub">Mês anterior: ${vendasPrev.length}</div></div>
-    <div class="kpi-card green"><div class="kpi-head"><span class="kpi-title">Faturamento (${mesSel})</span><span>💵</span></div><div class="kpi-val">${fmtMoney(fatMes)}</div><div class="kpi-sub">vs Mês ant.: ${diffFat === '—' ? 'Sem base' : (Number(diffFat)>=0 ? '+'+diffFat+'%' : diffFat+'%')}</div></div>
-    <div class="kpi-card"><div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span>🎯</span></div><div class="kpi-val">${convGeral}%</div><div class="kpi-sub">${totalFechGeral} de ${totalBase} leads</div></div>
-    <div class="kpi-card green"><div class="kpi-head"><span class="kpi-title">Comissão Recebida</span><span>💰</span></div><div class="kpi-val">${fmtMoney(comRecebida)}</div><div class="kpi-sub">Total já liquidado</div></div>
-    <div class="kpi-card amber"><div class="kpi-head"><span class="kpi-title">Comissão Pendente</span><span>⏳</span></div><div class="kpi-val">${fmtMoney(comPendente)}</div><div class="kpi-sub">A receber</div></div>
+  document.getElementById('dashResultadoKpis').innerHTML = `
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Faturamento (${mesSel})</span><span>💵</span></div><div class="kpi-val">${fmtMoney(fatMes)}</div><div class="kpi-sub">${diffFat === null ? 'Sem base anterior' : (Number(diffFat)>=0 ? '▲ +'+diffFat+'% vs mês ant.' : '▼ '+diffFat+'% vs mês ant.')}</div></div>
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas Fechadas</span><span>✅</span></div><div class="kpi-val">${vendasMes.length}</div><div class="kpi-sub">Ticket médio: ${fmtMoney(ticketMedio)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span>🎯</span></div><div class="kpi-val">${convGeral}%</div><div class="kpi-sub">${totalFechGeral} fechados de ${totalBase} leads</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Comissões (Rec. / Pend.)</span><span>💰</span></div><div class="kpi-val">${fmtMoney(comRecebida)}</div><div class="kpi-sub">A receber: <strong style="color:#FBBF24;">${fmtMoney(comPendente)}</strong></div></div>
   `;
 
   const metaObj = getMetaForMonth(mesSel);
@@ -2052,29 +2204,84 @@ function renderDashboard() {
         <span style="font-size:12px;color:var(--text-secondary);margin-left:8px;">Alvo: ${fmtMoney(metaObj.meta_faturamento)}</span>
       </div>
       <div style="font-size:13px;font-weight:800;color:var(--bema-cyan-bright);">
-        ${fmtMoney(fatMes)} vendidos (${pctMeta.toFixed(1)}%) • Falta: ${fmtMoney(faltaMeta)}
+        ${fmtMoney(fatMes)} realizados (${pctMeta.toFixed(1)}%) • Restante: ${fmtMoney(faltaMeta)}
       </div>
     </div>
     <div class="progress-track"><div class="progress-fill ${pctMeta >= 100 ? 'ok' : (pctMeta < 50 ? 'warn' : '')}" style="width:${pctMeta}%;"></div></div>
   `;
 
-  const monthMap = {};
-  allLeads
-    .filter(l => ['Fechado','Pós-Venda'].includes(l.status) && (l.produto_vendido || l.produto) === 'Software')
-    .forEach(l => {
-      const ym = (l.data_fechamento || l.data_cadastro || todayStr()).slice(0, 7);
-      monthMap[ym] = (monthMap[ym] || 0) + (Number(l.valor_fechamento) || 0);
-    });
-  const mKeys = Object.keys(monthMap).sort().slice(-6);
-  renderChart('chartDashEvolucao', 'line', mKeys.length ? mKeys : [mesSel], mKeys.length ? mKeys.map(k => monthMap[k]) : [0], '#00B4F0', false, true);
+  // Gráfico 1: Evolução Mensal de Receita + Comissões Geradas
+  const monthFatMap = {}, monthComMap = {};
+  allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).forEach(l => {
+    const ym = (l.data_fechamento || l.data_cadastro || hoje).slice(0, 7);
+    monthFatMap[ym] = (monthFatMap[ym] || 0) + (Number(l.valor_fechamento) || 0);
+    monthComMap[ym] = (monthComMap[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
+  });
+  const mKeys = Object.keys(monthFatMap).sort().slice(-6);
+  const labelsEv = mKeys.length ? mKeys : [mesSel];
+  renderChart('chartDashEvolucao', 'line', labelsEv, [
+    {
+      label: 'Faturamento (R$)',
+      data: mKeys.length ? mKeys.map(k => monthFatMap[k]) : [0],
+      borderColor: '#00B4F0',
+      backgroundColor: 'rgba(0, 180, 240, 0.18)',
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#38BDF8',
+      tension: 0.35,
+      fill: true
+    },
+    {
+      label: 'Comissão Gerada (R$)',
+      data: mKeys.length ? mKeys.map(k => monthComMap[k]) : [0],
+      borderColor: '#10B981',
+      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: '#34D399',
+      tension: 0.35,
+      fill: true
+    }
+  ], null, false, true);
 
+  // Gráfico 2: Conversão por Produto (%)
   const prods = ['Software', 'Migração BD', 'Equipamentos'];
   const convProds = prods.map(p => {
     const tot = allLeads.filter(l => l.produto === p).length;
     const fch = allLeads.filter(l => l.produto === p && ['Fechado','Pós-Venda'].includes(l.status)).length;
     return tot ? Number(((fch / tot) * 100).toFixed(1)) : 0;
   });
-  renderChart('chartDashConvProd', 'bar', prods, convProds, ['#1D4ED8','#00B4F0','#10B981'], false, false);
+  renderChart('chartDashConvProd', 'bar', prods, convProds, ['#3B82F6','#00B4F0','#10B981'], false, false);
+
+  // --- NÍVEL 2: PREVISÃO (Negociação, Propostas & Valor Ponderado pela Probabilidade) ---
+  const emNegList = allLeads.filter(l => !l.arquivado && l.status === 'Negociando');
+  const propList = allLeads.filter(l => !l.arquivado && l.status === 'Proposta');
+  const openPipeList = allLeads.filter(l => !l.arquivado && ['Novo','Negociando','Proposta'].includes(l.status));
+
+  const getLeadPipeVal = l => Number(l.valor_com_perm || l.valor_sem_perm || l.valor_fechamento || 0);
+  const valEmNeg = emNegList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valProps = propList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valBrutoTotal = openPipeList.reduce((s, l) => s + getLeadPipeVal(l), 0);
+  const valPonderadoTotal = openPipeList.reduce((s, l) => {
+    const prob = Math.min(100, Math.max(0, Number(l.probabilidade ?? 30))) / 100;
+    return s + (getLeadPipeVal(l) * prob);
+  }, 0);
+
+  document.getElementById('dashPrevisaoKpis').innerHTML = `
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Em Negociação</span><span>🤝</span></div><div class="kpi-val">${emNegList.length}</div><div class="kpi-sub">Volume: ${fmtMoney(valEmNeg)}</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Propostas Enviadas</span><span>📄</span></div><div class="kpi-val">${propList.length}</div><div class="kpi-sub">Volume: ${fmtMoney(valProps)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Pipeline Bruto Ativo</span><span>📊</span></div><div class="kpi-val">${fmtMoney(valBrutoTotal)}</div><div class="kpi-sub">${openPipeList.length} oportunidades em aberto</div></div>
+    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Previsão Ponderada</span><span>🔮</span></div><div class="kpi-val">${fmtMoney(valPonderadoTotal)}</div><div class="kpi-sub">Ajustada pela probabilidade (%)</div></div>
+  `;
+
+  const pipeStages = ['Novo', 'Negociando', 'Proposta'];
+  const stageBruto = pipeStages.map(st => openPipeList.filter(l => l.status === st).reduce((s, l) => s + getLeadPipeVal(l), 0));
+  const stagePonderado = pipeStages.map(st => openPipeList.filter(l => l.status === st).reduce((s, l) => s + (getLeadPipeVal(l) * ((Number(l.probabilidade ?? 30))/100)), 0));
+
+  renderChart('chartDashPipeline', 'bar', pipeStages, [
+    { label: 'Volume Bruto (R$)', data: stageBruto, backgroundColor: 'rgba(56, 189, 248, 0.45)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 8 },
+    { label: 'Previsão Ponderada (R$)', data: stagePonderado, backgroundColor: '#10B981', borderRadius: 8 }
+  ], null, false, true);
 
   const rank = prods.map(p => {
     const vendas = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && (l.produto_vendido || l.produto) === p);
@@ -2085,23 +2292,39 @@ function renderDashboard() {
   document.getElementById('dashProdRanking').innerHTML = rank.map((r, i) => `
     <div class="agenda-item" style="margin-bottom:0;">
       <div><strong>#${i+1} ${r.p}</strong><br><small style="color:var(--text-secondary)">${r.qtd} venda(s) fechada(s)</small></div>
-      <strong style="color:var(--success);">${fmtMoney(r.val)}</strong>
+      <strong style="color:var(--success);font-size:14px;">${fmtMoney(r.val)}</strong>
     </div>
   `).join('');
 
-  const hoje = todayStr();
-  const hojeList = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status) && l.proximo_contato === hoje);
-  document.getElementById('dashTodayCalls').innerHTML = hojeList.length ? hojeList.map(l => `
-    <div class="agenda-item">
+  // --- NÍVEL 3: AÇÃO (Compromissos de Hoje, Atrasados e Oportunidades Sem Contato) ---
+  const openLeads = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status));
+  const lateList = openLeads.filter(l => l.proximo_contato && l.proximo_contato < hoje).sort((a,b) => a.proximo_contato.localeCompare(b.proximo_contato));
+  const hojeList = openLeads.filter(l => l.proximo_contato === hoje);
+  const staleList = openLeads.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).sort((a,b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
+
+  document.getElementById('dashAcaoKpis').innerHTML = `
+    <div class="kpi-card danger cyber-glow"><div class="kpi-head"><span class="kpi-title">Compromissos Atrasados</span><span>🚨</span></div><div class="kpi-val">${lateList.length}</div><div class="kpi-sub">Prioridade máxima de retorno</div></div>
+    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Compromissos de Hoje</span><span>📞</span></div><div class="kpi-val">${hojeList.length}</div><div class="kpi-sub">Agendados para ${fmtBR(hoje)}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Sem Contato (&gt;7 dias)</span><span>⏳</span></div><div class="kpi-val">${staleList.length}</div><div class="kpi-sub">Risco de esfriamento</div></div>
+  `;
+
+  document.getElementById('dashLateCalls').innerHTML = lateList.length ? lateList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#EF4444;">
+      <div><strong>${l.nome_lead}</strong><br><small style="color:#FCA5A5;">${l.empresa} • Prev.: ${fmtBR(l.proximo_contato)}</small></div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="completeAgendaContact(${l.id})">✓ Tratar</button>
+    </div>
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhum compromisso atrasado.</small>';
+
+  document.getElementById('dashTodayCalls').innerHTML = hojeList.length ? hojeList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#F59E0B;">
       <div><strong>${l.nome_lead}</strong><br><small style="color:var(--text-secondary)">${l.empresa} • ${l.telefone}</small></div>
       <button type="button" class="btn btn-success btn-sm" onclick="completeAgendaContact(${l.id})">✓ Concluir</button>
     </div>
   `).join('') : '<small style="color:var(--text-secondary)">Nenhum compromisso agendado para hoje.</small>';
 
-  const staleList = allLeads.filter(l => !l.arquivado && !['Fechado','Cancelado'].includes(l.status) && calcDaysWithoutContact(l.ultimo_contato) > 7).slice(0, 4);
-  document.getElementById('dashStaleLeads').innerHTML = staleList.length ? staleList.map(l => `
-    <div class="agenda-item" style="border-left-color:#EF4444;">
-      <div><strong>${l.empresa}</strong><br><small style="color:#FCA5A5;">${calcDaysWithoutContact(l.ultimo_contato)} dias sem contato</small></div>
+  document.getElementById('dashStaleLeads').innerHTML = staleList.length ? staleList.slice(0, 5).map(l => `
+    <div class="agenda-item" style="border-left-color:#00B4F0;">
+      <div><strong>${l.empresa}</strong><br><small style="color:#7DD3FC;">${calcDaysWithoutContact(l.ultimo_contato)} dias sem contato</small></div>
       <button type="button" class="btn btn-outline btn-sm" onclick="openClientProfile(${l.id})">Ficha</button>
     </div>
   `).join('') : '<small style="color:var(--text-secondary)">Nenhuma oportunidade parada há mais de 7 dias.</small>';
@@ -2122,8 +2345,8 @@ function clearLeadsFilters() {
   renderLeadsTable();
 }
 
-function renderLeadsTable() {
-  const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+function renderLeadsTable(searchOverride = null) {
+  const q = searchOverride !== null ? searchOverride : (document.getElementById('globalSearch').value || '');
   const fs = document.getElementById('fStatus').value;
   const fp = document.getElementById('fProduto').value;
   const fo = document.getElementById('fOrigem').value;
@@ -2139,10 +2362,7 @@ function renderLeadsTable() {
     if (fo && l.origem !== fo) return false;
     if (di && (l.data_cadastro || '') < di) return false;
     if (df && (l.data_cadastro || '') > df) return false;
-    if (q) {
-      const hay = `${l.nome_lead} ${l.empresa} ${l.razao_social || ''} ${l.cidade} ${l.estado} ${l.telefone} ${l.etiquetas || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (!matchesGlobalQuery(l, q)) return false;
     return true;
   });
 
