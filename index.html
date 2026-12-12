@@ -446,20 +446,7 @@
   td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; color: var(--text-primary); }
   tfoot td { background: var(--bg-table-head); font-weight: 800; border-top: 2px solid var(--border-strong); }
 
- /*
-  tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.11); }
-  tr.lead-row-Novo td:first-child { border-left: 4px solid #00B4F0; }
-  tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.12); }
-  tr.lead-row-Negociando td:first-child { border-left: 4px solid #F59E0B; }
-  tr.lead-row-Proposta td { background-color: rgba(139, 92, 246, 0.13); }
-  tr.lead-row-Proposta td:first-child { border-left: 4px solid #8B5CF6; }
-  tr.lead-row-Fechado td { background-color: rgba(16, 185, 129, 0.13); }
-  tr.lead-row-Fechado td:first-child { border-left: 4px solid #10B981; }
-  tr.lead-row-Cancelado td { background-color: rgba(239, 68, 68, 0.12); }
-  tr.lead-row-Cancelado td:first-child { border-left: 4px solid #EF4444; }
-  tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.13); }
-  tr.lead-row-Pós-Venda td:first-child { border-left: 4px solid #14B8A6; }
-*/
+  /* LINHAS DE LEADS — SOMBREAMENTO ESCURECIDO MANTENDO AS CORES */
   tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.24) !important; }
   tr.lead-row-Novo td:first-child { border-left: 4px solid #00B4F0; }
   tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.25) !important; }
@@ -472,7 +459,7 @@
   tr.lead-row-Cancelado td:first-child { border-left: 4px solid #EF4444; }
   tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.26) !important; }
   tr.lead-row-Pós-Venda td:first-child { border-left: 4px solid #14B8A6; }
-  
+
   /* ========================================================================
      LEADS MODERNOS, FICHA 360° & MODAL DE CADASTRO FUTURÍSTICO
      ======================================================================== */
@@ -674,14 +661,7 @@
   body.light-theme .st-Cancelado { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
   body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #115E59; border-color: #0D9488; }
 
-  /* Contraste reforçado em linhas coloridas no tema claro */
-  /*body.light-theme tr.lead-row-Novo td { background-color: #F0F9FF; color: #0F172A; }
-  body.light-theme tr.lead-row-Negociando td { background-color: #FFFBEB; color: #0F172A; }
-  body.light-theme tr.lead-row-Proposta td { background-color: #F5F3FF; color: #0F172A; }
-  body.light-theme tr.lead-row-Fechado td { background-color: #ECFDF5; color: #0F172A; }
-  body.light-theme tr.lead-row-Cancelado td { background-color: #FEF2F2; color: #0F172A; }
-  body.light-theme tr.lead-row-Pós-Venda td { background-color: #F0FDFA; color: #0F172A; }*/
-  /* Contraste reforçado em linhas coloridas no tema claro */
+  /* Contraste reforçado em linhas coloridas no tema claro — SOMBREAMENTO ESCURECIDO MANTENDO AS CORES */
   body.light-theme tr.lead-row-Novo td { background-color: #BAE6FD !important; color: #0F172A; }
   body.light-theme tr.lead-row-Negociando td { background-color: #FDE68A !important; color: #0F172A; }
   body.light-theme tr.lead-row-Proposta td { background-color: #DDD6FE !important; color: #0F172A; }
@@ -994,6 +974,10 @@
     .form-grid, .modal-stepper { grid-template-columns: 1fr; }
     .form-group.span-2, .form-group.span-3 { grid-column: span 1; }
   }
+
+  /* Efeito elegante ao passar o mouse sobre as linhas da tabela */
+  tbody tr:hover td { filter: brightness(1.08); }
+  body.light-theme tbody tr:hover td { filter: brightness(0.95); }
 </style>
 </head>
 <body>
@@ -3028,7 +3012,6 @@ function updateLeadsPrintPreviewCount() {
 }
 
 function openLeadsPrintModal() {
-  // Sincroniza inicialmente com os filtros atuais da tela de Leads
   document.getElementById('lp_cidade').value = document.getElementById('fCidade')?.value || '';
   document.getElementById('lp_produto').value = document.getElementById('fProduto')?.value || '';
   document.getElementById('lp_status').value = document.getElementById('fStatus')?.value || '';
@@ -3703,7 +3686,6 @@ function renderMetas() {
   const pctFat = meta.meta_faturamento > 0 ? (fatAtual / meta.meta_faturamento) * 100 : 0;
   const ritmoStatus = pctFat >= pctTempo ? 'Acima do Ritmo Ideal 🚀' : 'Abaixo do Ritmo Ideal ⚡';
 
-  // Hero Telemetry Banner
   const heroEl = document.getElementById('metasHeroBanner');
   if (heroEl) {
     heroEl.innerHTML = `
@@ -3804,7 +3786,6 @@ function renderMetas() {
     `;
   }).join('');
 
-  // Gráfico Radar / Barras Comparativas de Atingimento (%)
   const labelsRadar = ['Faturamento', 'Vendas Fechadas', 'Novos Leads', 'Propostas'];
   const pctAlvo = [100, 100, 100, 100];
   const pctAtingido = cards.map(c => c.alvo > 0 ? Number(((c.atual / c.alvo) * 100).toFixed(1)) : 0);
@@ -3834,28 +3815,89 @@ function syncRegionalCheckboxes(section, changed) {
     chkAmbos.checked = chkEquip.checked && chkSoft.checked;
   }
 
-  // Atualiza classes visuais dos chips
   document.getElementById(`lbl${prefix}Equip`).classList.toggle('active', chkEquip.checked);
   document.getElementById(`lbl${prefix}Soft`).classList.toggle('active', chkSoft.checked);
   document.getElementById(`lbl${prefix}Ambos`).classList.toggle('active', chkAmbos.checked);
 
-  if (section === 'rank') renderRegionalChartOnly();
-  else renderRegionalTableOnly();
+  if (section === 'rank') renderRegionalRankingChart();
+  else renderRegionalTable();
 }
 
-function getRegionalProductPredicate(section) {
+function getFilteredLeadsByRegionalChecks(baseList, section) {
   const prefix = section === 'rank' ? 'Rank' : 'Table';
-  const equip = document.getElementById(`chk${prefix}Equip`)?.checked ?? true;
-  const soft = document.getElementById(`chk${prefix}Soft`)?.checked ?? true;
-  const ambos = document.getElementById(`chk${prefix}Ambos`)?.checked ?? true;
+  const allowEquip = document.getElementById(`chk${prefix}Equip`)?.checked ?? true;
+  const allowSoft = document.getElementById(`chk${prefix}Soft`)?.checked ?? true;
 
-  return (lead) => {
-    const p = lead.produto_vendido || lead.produto || '';
-    if (ambos || (equip && soft)) return true;
-    if (equip && !soft) return p === 'Equipamentos';
-    if (soft && !equip) return p === 'Software';
-    return false;
-  };
+  return baseList.filter(l => {
+    const p = l.produto_vendido || l.produto || '';
+    if (p === 'Equipamentos') return allowEquip;
+    if (p === 'Software' || p === 'Migração BD') return allowSoft;
+    return allowEquip || allowSoft;
+  });
+}
+
+function buildCityStatsList(leadsSubset) {
+  const cityMap = {};
+  leadsSubset.forEach(l => {
+    const key = `${(l.cidade || 'Não Informada').trim()}/${(l.estado || 'GO').trim()}`;
+    if (!cityMap[key]) cityMap[key] = { leads: 0, vendas: 0, fat: 0 };
+    cityMap[key].leads++;
+    if (['Fechado','Pós-Venda'].includes(l.status)) {
+      cityMap[key].vendas++;
+      cityMap[key].fat += (Number(l.valor_fechamento) || 0);
+    }
+  });
+  return Object.entries(cityMap).sort((a,b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
+}
+
+function getBaseReportLeads() {
+  const di = document.getElementById('rDataIni').value;
+  const df = document.getElementById('rDataFim').value;
+  const pr = document.getElementById('rProduto').value;
+  const cid = document.getElementById('rCidade').value.trim().toLowerCase();
+
+  return allLeads.filter(l => {
+    if (pr && (l.produto_vendido || l.produto) !== pr && l.produto !== pr) return false;
+    if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
+    const dRef = l.data_fechamento || l.data_cadastro || '';
+    if (di && dRef < di) return false;
+    if (df && dRef > df) return false;
+    return true;
+  });
+}
+
+function renderRegionalRankingChart() {
+  const base = getBaseReportLeads();
+  const filtered = getFilteredLeadsByRegionalChecks(base, 'rank');
+  const cityList = buildCityStatsList(filtered);
+  const topCities = cityList.slice(0, 8);
+  const cityLabels = topCities.length ? topCities.map(c => c[0]) : ['Sem dados'];
+  const cityFats = topCities.length ? topCities.map(c => c[1].fat) : [0];
+  const cityVendas = topCities.length ? topCities.map(c => c[1].vendas) : [0];
+
+  renderChart('chartRepRegional', 'bar', cityLabels, [
+    { label: 'Faturamento Fechado (R$)', data: cityFats, backgroundColor: '#00B4F0', borderRadius: 6, yAxisID: 'y' },
+    { label: 'Vendas Fechadas (Qtd)', data: cityVendas, backgroundColor: '#10B981', borderRadius: 6, yAxisID: 'y1' }
+  ], null, false, true);
+}
+
+function renderRegionalTable() {
+  const base = getBaseReportLeads();
+  const filtered = getFilteredLeadsByRegionalChecks(base, 'table');
+  const cityList = buildCityStatsList(filtered);
+
+  document.getElementById('reportCityBody').innerHTML = cityList.length ? cityList.map(([city, st]) => {
+    const convCity = st.leads ? ((st.vendas / st.leads) * 100).toFixed(1) : '0.0';
+    return `
+      <tr>
+        <td><strong>${city}</strong></td>
+        <td>${st.leads}</td>
+        <td>${st.vendas}</td>
+        <td>${convCity}%</td>
+        <td><strong>${fmtMoney(st.fat)}</strong></td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:16px;">Nenhuma cidade encontrada para os filtros selecionados.</td></tr>';
 }
 
 function clearReportFilters() {
@@ -3868,184 +3910,85 @@ function clearReportFilters() {
   renderReports();
 }
 
-function getFilteredReportLeads(di, df) {
-  const prod = document.getElementById('rProduto').value;
-  const cid = document.getElementById('rCidade').value.trim().toLowerCase();
-  return allLeads.filter(l => {
-    const dt = l.data_fechamento || l.data_cadastro || '';
-    if (di && dt < di) return false;
-    if (df && dt > df) return false;
-    if (prod && (l.produto_vendido || l.produto) !== prod && l.produto !== prod) return false;
-    if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
-    return true;
-  });
-}
-
-function renderRegionalChartOnly() {
-  const di = document.getElementById('rDataIni').value;
-  const df = document.getElementById('rDataFim').value;
-  const baseList = getFilteredReportLeads(di, df);
-  const pred = getRegionalProductPredicate('rank');
-  const list = baseList.filter(pred);
-
-  const cityMap = {};
-  list.forEach(l => {
-    const key = `${(l.cidade || 'Não Informada').trim()}/${l.estado || 'GO'}`;
-    if (!cityMap[key]) cityMap[key] = { leads: 0, vendas: 0, fat: 0 };
-    cityMap[key].leads++;
-    if (['Fechado','Pós-Venda'].includes(l.status)) {
-      cityMap[key].vendas++;
-      cityMap[key].fat += Number(l.valor_fechamento) || 0;
-    }
-  });
-
-  const sortedCities = Object.entries(cityMap).sort((a, b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
-  const topCities = sortedCities.slice(0, 7);
-
-  renderChart('chartRepRegional', 'bar', topCities.length ? topCities.map(c => c[0]) : ['Sem dados'], [
-    { label: 'Faturamento Fechado (R$)', data: topCities.length ? topCities.map(c => c[1].fat) : [0], backgroundColor: '#00B4F0', borderRadius: 8 },
-    { label: 'Leads Captados (Qtd)', data: topCities.length ? topCities.map(c => c[1].leads) : [0], backgroundColor: '#8B5CF6', borderRadius: 8 }
-  ], null, true, true);
-}
-
-function renderRegionalTableOnly() {
-  const di = document.getElementById('rDataIni').value;
-  const df = document.getElementById('rDataFim').value;
-  const baseList = getFilteredReportLeads(di, df);
-  const pred = getRegionalProductPredicate('table');
-  const list = baseList.filter(pred);
-
-  const cityMap = {};
-  list.forEach(l => {
-    const key = `${(l.cidade || 'Não Informada').trim()}/${l.estado || 'GO'}`;
-    if (!cityMap[key]) cityMap[key] = { leads: 0, vendas: 0, fat: 0 };
-    cityMap[key].leads++;
-    if (['Fechado','Pós-Venda'].includes(l.status)) {
-      cityMap[key].vendas++;
-      cityMap[key].fat += Number(l.valor_fechamento) || 0;
-    }
-  });
-
-  const sortedCities = Object.entries(cityMap).sort((a, b) => b[1].fat - a[1].fat || b[1].leads - a[1].leads);
-  document.getElementById('reportCityBody').innerHTML = sortedCities.length
-    ? sortedCities.map(([city, s]) => {
-        const conv = s.leads ? ((s.vendas / s.leads) * 100).toFixed(1) : '0.0';
-        return `
-          <tr>
-            <td><strong>${city}</strong></td>
-            <td>${s.leads}</td>
-            <td>${s.vendas}</td>
-            <td><span class="tag-pill">${conv}%</span></td>
-            <td><strong style="color:var(--success);">${fmtMoney(s.fat)}</strong></td>
-          </tr>
-        `;
-      }).join('')
-    : '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Nenhum dado encontrado para o filtro selecionado.</td></tr>';
-}
-
 function renderReports() {
-  const di = document.getElementById('rDataIni').value;
-  const df = document.getElementById('rDataFim').value;
   const ci = document.getElementById('rCompIni').value;
   const cf = document.getElementById('rCompFim').value;
+  const pr = document.getElementById('rProduto').value;
+  const cid = document.getElementById('rCidade').value.trim().toLowerCase();
 
-  const list = getFilteredReportLeads(di, df);
-  const vendas = list.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
-  const cancelados = list.filter(l => l.status === 'Cancelado');
-  const fat = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-  const comTotal = vendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
-  const conv = list.length ? ((vendas.length / list.length) * 100).toFixed(1) : '0.0';
-  const ticketMedio = vendas.length ? (fat / vendas.length) : 0;
+  const p1 = getBaseReportLeads();
+  const v1 = p1.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+  const fat1 = v1.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const conv1 = p1.length ? ((v1.length / p1.length) * 100).toFixed(1) : '0.0';
+  const ticket1 = v1.length ? (fat1 / v1.length) : 0;
 
-  let compSubFat = 'Base completa do recorte';
-  if (ci || cf) {
-    const compList = getFilteredReportLeads(ci, cf);
-    const compFat = compList.filter(l => ['Fechado','Pós-Venda'].includes(l.status)).reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-    const delta = compFat > 0 ? (((fat - compFat) / compFat) * 100).toFixed(1) : '100.0';
-    compSubFat = `${Number(delta) >= 0 ? '▲ +' : '▼ '}${delta}% vs período anterior (${fmtMoney(compFat)})`;
+  let compText = 'Selecione período comparativo acima';
+  if (ci && cf) {
+    const p2 = allLeads.filter(l => {
+      if (pr && (l.produto_vendido || l.produto) !== pr && l.produto !== pr) return false;
+      if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
+      const dRef = l.data_fechamento || l.data_cadastro || '';
+      return dRef >= ci && dRef <= cf;
+    });
+    const v2 = p2.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+    const fat2 = v2.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    const delta = fat2 > 0 ? (((fat1 - fat2) / fat2) * 100).toFixed(1) : '100.0';
+    compText = `${Number(delta) >= 0 ? '▲ +' : '▼ '}${delta}% vs ${fmtMoney(fat2)}`;
   }
 
   document.getElementById('reportKpis').innerHTML = `
-    <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Faturamento no Período</span><span>💵</span></div><div class="kpi-val">${fmtMoney(fat)}</div><div class="kpi-sub">${compSubFat}</div></div>
-    <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas &amp; Ticket Médio</span><span>🏆</span></div><div class="kpi-val">${vendas.length}</div><div class="kpi-sub">Ticket médio: ${fmtMoney(ticketMedio)}</div></div>
-    <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Conversão &amp; Perdas</span><span>🎯</span></div><div class="kpi-val">${conv}%</div><div class="kpi-sub">${cancelados.length} cancelado(s) de ${list.length} leads</div></div>
-    <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Comissões Geradas</span><span>💰</span></div><div class="kpi-val">${fmtMoney(comTotal)}</div><div class="kpi-sub">No período filtrado</div></div>
+    <div class="kpi-card green cyber-glow"><div class="kpi-title">Faturamento no Período</div><div class="kpi-val">${fmtMoney(fat1)}</div><div class="kpi-sub">${compText}</div></div>
+    <div class="kpi-card cyber-glow"><div class="kpi-title">Vendas &amp; Ticket Médio</div><div class="kpi-val">${v1.length} vendas</div><div class="kpi-sub">Ticket: ${fmtMoney(ticket1)}</div></div>
+    <div class="kpi-card purple cyber-glow"><div class="kpi-title">Taxa de Conversão</div><div class="kpi-val">${conv1}%</div><div class="kpi-sub">${v1.length} de ${p1.length} leads</div></div>
+    <div class="kpi-card amber cyber-glow"><div class="kpi-title">Cancelados / Perdidos</div><div class="kpi-val">${p1.filter(l=>l.status==='Cancelado').length}</div><div class="kpi-sub">Leads perdidos no recorte</div></div>
   `;
 
-  // 1. Evolução Mensal de Faturamento e Comissões
-  const mFat = {}, mCom = {};
-  vendas.forEach(l => {
+  const monthFat = {}, monthCom = {};
+  v1.forEach(l => {
     const ym = (l.data_fechamento || l.data_cadastro || todayStr()).slice(0, 7);
-    mFat[ym] = (mFat[ym] || 0) + (Number(l.valor_fechamento) || 0);
-    mCom[ym] = (mCom[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
+    monthFat[ym] = (monthFat[ym] || 0) + (Number(l.valor_fechamento) || 0);
+    monthCom[ym] = (monthCom[ym] || 0) + calcCommissionBreakdown(l).totalComissao;
   });
-  const mKeys = Object.keys(mFat).sort();
-  renderChart('chartVendasMes', 'line', mKeys.length ? mKeys : ['Atual'], [
-    {
-      label: 'Faturamento (R$)',
-      data: mKeys.length ? mKeys.map(k => mFat[k]) : [0],
-      borderColor: '#00B4F0',
-      backgroundColor: 'rgba(0,180,240,0.18)',
-      borderWidth: 3,
-      pointRadius: 5,
-      pointBackgroundColor: '#38BDF8',
-      tension: 0.35,
-      fill: true
-    },
-    {
-      label: 'Comissão (R$)',
-      data: mKeys.length ? mKeys.map(k => mCom[k]) : [0],
-      borderColor: '#10B981',
-      backgroundColor: 'rgba(16,185,129,0.12)',
-      borderWidth: 2.5,
-      pointRadius: 4,
-      pointBackgroundColor: '#34D399',
-      tension: 0.35,
-      fill: true
-    }
+  const mKeys = Object.keys(monthFat).sort();
+  renderChart('chartVendasMes', 'bar', mKeys.length ? mKeys : ['Atual'], [
+    { label: 'Faturamento (R$)', data: mKeys.length ? mKeys.map(k => monthFat[k]) : [0], backgroundColor: '#00B4F0', borderRadius: 6 },
+    { label: 'Comissão Gerada (R$)', data: mKeys.length ? mKeys.map(k => monthCom[k]) : [0], backgroundColor: '#10B981', borderRadius: 6 }
   ], null, false, true);
 
-  // 2. Faturamento por Produto
   const prods = ['Software', 'Migração BD', 'Equipamentos'];
-  const prodFatData = prods.map(p => vendas.filter(l => (l.produto_vendido||l.produto)===p).reduce((s,l)=>s+(Number(l.valor_fechamento)||0),0));
-  renderChart('chartRepProduto', 'doughnut', prods, prodFatData, ['#00B4F0', '#8B5CF6', '#10B981'], false, true);
+  const fatProds = prods.map(p => v1.filter(l => (l.produto_vendido || l.produto) === p).reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0));
+  renderChart('chartRepProduto', 'doughnut', prods, fatProds, ['#00B4F0', '#8B5CF6', '#10B981'], true, true);
 
-  // 3. Canais de Origem (Leads vs Vendas)
   const origens = ['Indicação', 'Contador', 'Instagram', 'WhatsApp'];
   renderChart('chartRepOrigem', 'bar', origens, [
-    { label: 'Total Leads', data: origens.map(o => list.filter(l=>l.origem===o).length), backgroundColor: 'rgba(56, 189, 248, 0.48)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 8 },
-    { label: 'Vendas Fechadas', data: origens.map(o => vendas.filter(l=>l.origem===o).length), backgroundColor: '#10B981', borderRadius: 8 }
+    { label: 'Total Leads', data: origens.map(o => p1.filter(l => l.origem === o).length), backgroundColor: '#3B82F6', borderRadius: 6 },
+    { label: 'Vendas Fechadas', data: origens.map(o => v1.filter(l => l.origem === o).length), backgroundColor: '#10B981', borderRadius: 6 }
   ], null, false, false);
 
-  // 4. Motivos de Perda / Cancelamento
   const lossMap = {};
-  cancelados.forEach(l => {
-    const mot = (l.motivo_perda || 'Não especificado').trim();
-    lossMap[mot] = (lossMap[mot] || 0) + 1;
+  p1.filter(l => l.status === 'Cancelado').forEach(l => {
+    const reason = (l.motivo_perda || 'Não especificado').trim();
+    lossMap[reason] = (lossMap[reason] || 0) + 1;
   });
   const lKeys = Object.keys(lossMap);
-  renderChart('chartRepPerdas', 'bar', lKeys.length ? lKeys : ['Sem cancelamentos'], lKeys.length ? lKeys.map(k => lossMap[k]) : [0], ['#EF4444','#F59E0B','#8B5CF6','#64748B'], true, false);
+  renderChart('chartRepPerdas', 'bar', lKeys.length ? lKeys : ['Sem perdas'], lKeys.length ? lKeys.map(k => lossMap[k]) : [0], '#EF4444', true, false);
 
-  // 5 & 6. Ranking Regional + Tabela Consolidada respeitando os checkboxes individuais
-  renderRegionalChartOnly();
-  renderRegionalTableOnly();
+  renderRegionalRankingChart();
+  renderRegionalTable();
 }
 
 /* ==========================================================================
-   MODAL CRUD LEAD (4 ABAS & HISTÓRICO ESTRUTURADO)
+   MODAL CADASTRO / EDIÇÃO & HISTÓRICO ESTRUTURADO
    ========================================================================== */
-function switchLeadFormTab(tabIdx, btnEl) {
-  currentLeadTab = tabIdx;
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.getElementById('leadTab' + tabIdx).classList.add('active');
-  document.querySelectorAll('.modal-step-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  else document.querySelectorAll('.modal-step-btn')[tabIdx - 1].classList.add('active');
+function switchLeadFormTab(idx, btn) {
+  currentLeadTab = idx;
+  document.querySelectorAll('.modal-step-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === idx));
+  document.querySelectorAll('.tab-pane').forEach((p, i) => p.classList.toggle('active', i + 1 === idx));
 }
-
 function stepLeadTab(delta) {
   const next = Math.min(4, Math.max(1, currentLeadTab + delta));
-  switchLeadFormTab(next);
+  const btns = document.querySelectorAll('.modal-step-btn');
+  switchLeadFormTab(next, btns[next - 1]);
 }
 
 function handleStatusChangeInModal() {
@@ -4053,9 +3996,9 @@ function handleStatusChangeInModal() {
   if (st === 'Fechado') {
     document.getElementById('f_probabilidade').value = 100;
     if (!document.getElementById('f_data_fechamento').value) document.getElementById('f_data_fechamento').value = todayStr();
-    const vf = Number(document.getElementById('f_valor_fechamento').value) || 0;
+    const vf = Number(document.getElementById('f_valor_fechamento').value);
     if (!vf) {
-      document.getElementById('f_valor_fechamento').value = Number(document.getElementById('f_valor_com_perm').value || document.getElementById('f_valor_sem_perm').value || 0);
+      document.getElementById('f_valor_fechamento').value = document.getElementById('f_valor_com_perm').value || document.getElementById('f_valor_sem_perm').value || 0;
     }
     autoCalcModalCommission();
   } else if (st === 'Cancelado') {
@@ -4072,104 +4015,103 @@ function autoCalcModalCommission() {
   document.getElementById('f_comissao_valor').value = com.toFixed(2);
 }
 
-function openLeadModal(id = null, initialTab = 1) {
+function openLeadModal(id = null, startTab = 1) {
   document.getElementById('leadForm').reset();
   document.getElementById('leadId').value = '';
   document.getElementById('f_data_cadastro').value = todayStr();
+  document.getElementById('f_ultimo_contato').value = todayStr();
   document.getElementById('f_responsavel').value = 'Pedro Ivo';
   document.getElementById('historicoSection').style.display = 'none';
-  switchLeadFormTab(initialTab);
+  document.getElementById('modalTitle').textContent = 'Cadastrar Novo Lead';
+  switchLeadFormTab(startTab, document.querySelectorAll('.modal-step-btn')[startTab - 1]);
 
   if (id) {
     const l = allLeads.find(x => x.id === id);
-    if (!l) return;
-    document.getElementById('modalTitle').textContent = `Editar Lead — ${l.empresa}`;
-    document.getElementById('leadId').value = l.id;
-    document.getElementById('f_nome_lead').value = l.nome_lead || '';
-    document.getElementById('f_empresa').value = l.empresa || '';
-    document.getElementById('f_razao_social').value = l.razao_social || '';
-    document.getElementById('f_cnpj').value = l.cnpj || '';
-    document.getElementById('f_telefone').value = l.telefone || '';
-    document.getElementById('f_whatsapp').value = l.whatsapp || '';
-    document.getElementById('f_email').value = l.email || '';
-    document.getElementById('f_cidade').value = l.cidade || '';
-    document.getElementById('f_estado').value = l.estado || 'GO';
-    document.getElementById('f_etiquetas').value = l.etiquetas || '';
-    document.getElementById('f_endereco').value = l.endereco || '';
-
-    document.getElementById('f_produto').value = l.produto || 'Software';
-    document.getElementById('f_origem').value = l.origem || 'Indicação';
-    document.getElementById('f_status').value = l.status || 'Novo';
-    document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm || 0;
-    document.getElementById('f_valor_com_perm').value = l.valor_com_perm || 0;
-    document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
-    document.getElementById('f_data_prevista_fechamento').value = l.data_prevista_fechamento || '';
-    document.getElementById('f_condicoes_comerciais').value = l.condicoes_comerciais || '';
-
-    document.getElementById('f_data_cadastro').value = l.data_cadastro || todayStr();
-    document.getElementById('f_ultimo_contato').value = l.ultimo_contato || '';
-    document.getElementById('f_proximo_contato').value = l.proximo_contato || '';
-    document.getElementById('f_responsavel').value = l.responsavel || 'Pedro Ivo';
-    document.getElementById('f_observacoes').value = l.observacoes || '';
-
-    document.getElementById('f_data_fechamento').value = l.data_fechamento || '';
-    document.getElementById('f_valor_fechamento').value = l.valor_fechamento || 0;
-    document.getElementById('f_produto_vendido').value = l.produto_vendido || '';
-    document.getElementById('f_condicoes_pagamento').value = l.condicoes_pagamento || '';
-    document.getElementById('f_comissao_valor').value = l.comissao_valor || 0;
-    document.getElementById('f_arquivado').checked = Boolean(l.arquivado);
-    document.getElementById('f_motivo_perda').value = l.motivo_perda || '';
-
-    document.getElementById('historicoSection').style.display = 'block';
-    renderHistoryList(l.historico || []);
-  } else {
-    document.getElementById('modalTitle').textContent = 'Cadastrar Novo Lead';
+    if (l) {
+      document.getElementById('modalTitle').textContent = `Editar Lead — ${l.empresa}`;
+      document.getElementById('leadId').value = l.id;
+      document.getElementById('f_nome_lead').value = l.nome_lead || '';
+      document.getElementById('f_empresa').value = l.empresa || '';
+      document.getElementById('f_razao_social').value = l.razao_social || '';
+      document.getElementById('f_cnpj').value = l.cnpj || '';
+      document.getElementById('f_telefone').value = l.telefone || '';
+      document.getElementById('f_whatsapp').value = l.whatsapp || '';
+      document.getElementById('f_email').value = l.email || '';
+      document.getElementById('f_cidade').value = l.cidade || '';
+      document.getElementById('f_estado').value = l.estado || 'GO';
+      document.getElementById('f_etiquetas').value = l.etiquetas || '';
+      document.getElementById('f_endereco').value = l.endereco || '';
+      document.getElementById('f_produto').value = l.produto || 'Software';
+      document.getElementById('f_origem').value = l.origem || 'Indicação';
+      document.getElementById('f_status').value = l.status || 'Novo';
+      document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm || 0;
+      document.getElementById('f_valor_com_perm').value = l.valor_com_perm || 0;
+      document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
+      document.getElementById('f_data_prevista_fechamento').value = l.data_prevista_fechamento || '';
+      document.getElementById('f_condicoes_comerciais').value = l.condicoes_comerciais || '';
+      document.getElementById('f_data_cadastro').value = l.data_cadastro || todayStr();
+      document.getElementById('f_ultimo_contato').value = l.ultimo_contato || todayStr();
+      document.getElementById('f_proximo_contato').value = l.proximo_contato || '';
+      document.getElementById('f_responsavel').value = l.responsavel || 'Pedro Ivo';
+      document.getElementById('f_observacoes').value = l.observacoes || '';
+      document.getElementById('f_data_fechamento').value = l.data_fechamento || '';
+      document.getElementById('f_valor_fechamento').value = l.valor_fechamento || 0;
+      document.getElementById('f_produto_vendido').value = l.produto_vendido || '';
+      document.getElementById('f_condicoes_pagamento').value = l.condicoes_pagamento || '';
+      document.getElementById('f_comissao_valor').value = l.comissao_valor || 0;
+      document.getElementById('f_arquivado').checked = Boolean(l.arquivado);
+      document.getElementById('f_motivo_perda').value = l.motivo_perda || '';
+      document.getElementById('historicoSection').style.display = 'block';
+      renderHistoryList(l.historico || []);
+    }
   }
   document.getElementById('leadModal').classList.add('open');
 }
 function closeLeadModal() { document.getElementById('leadModal').classList.remove('open'); }
 
-function renderHistoryList(hist) {
-  const box = document.getElementById('historicoList');
-  box.innerHTML = hist.length ? hist.map(h => `
+function renderHistoryList(list) {
+  document.getElementById('historicoList').innerHTML = list.length ? list.map(h => `
     <div class="hist-item">
-      <strong>[${h.data_hora}] ${h.tipo}</strong> ${h.resultado ? `• <span class="tag-pill">${h.resultado}</span>` : ''}<br>
+      <strong>[${h.data_hora}] ${h.tipo}</strong> ${h.resultado ? `• <em>${h.resultado}</em>` : ''}<br>
       ${h.descricao}
-      ${h.proxima_acao ? `<br><small>➡️ Próx. Ação: <strong>${h.proxima_acao}</strong></small>` : ''}
+      ${h.proxima_acao ? `<br><small>➡️ Próx. ação: ${h.proxima_acao}</small>` : ''}
       ${h.anexo_nome ? `<br><small>📎 Anexo: ${h.anexo_nome}</small>` : ''}
     </div>
-  `).join('') : '<small style="color:var(--text-secondary)">Nenhuma interação registrada.</small>';
+  `).join('') : '<small style="color:var(--text-secondary)">Nenhuma interação registrada ainda.</small>';
 }
 
 async function addHistoryEntry() {
   const id = Number(document.getElementById('leadId').value);
   const desc = document.getElementById('h_desc').value.trim();
+  if (!id || !desc) return notify('Preencha o resumo da conversa antes de salvar.', 'warning');
+
   const tipo = document.getElementById('h_tipo').value;
   const resultado = document.getElementById('h_resultado').value;
-  const prox = document.getElementById('h_prox').value;
   const proxAcao = document.getElementById('h_prox_acao').value.trim();
-  const obsAnexo = document.getElementById('h_obs').value.trim();
-
-  if (!id || !desc) return notify('Informe o resumo da conversa antes de salvar.', 'warning');
+  const anexoNome = document.getElementById('h_obs').value.trim();
+  const novaProxData = document.getElementById('h_prox').value;
+  const agora = new Date().toLocaleString('pt-BR');
 
   const { error } = await sbClient.from('historico').insert({
-    lead_id: id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
-    tipo, resultado, descricao: desc, proxima_acao: proxAcao || null, anexo_nome: obsAnexo || null
+    lead_id: id, user_id: currentUser.id, data_hora: agora, tipo, resultado,
+    descricao: desc, proxima_acao: proxAcao || null, anexo_nome: anexoNome || null
   });
-  if (error) return notify('Erro ao salvar histórico: ' + error.message, 'error');
+  if (error) return notify('Erro ao salvar interação: ' + error.message, 'error');
 
-  const updates = { ultimo_contato: todayStr() };
-  if (prox) {
-    updates.proximo_contato = prox;
-    document.getElementById('f_proximo_contato').value = prox;
-  }
-  document.getElementById('f_ultimo_contato').value = todayStr();
+  const leadUpdates = { ultimo_contato: todayStr() };
+  if (novaProxData) leadUpdates.proximo_contato = novaProxData;
+  if (resultado === 'Fechado') leadUpdates.status = 'Fechado';
 
-  await sbClient.from('leads').update(updates).eq('id', id);
+  await sbClient.from('leads').update(leadUpdates).eq('id', id);
+
   document.getElementById('h_desc').value = '';
   document.getElementById('h_prox_acao').value = '';
   document.getElementById('h_obs').value = '';
-  notify('Interação salva e agenda atualizada!', 'success', 2800);
+  document.getElementById('h_prox').value = '';
+  document.getElementById('f_ultimo_contato').value = todayStr();
+  if (novaProxData) document.getElementById('f_proximo_contato').value = novaProxData;
+
+  notify('Interação salva e agenda atualizada!', 'success');
   await loadData();
   const updated = allLeads.find(x => x.id === id);
   if (updated) renderHistoryList(updated.historico || []);
@@ -4178,12 +4120,9 @@ async function addHistoryEntry() {
 async function saveLead(e) {
   e.preventDefault();
   const id = document.getElementById('leadId').value;
-  const status = document.getElementById('f_status').value;
-  const dataCad = document.getElementById('f_data_cadastro').value || todayStr();
-
   const payload = {
     user_id: currentUser.id,
-    data_cadastro: dataCad,
+    data_cadastro: document.getElementById('f_data_cadastro').value,
     nome_lead: document.getElementById('f_nome_lead').value.trim(),
     empresa: document.getElementById('f_empresa').value.trim(),
     razao_social: document.getElementById('f_razao_social').value.trim() || null,
@@ -4197,17 +4136,17 @@ async function saveLead(e) {
     endereco: document.getElementById('f_endereco').value.trim() || null,
     produto: document.getElementById('f_produto').value,
     origem: document.getElementById('f_origem').value,
-    status: status,
+    status: document.getElementById('f_status').value,
     valor_sem_perm: Number(document.getElementById('f_valor_sem_perm').value) || 0,
     valor_com_perm: Number(document.getElementById('f_valor_com_perm').value) || 0,
     probabilidade: Number(document.getElementById('f_probabilidade').value) || 0,
     data_prevista_fechamento: document.getElementById('f_data_prevista_fechamento').value || null,
     condicoes_comerciais: document.getElementById('f_condicoes_comerciais').value.trim() || null,
-    ultimo_contato: document.getElementById('f_ultimo_contato').value || dataCad,
+    ultimo_contato: document.getElementById('f_ultimo_contato').value || todayStr(),
     proximo_contato: document.getElementById('f_proximo_contato').value || null,
     responsavel: document.getElementById('f_responsavel').value.trim() || 'Pedro Ivo',
     observacoes: document.getElementById('f_observacoes').value.trim() || null,
-    data_fechamento: document.getElementById('f_data_fechamento').value || (status === 'Fechado' ? todayStr() : null),
+    data_fechamento: document.getElementById('f_data_fechamento').value || null,
     valor_fechamento: Number(document.getElementById('f_valor_fechamento').value) || 0,
     produto_vendido: document.getElementById('f_produto_vendido').value || null,
     condicoes_pagamento: document.getElementById('f_condicoes_pagamento').value.trim() || null,
@@ -4223,18 +4162,21 @@ async function saveLead(e) {
   } else {
     const { data: inserted, error } = await sbClient.from('leads').insert(payload).select().single();
     if (error) return notify('Erro ao cadastrar lead: ' + error.message, 'error', 6000);
-    await sbClient.from('historico').insert({
-      lead_id: inserted.id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
-      tipo: 'Cadastro', descricao: 'Lead cadastrado no CRM Pedro Ivo.'
-    });
-    notify('Novo lead cadastrado na nuvem!', 'success');
+    if (inserted) {
+      await sbClient.from('historico').insert({
+        lead_id: inserted.id, user_id: currentUser.id, data_hora: new Date().toLocaleString('pt-BR'),
+        tipo: 'Cadastro', descricao: `Lead cadastrado no sistema (Status: ${payload.status}).`
+      });
+    }
+    notify('Novo lead cadastrado!', 'success');
   }
+
   closeLeadModal();
   await loadData();
 }
 
 async function deleteLead(id) {
-  if (!confirm('Deseja realmente excluir este lead e todo o seu histórico?')) return;
+  if (!confirm('Deseja realmente excluir este cliente e todo o seu histórico?')) return;
   const { error } = await sbClient.from('leads').delete().eq('id', id);
   if (error) return notify('Erro ao excluir: ' + error.message, 'error');
   notify('Lead excluído.', 'info');
@@ -4242,8 +4184,70 @@ async function deleteLead(id) {
 }
 
 /* ==========================================================================
-   DIAGNÓSTICO COMPLETO DA NUVEM, EXPORTAÇÕES & BACKUP
+   EXPORTAÇÕES, BACKUP & DIAGNÓSTICO CLOUD
    ========================================================================== */
+function exportLeadsCSV() {
+  const headers = ['Cadastro','Nome','Empresa','CNPJ','Telefone','Cidade','UF','Produto','Origem','Status','Probabilidade','Proximo_Contato','Valor_Fechamento'];
+  const rows = allLeads.filter(l=>!l.arquivado).map(l => [
+    l.data_cadastro, l.nome_lead, l.empresa, l.cnpj || '', l.telefone, l.cidade, l.estado,
+    l.produto_vendido || l.produto, l.origem, l.status, l.probabilidade || 0, l.proximo_contato || '', l.valor_fechamento || 0
+  ]);
+  downloadCSV('leads_crm_pedro_ivo.csv', headers, rows);
+}
+
+function exportCommissionsCSV() {
+  const headers = ['Empresa','Contato','Cidade','Produto','Data_Fechamento','Valor_Fechamento','Total_Comissao','Pago','A_Receber','Situacao'];
+  const rows = getFilteredCommissions().map(({ lead: l, calc }) => [
+    l.empresa, l.nome_lead, `${l.cidade}/${l.estado}`, l.produto_vendido || l.produto,
+    l.data_fechamento || l.data_cadastro, calc.valorFechamento, calc.totalComissao, calc.pago, calc.aReceber, calc.situacaoLabel
+  ]);
+  downloadCSV('comissoes_crm_pedro_ivo.csv', headers, rows);
+}
+
+function exportAnalyticalReportCSV() {
+  const headers = ['Empresa','Cidade','UF','Produto','Origem','Status','Valor_Fechamento','Comissao_Total','Motivo_Perda'];
+  const rows = allLeads.map(l => [
+    l.empresa, l.cidade, l.estado, l.produto_vendido || l.produto, l.origem, l.status,
+    l.valor_fechamento || 0, calcCommissionBreakdown(l).totalComissao, l.motivo_perda || ''
+  ]);
+  downloadCSV('relatorio_gerencial_bemasoft.csv', headers, rows);
+}
+
+function downloadCSV(filename, headers, rows) {
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function downloadBackupJSON() {
+  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), leads: allLeads, metas: allMetas }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_crm_pedro_ivo_${todayStr()}.json`;
+  a.click();
+}
+
+async function restoreBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const arr = Array.isArray(parsed) ? parsed : (parsed.leads || []);
+    for (const item of arr) {
+      const { id, created_at, historico, ...cleanLead } = item;
+      cleanLead.user_id = currentUser.id;
+      await sbClient.from('leads').insert(cleanLead);
+    }
+    notify(`Importação concluída (${arr.length} registros)!`, 'success');
+    await loadData();
+  } catch (err) {
+    notify('Erro ao importar arquivo JSON: ' + err.message, 'error');
+  }
+}
+
 async function runFullCloudDiagnostic(silent = false) {
   const box = document.getElementById('cloudDiagBox');
   if (!box || !sbClient) return;
@@ -4252,453 +4256,444 @@ async function runFullCloudDiagnostic(silent = false) {
   const { error: eMetas } = await sbClient.from('metas_comerciais').select('id', { count: 'exact', head: true });
 
   box.innerHTML = `
-    <div><strong>Usuário Logado:</strong> ${currentUser ? currentUser.email : '—'}</div>
-    <div><strong>Tabela leads:</strong> ${!eLeads ? '✅ Conectada (' + allLeads.length + ' registros)' : '❌ ' + eLeads.message}</div>
-    <div><strong>Tabela historico:</strong> ${!eHist ? '✅ Conectada' : '❌ ' + eHist.message}</div>
-    <div><strong>Tabela metas_comerciais:</strong> ${!eMetas ? '✅ Conectada' : '⚠️ Não criada ainda (usando fallback local)'}</div>
-    <div><strong>Última Verificação:</strong> ${new Date().toLocaleTimeString('pt-BR')}</div>
+    <strong>Usuário Logado:</strong> ${currentUser ? currentUser.email : '—'}<br>
+    <strong>Total de Leads em Cache:</strong> ${allLeads.length}<br>
+    <strong>Tabela <code>leads</code>:</strong> ${!eLeads ? '✅ Operacional' : '❌ ' + eLeads.message}<br>
+    <strong>Tabela <code>historico</code>:</strong> ${!eHist ? '✅ Operacional' : '❌ ' + eHist.message}<br>
+    <strong>Tabela <code>metas_comerciais</code>:</strong> ${!eMetas ? '✅ Operacional' : '⚠️ Fallback Local Ativo (' + eMetas.message + ')'}
   `;
-  if (!silent) notify('Diagnóstico concluído!', 'info');
-}
-
-function downloadCSV(filename, rows) {
-  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-}
-
-function exportLeadsCSV() {
-  const rows = [['ID','Cadastro','Contato','Nome Fantasia','Razao Social','CNPJ','Telefone','Cidade','UF','Produto','Origem','Status','Proposta','Fechado','Proximo Contato']];
-  allLeads.forEach(l => rows.push([l.id, l.data_cadastro, l.nome_lead, l.empresa, l.razao_social||'', l.cnpj||'', l.telefone, l.cidade, l.estado, l.produto, l.origem, l.status, l.valor_com_perm, l.valor_fechamento, l.proximo_contato||'']));
-  downloadCSV(`leads_crm_pedro_ivo_${todayStr()}.csv`, rows);
-  notify('Planilha de Leads exportada!', 'success');
-}
-
-function exportCommissionsCSV() {
-  const filtered = getFilteredCommissions();
-  const rows = [['Empresa','Contato','Cidade/UF','Produto','Status','Data Fechamento','Valor Fechamento','1a Mensalidade','1a Pago','Data 1a','2a Mensalidade','2a Pago','Data 2a','Comissao Equip','Equip Pago','Data Equip','Total Recebido','Total Pendente','Situacao']];
-  filtered.forEach(({ lead: l, calc }) => {
-    rows.push([l.empresa, l.nome_lead, `${l.cidade}/${l.estado}`, l.produto_vendido||l.produto, l.status, l.data_fechamento||'', calc.valorFechamento, calc.v1, l.comissao_1a_paga?'SIM':'NAO', l.comissao_1a_data||'', calc.v2, l.comissao_2a_paga?'SIM':'NAO', l.comissao_2a_data||'', calc.ve, l.comissao_equip_paga?'SIM':'NAO', l.comissao_equip_data||'', calc.pago, calc.aReceber, calc.situacaoLabel]);
-  });
-  downloadCSV(`comissoes_crm_pedro_ivo_${todayStr()}.csv`, rows);
-  notify('Planilha de Comissões exportada!', 'success');
-}
-
-function exportAnalyticalReportCSV() {
-  const di = document.getElementById('rDataIni').value;
-  const df = document.getElementById('rDataFim').value;
-  const list = getFilteredReportLeads(di, df);
-  const rows = [['Cadastro','Fechamento','Empresa','Contato','Cidade/UF','Produto','Origem','Status','Valor Proposta','Valor Fechado','Comissao Total','Motivo Perda']];
-  list.forEach(l => {
-    const c = calcCommissionBreakdown(l);
-    rows.push([l.data_cadastro, l.data_fechamento||'', l.empresa, l.nome_lead, `${l.cidade}/${l.estado}`, l.produto_vendido||l.produto, l.origem, l.status, l.valor_com_perm, l.valor_fechamento, c.totalComissao, l.motivo_perda||'']);
-  });
-  downloadCSV(`relatorio_gerencial_bemasoft_${todayStr()}.csv`, rows);
-  notify('Relatório Gerencial exportado!', 'success');
-}
-
-function downloadBackupJSON() {
-  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), leads: allLeads, metas: allMetas }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `backup_crm_pedro_ivo_${todayStr()}.json`;
-  a.click();
-  notify('Backup JSON baixado!', 'success');
-}
-
-async function restoreBackupJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      const list = Array.isArray(parsed) ? parsed : (parsed.leads || []);
-      for (const item of list) {
-        const clean = { ...item, user_id: currentUser.id };
-        delete clean.id;
-        delete clean.created_at;
-        delete clean.historico;
-        await sbClient.from('leads').insert(clean);
-      }
-      notify(`${list.length} registro(s) importado(s)!`, 'success');
-      await loadData();
-    } catch (err) {
-      notify('Erro ao importar JSON: ' + err.message, 'error');
-    }
-  };
-  reader.readAsText(file);
+  if (!silent) notify('Diagnóstico concluído!', 'info', 2500);
 }
 
 /* ==========================================================================
-   CHARTS HELPER
+   CHARTS
    ========================================================================== */
-function renderChart(canvasId, type, labels, datasetsOrData, colors, horizontal = false, isCurrency = false) {
+function renderChart(canvasId, type, labels, datasetsOrData, colors, horizontal = false, isMoney = false) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
+  const ctx = canvas.getContext('2d');
   if (charts[canvasId]) charts[canvasId].destroy();
 
-  const isLight = document.body.classList.contains('light-theme');
-  const tickColor = isLight ? '#334155' : '#CBD5E1';
-  const gridColor = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.12)';
-  const legendColor = isLight ? '#0F172A' : '#E2E8F0';
-  const isMulti = Array.isArray(datasetsOrData) && typeof datasetsOrData[0] === 'object';
+  const styles = getComputedStyle(document.body);
+  const gridColor = styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.12)';
+  const tickColor = styles.getPropertyValue('--chart-tick').trim() || '#CBD5E1';
+  const legendColor = styles.getPropertyValue('--chart-legend').trim() || '#E2E8F0';
+  const isDoughnut = type === 'doughnut';
 
-  const datasets = isMulti
+  const datasets = Array.isArray(datasetsOrData[0]) || typeof datasetsOrData[0] === 'object'
     ? datasetsOrData
     : [{
+        label: 'Valor',
         data: datasetsOrData,
         backgroundColor: colors,
-        borderColor: type === 'line' ? '#00B4F0' : (isLight ? '#FFFFFF' : '#0C182D'),
-        borderWidth: type === 'line' ? 3 : 2,
-        borderRadius: type === 'bar' ? 8 : 0,
-        tension: 0.35,
-        fill: type === 'line'
+        borderColor: isDoughnut ? 'rgba(15, 23, 42, 0.7)' : undefined,
+        borderWidth: isDoughnut ? 2 : 0,
+        borderRadius: isDoughnut ? 0 : 8
       }];
 
-  charts[canvasId] = new Chart(canvas.getContext('2d'), {
+  const hasDualAxis = datasets.some(ds => ds.yAxisID === 'y1');
+
+  const scalesConfig = isDoughnut ? {} : {
+    x: {
+      ticks: { color: tickColor, font: { weight: '600' } },
+      grid: { color: gridColor }
+    },
+    y: {
+      type: 'linear',
+      position: 'left',
+      ticks: {
+        color: tickColor,
+        font: { weight: '600' },
+        callback: v => isMoney ? 'R$ ' + Number(v).toLocaleString('pt-BR') : v
+      },
+      grid: { color: gridColor },
+      beginAtZero: true
+    }
+  };
+
+  if (!isDoughnut && hasDualAxis) {
+    scalesConfig.y1 = {
+      type: 'linear',
+      position: 'right',
+      ticks: { color: '#34D399', font: { weight: '700' }, precision: 0 },
+      grid: { drawOnChartArea: false },
+      beginAtZero: true
+    };
+  }
+
+  charts[canvasId] = new Chart(ctx, {
     type,
     data: { labels, datasets },
     options: {
-      indexAxis: horizontal ? 'y' : 'x',
+      indexAxis: horizontal && !isDoughnut ? 'y' : 'x',
       responsive: true,
       maintainAspectRatio: false,
+      cutout: isDoughnut ? '62%' : undefined,
       plugins: {
-        legend: { display: isMulti || type === 'doughnut', labels: { color: legendColor, font: { weight: '700' } } },
+        legend: {
+          display: datasets.length > 1 || isDoughnut,
+          position: isDoughnut ? 'bottom' : 'top',
+          labels: { color: legendColor, font: { weight: '700', size: 11.5 }, padding: 14 }
+        },
         tooltip: {
           callbacks: {
-            label: ctx => {
-              const v = Number(ctx.raw) || 0;
-              const prefix = ctx.dataset.label ? ctx.dataset.label + ': ' : '';
-              return prefix + (isCurrency ? fmtMoney(v) : v);
+            label: context => {
+              const val = context.parsed.y !== undefined && !horizontal && !isDoughnut
+                ? context.parsed.y
+                : (horizontal && !isDoughnut ? context.parsed.x : context.parsed);
+              const dsLabel = context.dataset.label || context.label || '';
+              if (context.dataset.yAxisID === 'y1') return `${dsLabel}: ${val} venda(s)`;
+              return isMoney ? `${dsLabel}: ${fmtMoney(val)}` : `${dsLabel}: ${val}`;
             }
           }
         }
       },
-      scales: type === 'doughnut' ? {} : {
-        x: {
-          ticks: { color: tickColor, callback: v => (horizontal && isCurrency) ? fmtMoney(v) : (horizontal ? v : labels[v]) },
-          grid: { color: gridColor }
-        },
-        y: {
-          beginAtZero: true,
-          ticks: { color: tickColor, callback: v => (!horizontal && isCurrency) ? fmtMoney(v) : v },
-          grid: { color: gridColor }
-        }
-      }
+      scales: scalesConfig
     }
   });
 }
 
 /* ==========================================================================
-   GERADOR DE PLANILHA TABULAR LIMPA PARA IMPRESSÃO / PDF (A4 LANDSCAPE)
+   GERADOR EXCLUSIVO DE PLANILHA TABULAR PARA IMPRESSÃO / PDF (A4)
    ========================================================================== */
-function buildPrintSheet() {
+function buildTabularPrintSheet() {
   const sheet = document.getElementById('printOnlySheet');
   if (!sheet) return;
 
-  const activeView = document.querySelector('.view.active')?.id || 'view-dashboard';
-  const dataGeracao = new Date().toLocaleString('pt-BR');
-  let titulo = 'Relatório Comercial Consolidado';
-  let subtitulo = 'CRM Pedro Ivo — BemaSoft Automação Comercial';
-  let bodyHtml = '';
+  const activeViewEl = document.querySelector('.view.active');
+  const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'dashboard';
+  const nowStr = new Date().toLocaleString('pt-BR');
+  const userStr = currentUser ? currentUser.email : 'Pedro Ivo';
 
+  const headerHtml = (title, subtitle) => `
+    <div class="print-sheet-header">
+      <div>
+        <h1>CRM Pedro Ivo — ${title}</h1>
+        <p>${subtitle}</p>
+      </div>
+      <div class="print-sheet-meta">
+        <strong>BemaSoft Automação Comercial</strong><br>
+        Emitido em: ${nowStr}<br>
+        Responsável: ${userStr}
+      </div>
+    </div>
+  `;
+
+  // MODO ESPECIAL: IMPRESSÃO FILTRADA DE LEADS (COM CIDADE, PRODUTO, STATUS E DATA)
   if (printModeOverride === 'leads_custom') {
     const filtered = getCustomLeadsPrintFiltered();
     const cid = document.getElementById('lp_cidade')?.value.trim() || 'Todas';
     const prod = document.getElementById('lp_produto')?.value || 'Todos';
     const st = document.getElementById('lp_status')?.value || 'Todos';
     const di = document.getElementById('lp_data_ini')?.value ? fmtBR(document.getElementById('lp_data_ini').value) : 'Início';
-    const df = document.getElementById('lp_data_fim')?.value ? fmtBR(document.getElementById('lp_data_fim').value) : 'Hoje';
+    const df = document.getElementById('lp_data_fim')?.value ? fmtBR(document.getElementById('lp_data_fim').value) : 'Atual';
 
-    titulo = 'Relatório Filtrado de Leads & Carteira Comercial';
-    subtitulo = `Filtros: Cidade [${cid}] • Produto [${prod}] • Status [${st}] • Período [${di} a ${df}]`;
-
-    let sumProp = 0, sumFech = 0;
-    const rowsHtml = filtered.map(l => {
-      const vp = Number(l.valor_com_perm || l.valor_sem_perm || 0);
-      const vf = Number(l.valor_fechamento || 0);
-      sumProp += vp;
-      sumFech += vf;
+    let totVal = 0;
+    const rowsHtml = filtered.length ? filtered.map(l => {
+      const val = Number(l.valor_fechamento) || Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0;
+      totVal += val;
       return `
         <tr>
           <td>${fmtBR(l.data_cadastro)}</td>
-          <td><strong>${l.empresa || '—'}</strong></td>
-          <td>${l.nome_lead || '—'}</td>
-          <td>${l.telefone || l.whatsapp || '—'}</td>
+          <td><strong>${l.empresa}</strong></td>
+          <td>${l.nome_lead}</td>
+          <td>${l.telefone || '—'}</td>
           <td>${l.cidade || '—'}/${l.estado || ''}</td>
-          <td>${l.produto_vendido || l.produto || '—'}</td>
-          <td>${l.status || '—'}</td>
+          <td>${l.produto_vendido || l.produto}</td>
+          <td>${l.status}</td>
           <td>${fmtBR(l.proximo_contato)}</td>
-          <td class="num-right">${fmtMoney(vp)}</td>
-          <td class="num-right"><strong>${fmtMoney(vf)}</strong></td>
+          <td class="num-right">${fmtMoney(val)}</td>
         </tr>
       `;
-    }).join('');
+    }).join('') : '<tr><td colspan="9" style="text-align:center;">Nenhum lead encontrado para os filtros aplicados.</td></tr>';
 
-    bodyHtml = `
-      <div class="print-sheet-section-title">Listagem Analítica de Leads (${filtered.length} registros)</div>
+    sheet.innerHTML = `
+      ${headerHtml('Relatório Filtrado de Leads', `Filtros: Cidade [${cid}] • Produto [${prod}] • Status [${st}] • Período [${di} a ${df}]`)}
+      <div class="print-sheet-section-title">Base de Clientes &amp; Leads Selecionados (${filtered.length} registro(s))</div>
       <table class="print-sheet-table">
         <thead>
           <tr>
             <th>Cadastro</th>
-            <th>Empresa / Nome Fantasia</th>
+            <th>Empresa / Fantasia</th>
             <th>Contato</th>
             <th>Telefone</th>
             <th>Cidade/UF</th>
             <th>Produto</th>
             <th>Status</th>
             <th>Próx. Contato</th>
-            <th class="num-right">Proposta</th>
-            <th class="num-right">Vlr. Fechado</th>
+            <th class="num-right">Valor Ref.</th>
           </tr>
         </thead>
-        <tbody>${rowsHtml || '<tr><td colspan="10">Nenhum lead encontrado para os filtros aplicados.</td></tr>'}</tbody>
+        <tbody>${rowsHtml}</tbody>
         <tfoot>
           <tr>
-            <td colspan="8">TOTAL CONSOLIDADO (${filtered.length} registros)</td>
-            <td class="num-right">${fmtMoney(sumProp)}</td>
-            <td class="num-right">${fmtMoney(sumFech)}</td>
+            <td colspan="8">TOTAL GERAL (${filtered.length} lead(s) listado(s))</td>
+            <td class="num-right">${fmtMoney(totVal)}</td>
           </tr>
         </tfoot>
       </table>
     `;
-  } else if (activeView === 'view-comissoes') {
-    titulo = 'Demonstrativo Financeiro de Comissões';
+    return;
+  }
+
+  if (activeView === 'comissoes') {
     const rows = getFilteredCommissions();
-    let sumVenda = 0, sumCom = 0, sumPago = 0, sumPend = 0;
+    let totVenda = 0, totCom = 0, totPago = 0, totPend = 0;
 
-    const trs = rows.map(({ lead: l, calc }) => {
+    const rowsHtml = rows.length ? rows.map(({ lead: l, calc }) => {
+      totVenda += calc.valorFechamento;
+      totCom += calc.totalComissao;
+      totPago += calc.pago;
+      totPend += calc.aReceber;
+
       const prod = l.produto_vendido || l.produto;
-      sumVenda += calc.valorFechamento;
-      sumCom += calc.totalComissao;
-      sumPago += calc.pago;
-      sumPend += calc.aReceber;
-
-      let parcelasTxt = 'Sem comissão';
+      let detParcelas = 'Sem comissão';
       if (prod === 'Software') {
-        parcelasTxt = `1ª: ${fmtMoney(calc.v1)} (${l.comissao_1a_paga ? 'Pago ' + fmtBR(l.comissao_1a_data) : 'Prev ' + fmtBR(calc.prev1)}) | 2ª: ${fmtMoney(calc.v2)} (${l.comissao_2a_paga ? 'Pago ' + fmtBR(l.comissao_2a_data) : 'Prev ' + fmtBR(calc.prev2)})`;
+        detParcelas = `1ª: ${fmtMoney(calc.v1)} (${l.comissao_1a_paga ? 'Pago ' + fmtBR(l.comissao_1a_data) : 'Prev ' + fmtBR(calc.prev1)}) | 2ª: ${fmtMoney(calc.v2)} (${l.comissao_2a_paga ? 'Pago ' + fmtBR(l.comissao_2a_data) : 'Prev ' + fmtBR(calc.prev2)})`;
       } else if (prod === 'Equipamentos') {
-        parcelasTxt = `3%: ${fmtMoney(calc.ve)} (${l.comissao_equip_paga ? 'Pago ' + fmtBR(l.comissao_equip_data) : 'Prev ' + fmtBR(calc.prevE)})`;
+        detParcelas = `Única 3%: ${fmtMoney(calc.ve)} (${l.comissao_equip_paga ? 'Pago ' + fmtBR(l.comissao_equip_data) : 'Prev ' + fmtBR(calc.prevE)})`;
       }
 
       return `
         <tr>
           <td>${fmtBR(l.data_fechamento || l.data_cadastro)}</td>
           <td><strong>${l.empresa}</strong> (${l.nome_lead})</td>
-          <td>${l.cidade}/${l.estado}</td>
+          <td>${l.cidade || '—'}/${l.estado || ''}</td>
           <td>${prod}</td>
-          <td>${parcelasTxt}</td>
-          <td>${calc.situacaoLabel}</td>
           <td class="num-right">${fmtMoney(calc.valorFechamento)}</td>
+          <td>${detParcelas}</td>
           <td class="num-right">${fmtMoney(calc.totalComissao)}</td>
           <td class="num-right">${fmtMoney(calc.pago)}</td>
           <td class="num-right">${fmtMoney(calc.aReceber)}</td>
+          <td>${calc.situacaoLabel}</td>
         </tr>
       `;
-    }).join('');
+    }).join('') : '<tr><td colspan="10" style="text-align:center;">Nenhum lançamento encontrado no filtro atual.</td></tr>';
 
-    bodyHtml = `
-      <div class="print-sheet-section-title">Tabela Consolidada de Comissões (${rows.length} vendas)</div>
+    sheet.innerHTML = `
+      ${headerHtml('Planilha de Controle de Comissões', 'Demonstrativo financeiro detalhado de vendas fechadas, parcelas, previsões e saldos')}
+      <div class="print-sheet-section-title">Lançamentos de Comissões (${rows.length} venda(s))</div>
       <table class="print-sheet-table">
         <thead>
           <tr>
             <th>Data Fech.</th>
             <th>Cliente / Contato</th>
-            <th>Praça</th>
-            <th>Produto</th>
-            <th>Detalhamento Parcelas &amp; Datas</th>
-            <th>Situação</th>
-            <th class="num-right">Vlr. Venda</th>
-            <th class="num-right">Comissão</th>
-            <th class="num-right">Recebido</th>
-            <th class="num-right">Pendente</th>
-          </tr>
-        </thead>
-        <tbody>${trs || '<tr><td colspan="10">Nenhum registro encontrado.</td></tr>'}</tbody>
-        <tfoot>
-          <tr>
-            <td colspan="6">TOTAIS CONSOLIDADOS</td>
-            <td class="num-right">${fmtMoney(sumVenda)}</td>
-            <td class="num-right">${fmtMoney(sumCom)}</td>
-            <td class="num-right">${fmtMoney(sumPago)}</td>
-            <td class="num-right">${fmtMoney(sumPend)}</td>
-          </tr>
-        </tfoot>
-      </table>
-    `;
-  } else if (activeView === 'view-relatorios') {
-    const di = document.getElementById('rDataIni').value;
-    const df = document.getElementById('rDataFim').value;
-    titulo = 'Relatório Gerencial — Inteligência Comercial';
-    subtitulo = `Período: ${di ? fmtBR(di) : 'Início'} até ${df ? fmtBR(df) : 'Hoje'}`;
-
-    const list = getFilteredReportLeads(di, df);
-    const vendas = list.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
-    const fatTotal = vendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-    const comTotal = vendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
-
-    const prods = ['Software', 'Migração BD', 'Equipamentos'];
-    const prodRows = prods.map(p => {
-      const pLeads = list.filter(l => (l.produto_vendido || l.produto) === p);
-      const pVendas = vendas.filter(l => (l.produto_vendido || l.produto) === p);
-      const pFat = pVendas.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-      const pCom = pVendas.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
-      const conv = pLeads.length ? ((pVendas.length / pLeads.length) * 100).toFixed(1) + '%' : '0.0%';
-      return `
-        <tr>
-          <td><strong>${p}</strong></td>
-          <td class="num-right">${pLeads.length}</td>
-          <td class="num-right">${pVendas.length}</td>
-          <td class="num-right">${conv}</td>
-          <td class="num-right">${fmtMoney(pFat)}</td>
-          <td class="num-right">${fmtMoney(pCom)}</td>
-        </tr>
-      `;
-    }).join('');
-
-    const vendasRows = vendas.map(l => {
-      const c = calcCommissionBreakdown(l);
-      return `
-        <tr>
-          <td>${fmtBR(l.data_fechamento || l.data_cadastro)}</td>
-          <td><strong>${l.empresa}</strong></td>
-          <td>${l.nome_lead}</td>
-          <td>${l.cidade}/${l.estado}</td>
-          <td>${l.produto_vendido || l.produto}</td>
-          <td>${l.origem}</td>
-          <td class="num-right">${fmtMoney(l.valor_fechamento)}</td>
-          <td class="num-right">${fmtMoney(c.totalComissao)}</td>
-        </tr>
-      `;
-    }).join('');
-
-    bodyHtml = `
-      <div class="print-sheet-section-title">1. Resumo Consolidado por Linha de Produto</div>
-      <table class="print-sheet-table">
-        <thead>
-          <tr>
-            <th>Produto</th>
-            <th class="num-right">Leads</th>
-            <th class="num-right">Vendas</th>
-            <th class="num-right">Conversão</th>
-            <th class="num-right">Faturamento</th>
-            <th class="num-right">Comissão Gerada</th>
-          </tr>
-        </thead>
-        <tbody>${prodRows}</tbody>
-        <tfoot>
-          <tr>
-            <td>TOTAL GERAL</td>
-            <td class="num-right">${list.length}</td>
-            <td class="num-right">${vendas.length}</td>
-            <td class="num-right">${list.length ? ((vendas.length / list.length) * 100).toFixed(1) + '%' : '0.0%'}</td>
-            <td class="num-right">${fmtMoney(fatTotal)}</td>
-            <td class="num-right">${fmtMoney(comTotal)}</td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div class="print-sheet-section-title">2. Relação Analítica de Negócios Fechados (${vendas.length})</div>
-      <table class="print-sheet-table">
-        <thead>
-          <tr>
-            <th>Fechamento</th>
-            <th>Empresa</th>
-            <th>Contato</th>
             <th>Cidade/UF</th>
             <th>Produto</th>
-            <th>Origem</th>
-            <th class="num-right">Vlr. Fechado</th>
+            <th class="num-right">Vlr. Venda</th>
+            <th>Detalhamento de Parcelas</th>
             <th class="num-right">Comissão</th>
+            <th class="num-right">Recebido</th>
+            <th class="num-right">A Receber</th>
+            <th>Situação</th>
           </tr>
         </thead>
-        <tbody>${vendasRows || '<tr><td colspan="8">Nenhuma venda no período.</td></tr>'}</tbody>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">TOTAIS CONSOLIDADOS (${rows.length} venda(s))</td>
+            <td class="num-right">${fmtMoney(totVenda)}</td>
+            <td>—</td>
+            <td class="num-right">${fmtMoney(totCom)}</td>
+            <td class="num-right">${fmtMoney(totPago)}</td>
+            <td class="num-right">${fmtMoney(totPend)}</td>
+            <td>—</td>
+          </tr>
+        </tfoot>
       </table>
     `;
-  } else {
-    const mesSel = document.getElementById('dashMonthFilter')?.value || todayStr().slice(0, 7);
-    titulo = `Resumo Executivo Comercial — Competência ${mesSel}`;
+    return;
+  }
 
-    const vendasMes = allLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status) && ((l.data_fechamento || l.data_cadastro || '').startsWith(mesSel)));
-    const pipeAtivo = allLeads.filter(l => !l.arquivado && ['Novo','Negociando','Proposta'].includes(l.status));
+  if (activeView === 'leads') {
+    const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+    const fs = document.getElementById('fStatus').value;
+    const fp = document.getElementById('fProduto').value;
+    const fo = document.getElementById('fOrigem').value;
+    const di = document.getElementById('fDataIni').value;
+    const df = document.getElementById('fDataFim').value;
+    const showArch = document.getElementById('fShowArchived').checked;
 
-    const fatMes = vendasMes.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
-    const pipeVal = pipeAtivo.reduce((s, l) => s + (Number(l.valor_com_perm || l.valor_sem_perm || 0)), 0);
+    const filtered = allLeads.filter(l => {
+      if (!showArch && l.arquivado) return false;
+      if (fs && l.status !== fs) return false;
+      if (fp && (l.produto_vendido || l.produto) !== fp && l.produto !== fp) return false;
+      if (fo && l.origem !== fo) return false;
+      if (di && (l.data_cadastro || '') < di) return false;
+      if (df && (l.data_cadastro || '') > df) return false;
+      if (!matchesGlobalQuery(l, q)) return false;
+      return true;
+    });
 
-    const pipeRows = pipeAtivo.slice(0, 35).map(l => `
-      <tr>
-        <td>${fmtBR(l.data_cadastro)}</td>
-        <td><strong>${l.empresa}</strong> (${l.nome_lead})</td>
-        <td>${l.cidade}/${l.estado}</td>
-        <td>${l.produto}</td>
-        <td>${l.status}</td>
-        <td>${fmtBR(l.proximo_contato)}</td>
-        <td class="num-right">${fmtMoney(l.valor_com_perm || l.valor_sem_perm || 0)}</td>
-      </tr>
-    `).join('');
+    let totVal = 0;
+    const rowsHtml = filtered.length ? filtered.map(l => {
+      const val = Number(l.valor_fechamento) || Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0;
+      totVal += val;
+      return `
+        <tr>
+          <td>${fmtBR(l.data_cadastro)}</td>
+          <td><strong>${l.empresa}</strong></td>
+          <td>${l.nome_lead}</td>
+          <td>${l.telefone || '—'}</td>
+          <td>${l.cidade || '—'}/${l.estado || ''}</td>
+          <td>${l.produto_vendido || l.produto}</td>
+          <td>${l.origem || '—'}</td>
+          <td>${l.status}</td>
+          <td>${fmtBR(l.proximo_contato)}</td>
+          <td class="num-right">${fmtMoney(val)}</td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="10" style="text-align:center;">Nenhum lead encontrado.</td></tr>';
 
-    bodyHtml = `
-      <div class="print-sheet-section-title">1. Indicadores Executivos (${mesSel})</div>
-      <table class="print-sheet-table">
-        <thead>
-          <tr>
-            <th>Vendas Fechadas no Mês</th>
-            <th class="num-right">Faturamento Realizado</th>
-            <th class="num-right">Oportunidades Ativas</th>
-            <th class="num-right">Volume em Pipeline</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>${vendasMes.length} venda(s)</strong></td>
-            <td class="num-right"><strong>${fmtMoney(fatMes)}</strong></td>
-            <td class="num-right">${pipeAtivo.length} lead(s)</td>
-            <td class="num-right"><strong>${fmtMoney(pipeVal)}</strong></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="print-sheet-section-title">2. Carteira Ativa em Negociação / Proposta</div>
+    sheet.innerHTML = `
+      ${headerHtml('Relatório Tabular de Leads & Carteira', 'Listagem comercial consolidada conforme filtros ativos')}
+      <div class="print-sheet-section-title">Base de Leads (${filtered.length} registro(s))</div>
       <table class="print-sheet-table">
         <thead>
           <tr>
             <th>Cadastro</th>
-            <th>Cliente / Empresa</th>
+            <th>Empresa / Fantasia</th>
+            <th>Contato</th>
+            <th>Telefone</th>
             <th>Cidade/UF</th>
             <th>Produto</th>
-            <th>Etapa</th>
+            <th>Origem</th>
+            <th>Status</th>
             <th>Próx. Contato</th>
-            <th class="num-right">Valor Proposta</th>
+            <th class="num-right">Valor Ref.</th>
           </tr>
         </thead>
-        <tbody>${pipeRows || '<tr><td colspan="7">Nenhuma oportunidade ativa.</td></tr>'}</tbody>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="9">TOTAL GERAL (${filtered.length} cliente(s))</td>
+            <td class="num-right">${fmtMoney(totVal)}</td>
+          </tr>
+        </tfoot>
       </table>
     `;
+    return;
   }
 
+  // Fallback: Dashboard / Relatórios Gerenciais / Demais Telas -> Planilha Gerencial Executiva Completa
+  const di = document.getElementById('rDataIni')?.value || '';
+  const df = document.getElementById('rDataFim')?.value || '';
+  const pr = document.getElementById('rProduto')?.value || '';
+  const cid = (document.getElementById('rCidade')?.value || '').trim().toLowerCase();
+
+  const baseLeads = allLeads.filter(l => {
+    if (pr && (l.produto_vendido || l.produto) !== pr && l.produto !== pr) return false;
+    if (cid && !(l.cidade || '').toLowerCase().includes(cid)) return false;
+    const dRef = l.data_fechamento || l.data_cadastro || '';
+    if (di && dRef < di) return false;
+    if (df && dRef > df) return false;
+    return true;
+  });
+
+  const vendas = baseLeads.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+  const prods = ['Software', 'Migração BD', 'Equipamentos'];
+
+  let totLeadsP = 0, totVendasP = 0, totFatP = 0, totComP = 0;
+  const prodRows = prods.map(p => {
+    const lds = baseLeads.filter(l => (l.produto_vendido || l.produto) === p || l.produto === p);
+    const vds = vendas.filter(l => (l.produto_vendido || l.produto) === p);
+    const fat = vds.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+    const com = vds.reduce((s, l) => s + calcCommissionBreakdown(l).totalComissao, 0);
+    const conv = lds.length ? ((vds.length / lds.length) * 100).toFixed(1) : '0.0';
+    totLeadsP += lds.length; totVendasP += vds.length; totFatP += fat; totComP += com;
+    return `
+      <tr>
+        <td><strong>${p}</strong></td>
+        <td class="num-right">${lds.length}</td>
+        <td class="num-right">${vds.length}</td>
+        <td class="num-right">${conv}%</td>
+        <td class="num-right">${fmtMoney(fat)}</td>
+        <td class="num-right">${fmtMoney(com)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  let totVendasLista = 0, totComLista = 0;
+  const vendasRows = vendas.length ? vendas.map(l => {
+    const vf = Number(l.valor_fechamento) || 0;
+    const c = calcCommissionBreakdown(l);
+    totVendasLista += vf;
+    totComLista += c.totalComissao;
+    return `
+      <tr>
+        <td>${fmtBR(l.data_fechamento || l.data_cadastro)}</td>
+        <td><strong>${l.empresa}</strong></td>
+        <td>${l.nome_lead}</td>
+        <td>${l.cidade || '—'}/${l.estado || ''}</td>
+        <td>${l.produto_vendido || l.produto}</td>
+        <td>${l.origem || '—'}</td>
+        <td class="num-right">${fmtMoney(vf)}</td>
+        <td class="num-right">${fmtMoney(c.totalComissao)}</td>
+        <td>${c.situacaoLabel}</td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="9" style="text-align:center;">Nenhuma venda fechada no período selecionado.</td></tr>';
+
   sheet.innerHTML = `
-    <div class="print-sheet-header">
-      <div>
-        <h1>${titulo}</h1>
-        <p>${subtitulo}</p>
-      </div>
-      <div class="print-sheet-meta">
-        <div><strong>Emitido em:</strong> ${dataGeracao}</div>
-        <div><strong>Consultor:</strong> Pedro Ivo</div>
-      </div>
-    </div>
-    ${bodyHtml}
+    ${headerHtml('Relatório Gerencial de Vendas & Performance', `Período: ${di ? fmtBR(di) : 'Início'} até ${df ? fmtBR(df) : 'Atual'} • Produto: ${pr || 'Todos'}`)}
+
+    <div class="print-sheet-section-title">1. Resumo Consolidado por Produto</div>
+    <table class="print-sheet-table">
+      <thead>
+        <tr>
+          <th>Linha de Produto</th>
+          <th class="num-right">Leads Recebidos</th>
+          <th class="num-right">Vendas Fechadas</th>
+          <th class="num-right">Conversão (%)</th>
+          <th class="num-right">Faturamento Fechado</th>
+          <th class="num-right">Comissão Gerada</th>
+        </tr>
+      </thead>
+      <tbody>${prodRows}</tbody>
+      <tfoot>
+        <tr>
+          <td>TOTAL CONSOLIDADO</td>
+          <td class="num-right">${totLeadsP}</td>
+          <td class="num-right">${totVendasP}</td>
+          <td class="num-right">${totLeadsP ? ((totVendasP / totLeadsP) * 100).toFixed(1) : '0.0'}%</td>
+          <td class="num-right">${fmtMoney(totFatP)}</td>
+          <td class="num-right">${fmtMoney(totComP)}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="print-sheet-section-title">2. Detalhamento Analítico de Vendas Fechadas (${vendas.length})</div>
+    <table class="print-sheet-table">
+      <thead>
+        <tr>
+          <th>Data Fech.</th>
+          <th>Empresa / Fantasia</th>
+          <th>Contato</th>
+          <th>Cidade/UF</th>
+          <th>Produto</th>
+          <th>Origem</th>
+          <th class="num-right">Vlr. Fechado</th>
+          <th class="num-right">Comissão</th>
+          <th>Status Comissão</th>
+        </tr>
+      </thead>
+      <tbody>${vendasRows}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6">TOTAL DAS VENDAS LISTADAS (${vendas.length})</td>
+          <td class="num-right">${fmtMoney(totVendasLista)}</td>
+          <td class="num-right">${fmtMoney(totComLista)}</td>
+          <td>—</td>
+        </tr>
+      </tfoot>
+    </table>
   `;
 }
 
-window.addEventListener('beforeprint', buildPrintSheet);
+window.addEventListener('beforeprint', buildTabularPrintSheet);
 window.addEventListener('afterprint', () => { printModeOverride = null; });
 
-checkSession();
+window.addEventListener('DOMContentLoaded', checkSession);
 </script>
 </body>
 </html>
