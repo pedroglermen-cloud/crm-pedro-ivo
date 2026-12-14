@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#040914">
+<link rel="manifest" href="/manifest.json">
 <title>Prospecção Pedro Ivo — Terminal Mobile</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,8 +318,8 @@
 // ============================================================================
 // CONFIGURAÇÃO SUPABASE (USE SUA PROJECT URL E ANON PUBLIC KEY)
 // ============================================================================
-const SUPABASE_URL = localStorage.getItem('bema_sb_url') || "COLE_SUA_SUPABASE_URL_AQUI";
-const SUPABASE_ANON_KEY = localStorage.getItem('bema_sb_key') || "COLE_SUA_ANON_KEY_AQUI";
+const SUPABASE_URL = localStorage.getItem('bema_sb_url') || "https://sjpydjgymwnodbvglihu.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = localStorage.getItem('bema_sb_key') || "sb_publishable_nGREn5gqN9w8J8jbq1polA_zFgCACwl";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
@@ -595,6 +596,13 @@ function switchTab(name, btn) {
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
+  if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('Modo offline ativado!'))
+      .catch((err) => console.error('Erro SW:', err));
+  });
+}
 </script>
 </body>
 </html>
