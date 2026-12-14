@@ -247,6 +247,10 @@
   }
   body.light-theme .futuristic-chart-card { background: #F8FAFC; border-color: rgba(2, 132, 199, 0.22); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
   .chart-box-tall { position: relative; width: 100%; flex: 1; min-height: 270px; }
+  .dash-tier.tier-prospeccao { border-top: 3px solid #8B5CF6; }
+  .tier-prospeccao .dash-tier-badge { background: rgba(139, 92, 246, 0.16); color: #A78BFA; border: 1px solid rgba(139, 92, 246, 0.38); }
+  body.light-theme .tier-prospeccao .dash-tier-badge { color: #5B21B6; }
+  .prosp-mini-table-scroll { max-height: 270px; overflow-y: auto; border-radius: 10px; border: 1px solid var(--border-subtle); }
   .kpi-card.cyber-glow {
     position: relative; overflow: hidden;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255,255,255,0.08);
@@ -1268,6 +1272,72 @@
               <span>Resgate de pipeline</span>
             </div>
             <div id="dashStaleLeads"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÍVEL 4: TELEMETRIA DE PROSPECÇÃO EM CAMPO -->
+      <div class="dash-tier tier-prospeccao" style="margin-bottom:0;">
+        <div class="dash-tier-header">
+          <div>
+            <span class="dash-tier-badge">Nível 4 • Prospecção</span>
+            <span class="dash-tier-title">Visitas em Campo por Cidade, Data &amp; Conversão em Leads (%)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <select id="dashProspPeriodFilter" onchange="renderDashboard()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);font-size:12px;font-weight:700;">
+              <option value="month">Mês Selecionado</option>
+              <option value="all">Todo o Histórico</option>
+            </select>
+            <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Radar de Campo</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="dashProspeccaoKpis"></div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🏙️ Visitas por Cidade &amp; Convertidas em Leads</h3>
+              <span>Volume visitado vs. leads gerados por praça</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashProspCidade"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>📅 Evolução de Visitas por Data &amp; Conversões</h3>
+              <span>Cronologia diária de campo</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashProspData"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>🎯 Taxa de Conversão Visita → Lead por Cidade (%)</h3>
+              <span>Eficiência de qualificação por praça</span>
+            </div>
+            <div class="chart-box-tall"><canvas id="chartDashProspConvPct"></canvas></div>
+          </div>
+          <div class="card futuristic-chart-card">
+            <div class="card-header">
+              <h3>📋 Detalhamento por Cidade (Visitas, Leads &amp; %)</h3>
+              <span>Consolidado com rolagem</span>
+            </div>
+            <div class="prosp-mini-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cidade</th>
+                    <th>Visitas</th>
+                    <th>Em Prospecção</th>
+                    <th>Convertidas (Leads)</th>
+                    <th>Conversão (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="dashProspCityTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -3198,6 +3268,136 @@ function renderDashboard() {
       <button type="button" class="btn btn-outline btn-sm" onclick="openClientProfile(${l.id})">Ficha</button>
     </div>
   `).join('') : '<small style="color:var(--text-secondary)">Nenhuma oportunidade parada há mais de 7 dias.</small>';
+
+  // --- NÍVEL 4: RELATÓRIOS DE PROSPECÇÃO EM CAMPO ---
+  const prospPeriod = document.getElementById('dashProspPeriodFilter')?.value || 'month';
+  const prospFiltered = prospPeriod === 'month'
+    ? allProspeccoes.filter(p => (p.data_visita || '').startsWith(mesSel))
+    : [...allProspeccoes];
+
+  const totalVisitasP = prospFiltered.length;
+  const convVisitasP = prospFiltered.filter(p => Boolean(p.convertido_lead_id)).length;
+  const pendVisitasP = totalVisitasP - convVisitasP;
+  const taxaConvVisitasP = totalVisitasP > 0 ? ((convVisitasP / totalVisitasP) * 100).toFixed(1) : '0.0';
+  const cidadesUnicasP = new Set(prospFiltered.map(p => (p.cidade || 'Não inf.').trim().toUpperCase())).size;
+
+  const prospKpiContainer = document.getElementById('dashProspeccaoKpis');
+  if (prospKpiContainer) {
+    prospKpiContainer.innerHTML = `
+      <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Total de Visitas</span><span>🚶</span></div><div class="kpi-val">${totalVisitasP}</div><div class="kpi-sub">${cidadesUnicasP} cidade(s) visitada(s)</div></div>
+      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Convertidas em Lead</span><span>🚀</span></div><div class="kpi-val">${convVisitasP}</div><div class="kpi-sub">Enviadas ao funil comercial</div></div>
+      <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Aguardando Conversão</span><span>⏳</span></div><div class="kpi-val">${pendVisitasP}</div><div class="kpi-sub">Visitas em prospecção ativa</div></div>
+      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Taxa de Conversão (%)</span><span>🎯</span></div><div class="kpi-val">${taxaConvVisitasP}%</div><div class="kpi-sub">Aproveitamento visita → lead</div></div>
+    `;
+  }
+
+  // Agrupamento por Cidade
+  const prospCityMap = {};
+  prospFiltered.forEach(p => {
+    const rawCity = (p.cidade || 'Não informada').trim();
+    const key = rawCity ? rawCity.charAt(0).toUpperCase() + rawCity.slice(1) : 'Não informada';
+    if (!prospCityMap[key]) prospCityMap[key] = { visitas: 0, conv: 0, pend: 0 };
+    prospCityMap[key].visitas++;
+    if (p.convertido_lead_id) prospCityMap[key].conv++;
+    else prospCityMap[key].pend++;
+  });
+  const cityEntries = Object.entries(prospCityMap).sort((a, b) => b[1].visitas - a[1].visitas);
+  const topProspCities = cityEntries.slice(0, 10);
+
+  renderChart('chartDashProspCidade', 'bar',
+    topProspCities.length ? topProspCities.map(c => c[0]) : ['Sem visitas'],
+    [
+      {
+        label: 'Visitas Realizadas',
+        data: topProspCities.length ? topProspCities.map(c => c[1].visitas) : [0],
+        backgroundColor: 'rgba(139, 92, 246, 0.55)',
+        borderColor: '#A78BFA',
+        borderWidth: 1.5,
+        borderRadius: 7
+      },
+      {
+        label: 'Convertidas em Lead',
+        data: topProspCities.length ? topProspCities.map(c => c[1].conv) : [0],
+        backgroundColor: '#10B981',
+        borderRadius: 7
+      }
+    ],
+    null, false, false
+  );
+
+  // Agrupamento por Data
+  const prospDateMap = {};
+  prospFiltered.forEach(p => {
+    const d = p.data_visita || todayStr();
+    if (!prospDateMap[d]) prospDateMap[d] = { visitas: 0, conv: 0 };
+    prospDateMap[d].visitas++;
+    if (p.convertido_lead_id) prospDateMap[d].conv++;
+  });
+  const dateKeys = Object.keys(prospDateMap).sort().slice(-15);
+  const dateLabels = dateKeys.length ? dateKeys.map(d => fmtBR(d).slice(0, 5)) : ['Sem dados'];
+
+  renderChart('chartDashProspData', 'line',
+    dateLabels,
+    [
+      {
+        label: 'Visitas no Dia',
+        data: dateKeys.length ? dateKeys.map(k => prospDateMap[k].visitas) : [0],
+        borderColor: '#00B4F0',
+        backgroundColor: 'rgba(0, 180, 240, 0.18)',
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: '#38BDF8',
+        tension: 0.35,
+        fill: true
+      },
+      {
+        label: 'Convertidas em Lead',
+        data: dateKeys.length ? dateKeys.map(k => prospDateMap[k].conv) : [0],
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16, 185, 129, 0.14)',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: '#34D399',
+        tension: 0.35,
+        fill: true
+      }
+    ],
+    null, false, false
+  );
+
+  // Gráfico % Conversão por Cidade
+  const convPctData = topProspCities.length
+    ? topProspCities.map(c => c[1].visitas > 0 ? Number(((c[1].conv / c[1].visitas) * 100).toFixed(1)) : 0)
+    : [0];
+  renderChart('chartDashProspConvPct', 'bar',
+    topProspCities.length ? topProspCities.map(c => c[0]) : ['Sem dados'],
+    [{
+      label: 'Taxa de Conversão (%)',
+      data: convPctData,
+      backgroundColor: 'rgba(0, 180, 240, 0.65)',
+      borderColor: '#38BDF8',
+      borderWidth: 1.5,
+      borderRadius: 7
+    }],
+    null, false, false
+  );
+
+  // Tabela consolidada por cidade com rolagem
+  const prospCityTbody = document.getElementById('dashProspCityTableBody');
+  if (prospCityTbody) {
+    prospCityTbody.innerHTML = cityEntries.length ? cityEntries.map(([city, st]) => {
+      const pct = st.visitas > 0 ? ((st.conv / st.visitas) * 100).toFixed(1) : '0.0';
+      return `
+        <tr>
+          <td><strong>${city}</strong></td>
+          <td>${st.visitas}</td>
+          <td><span style="color:#F59E0B;font-weight:700;">${st.pend}</span></td>
+          <td><span style="color:#10B981;font-weight:800;">${st.conv}</span></td>
+          <td><span class="badge st-Fechado">${pct}%</span></td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:16px;">Nenhuma visita registrada neste período.</td></tr>';
+  }
 }
 
 /* ==========================================================================
