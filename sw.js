@@ -2,7 +2,7 @@ const CACHE_NAME = 'prospeccao-pedro-v1';
 const ASSETS_TO_CACHE = [
   '/app.html',
   '/manifest.json',
-  '/logo-crm-pedro-ivo.png',
+  '/Logo Corporativo CRM Pedro Ivo.jpeg',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap'
 ];
