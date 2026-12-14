@@ -1,6 +1,8 @@
 {
+  "id": "/app.html",
   "name": "Prospecção Pedro Ivo",
   "short_name": "Prospecção",
+  "description": "Terminal rápido de registro de visitas comerciais e prospecção em campo — BemaSoft Automação Comercial.",
   "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
@@ -9,10 +11,16 @@
   "theme_color": "#00B4F0",
   "icons": [
     {
-      "src": "/Logo Corporativo CRM Pedro Ivo.jpeg",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
