@@ -81,6 +81,15 @@
     border-color: var(--bema-bright); box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.2);
   }
 
+  .pwd-wrap { position: relative; display: flex; align-items: center; }
+  .pwd-wrap input { padding-right: 76px; }
+  .pwd-toggle {
+    position: absolute; right: 10px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--bema-bright); border-radius: 8px; padding: 6px 9px;
+    font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
   /* Botão Principal Futurístico */
@@ -136,7 +145,7 @@
     position: fixed; top: 76px; left: 16px; right: 16px; z-index: 200;
     max-width: 508px; margin: 0 auto; padding: 13px 16px; border-radius: 12px;
     font-size: 13px; font-weight: 700; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
-    display: none;
+    display: none; line-height: 1.4;
   }
   .toast.ok { background: linear-gradient(135deg, #059669, #047857); display: block; }
   .toast.warn { background: linear-gradient(135deg, #D97706, #B45309); display: block; }
@@ -166,11 +175,14 @@
     <form onsubmit="doLogin(event)">
       <div class="field">
         <label>E-mail</label>
-        <input type="email" id="loginEmail" required placeholder="pedroivo@bemasoft.com.br">
+        <input type="email" id="loginEmail" required placeholder="pedroglermen@gmail.com" autocomplete="email">
       </div>
       <div class="field">
         <label>Senha</label>
-        <input type="password" id="loginPass" required placeholder="••••••••">
+        <div class="pwd-wrap">
+          <input type="password" id="loginPass" required placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pwd-toggle" onclick="togglePwd(this)">Mostrar</button>
+        </div>
       </div>
       <button type="submit" class="btn-cyber" id="btnLogin" style="margin-top:16px;">🚀 ENTRAR</button>
     </form>
@@ -316,10 +328,10 @@
 
 <script>
 // ============================================================================
-// CONFIGURAÇÃO SUPABASE (USE SUA PROJECT URL E ANON PUBLIC KEY)
+// CONEXÃO SUPABASE CONFIGURADA
 // ============================================================================
-const SUPABASE_URL = localStorage.getItem('bema_sb_url') || "https://sjpydjgymwnodbvglihu.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = localStorage.getItem('bema_sb_key') || "sb_publishable_nGREn5gqN9w8J8jbq1polA_zFgCACwl";
+const SUPABASE_URL = "https://sjpydjgymwnodbvglihu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nGREn5gqN9w8J8jbq1polA_zFgCACwl";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
@@ -340,7 +352,14 @@ function showToast(msg, type = 'ok') {
   const el = document.getElementById('toastBox');
   el.textContent = msg;
   el.className = `toast ${type}`;
-  setTimeout(() => { el.className = 'toast'; }, 3800);
+  setTimeout(() => { el.className = 'toast'; }, 4200);
+}
+
+function togglePwd(btn) {
+  const inp = document.getElementById('loginPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? 'Ocultar' : 'Mostrar';
 }
 
 function maskPhone(el) {
@@ -399,7 +418,6 @@ function captureGPS(manual = false) {
     gpsBadge.textContent = '📍 GPS OK';
     gpsText.textContent = `📍 Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`;
 
-    // Preenche cidade e rua automaticamente se estiverem vazios ou atualização manual
     if (navigator.onLine && (!document.getElementById('vCidade').value || manual)) {
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
@@ -447,7 +465,13 @@ async function doLogin(e) {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   btn.disabled = false; btn.textContent = '🚀 ENTRAR';
 
-  if (error) return showToast('E-mail ou senha inválidos.', 'err');
+  if (error) {
+    if (error.message.toLowerCase().includes('invalid login credentials')) {
+      return showToast('E-mail ou senha incorretos no Supabase.', 'err');
+    }
+    return showToast('Erro de conexão: ' + error.message, 'err');
+  }
+
   currentUser = data.user;
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('accountEmail').textContent = currentUser.email;
@@ -509,7 +533,7 @@ function resetFormAfterSave() {
   const cidadeAtual = document.getElementById('vCidade').value;
   document.getElementById('visitForm').reset();
   document.getElementById('vData').value = todayISO();
-  document.getElementById('vCidade').value = cidadeAtual; // Mantém a cidade atual da rota
+  document.getElementById('vCidade').value = cidadeAtual;
 }
 
 async function syncOfflineQueue(manual = false) {
@@ -595,14 +619,13 @@ function switchTab(name, btn) {
   if (name === 'historico') loadRecentVisits();
 }
 
-window.addEventListener('DOMContentLoaded', initApp);
-  if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(() => console.log('Modo offline ativado!'))
-      .catch((err) => console.error('Erro SW:', err));
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+window.addEventListener('DOMContentLoaded', initApp);
 </script>
 </body>
 </html>
