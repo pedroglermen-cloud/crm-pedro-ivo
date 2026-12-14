@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#040914">
+<title>Prospecção Pedro Ivo — Terminal Mobile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #030712;
+    --bg-card: #0C182D;
+    --bg-input: #060E1D;
+    --bema-cyan: #00B4F0;
+    --bema-bright: #38BDF8;
+    --bema-royal: #1D4ED8;
+    --text-main: #F8FAFC;
+    --text-sub: #94A3B8;
+    --border-neon: rgba(56, 189, 248, 0.35);
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(0, 180, 240, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(29, 78, 216, 0.18) 0%, transparent 45%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 88px;
+  }
+
+  /* Header Fixo */
+  .app-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 15, 30, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-neon);
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .app-title h1 { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
+  .app-title span { font-size: 11px; color: var(--bema-bright); font-weight: 700; display: block; }
+
+  .pill {
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill.online { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .pill.offline { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .pill.gps-ok { background: rgba(0, 180, 240, 0.16); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .pill.pending { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+  .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+
+  /* Cards & Form */
+  .cyber-card {
+    background: linear-gradient(165deg, rgba(16, 33, 63, 0.9) 0%, rgba(8, 17, 34, 0.96) 100%);
+    border: 1px solid var(--border-neon);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .section-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase;
+    color: var(--bema-bright); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .field { margin-bottom: 13px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--bg-input); color: var(--text-main);
+    border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 12px;
+    padding: 12px 14px; font-size: 15px; outline: none; transition: 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--bema-bright); box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.2);
+  }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Botão Principal Futurístico */
+  .btn-cyber {
+    width: 100%; height: 54px; border-radius: 14px; border: 1px solid rgba(125, 211, 252, 0.65);
+    background: linear-gradient(135deg, #00C6FF 0%, #0284C7 50%, #1D4ED8 100%);
+    color: #FFF; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 10px 28px rgba(0, 180, 240, 0.42);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-cyber:active { transform: scale(0.98); }
+  .btn-cyber:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-mini {
+    padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border-neon);
+    background: rgba(0, 180, 240, 0.14); color: var(--bema-bright);
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* Navegação Inferior (Abas) */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(5, 11, 23, 0.96); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-neon);
+    display: grid; grid-template-columns: 1fr 1fr 1fr; height: 68px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--text-sub);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--bema-bright); }
+  .nav-btn span.ico { font-size: 20px; }
+
+  /* Lista de Histórico */
+  .visit-item {
+    background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-left: 4px solid var(--bema-cyan); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .visit-item.pending-sync { border-left-color: var(--warning); }
+  .visit-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .visit-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-action {
+    flex: 1; padding: 8px; border-radius: 9px; border: none; font-size: 12px; font-weight: 800;
+    cursor: pointer; text-align: center; text-decoration: none;
+  }
+  .btn-whats { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .btn-call { background: rgba(0, 180, 240, 0.18); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 76px; left: 16px; right: 16px; z-index: 200;
+    max-width: 508px; margin: 0 auto; padding: 13px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    display: none;
+  }
+  .toast.ok { background: linear-gradient(135deg, #059669, #047857); display: block; }
+  .toast.warn { background: linear-gradient(135deg, #D97706, #B45309); display: block; }
+  .toast.err { background: linear-gradient(135deg, #DC2626, #B91C1C); display: block; }
+
+  /* Login Overlay */
+  .login-box {
+    position: fixed; inset: 0; z-index: 150; background: var(--bg-deep);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div id="toastBox" class="toast"></div>
+
+<!-- TELA DE LOGIN -->
+<div id="loginScreen" class="login-box">
+  <div class="cyber-card" style="width:100%;max-width:400px;padding:28px 22px;">
+    <div style="text-align:center;margin-bottom:22px;">
+      <span class="pill gps-ok" style="margin-bottom:8px;">⚡ TERMINAL DE CAMPO</span>
+      <h2 style="font-size:22px;font-weight:900;">Prospecção Pedro Ivo</h2>
+      <p style="font-size:12px;color:var(--text-sub);margin-top:4px;">Use o mesmo login do CRM BemaSoft</p>
+    </div>
+    <form onsubmit="doLogin(event)">
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="loginEmail" required placeholder="pedroivo@bemasoft.com.br">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="loginPass" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-cyber" id="btnLogin" style="margin-top:16px;">🚀 ENTRAR</button>
+    </form>
+  </div>
+</div>
+
+<!-- HEADER DO APP -->
+<header class="app-header">
+  <div class="app-title">
+    <h1>Prospecção Pedro Ivo</h1>
+    <span>BemaSoft Automação Comercial</span>
+  </div>
+  <div id="netBadge" class="pill online">● Online</div>
+</header>
+
+<main class="container">
+  <!-- ABA 1: NOVA VISITA -->
+  <section id="view-nova" class="tab-view active">
+    <form id="visitForm" onsubmit="submitVisit(event)">
+      <div class="cyber-card">
+        <div class="section-label">
+          <span>🏢 Dados do Estabelecimento</span>
+          <span id="gpsBadge" class="pill gps-ok">📍 GPS Ativo</span>
+        </div>
+
+        <div class="field">
+          <label>Empresa *</label>
+          <input type="text" id="vEmpresa" required placeholder="Ex: Mercado Central">
+        </div>
+
+        <div class="field">
+          <label>Contato (Pessoa) *</label>
+          <input type="text" id="vContato" required placeholder="Ex: João Silva">
+        </div>
+
+        <div class="field">
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="vTelefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Cidade *</label>
+            <input type="text" id="vCidade" required placeholder="Mineiros">
+          </div>
+          <div class="field">
+            <label>Data da Visita *</label>
+            <input type="date" id="vData" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Endereço (Opcional)</label>
+          <input type="text" id="vEndereco" placeholder="Rua, número, bairro...">
+        </div>
+      </div>
+
+      <div class="cyber-card">
+        <div class="section-label">
+          <span>📋 Qualificação Rápida</span>
+          <button type="button" class="btn-mini" onclick="captureGPS(true)">🔄 Atualizar GPS</button>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Resultado</label>
+            <select id="vResultado">
+              <option value="Interessado">Interessado</option>
+              <option value="Enviar Proposta">Enviar Proposta</option>
+              <option value="Retornar Depois">Retornar Depois</option>
+              <option value="Sem Interesse">Sem Interesse</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Interesse</label>
+            <select id="vProduto">
+              <option value="Software">Software</option>
+              <option value="Equipamentos">Equipamentos</option>
+              <option value="Software + Equip.">Software + Equip.</option>
+              <option value="Migração BD">Migração BD</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Observações (Opcional)</label>
+          <textarea id="vObs" rows="2" placeholder="Sistema atual, quantidade de caixas, melhor horário..."></textarea>
+        </div>
+
+        <div id="gpsCoordsText" style="font-size:11px;color:var(--text-sub);margin-top:6px;">
+          📍 Localização: aguardando captura...
+        </div>
+      </div>
+
+      <div class="cyber-card" style="padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:13px;">Sincronização</strong>
+            <p style="font-size:11px;color:var(--text-sub);">Salva offline automaticamente se cair o sinal</p>
+          </div>
+          <span id="pendingCountPill" class="pill pending">0 pendentes</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-cyber" id="btnSubmitVisit">✅ REGISTRAR VISITA</button>
+    </form>
+  </section>
+
+  <!-- ABA 2: HISTÓRICO & FILA OFFLINE -->
+  <section id="view-historico" class="tab-view">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:17px;font-weight:900;">Últimas Visitas</h2>
+      <button type="button" class="btn-mini" onclick="syncOfflineQueue(true)">☁️ Sincronizar Agora</button>
+    </div>
+    <div id="historyListContainer"></div>
+  </section>
+
+  <!-- ABA 3: CONTA -->
+  <section id="view-conta" class="tab-view">
+    <div class="cyber-card">
+      <div class="section-label"><span>👤 Sessão Conectada</span></div>
+      <p id="accountEmail" style="font-size:14px;font-weight:700;margin-bottom:6px;">—</p>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:16px;">
+        Todas as visitas registradas aqui vão direto para a aba <strong>Prospecções</strong> do seu CRM Web.
+      </p>
+      <button type="button" class="btn-cyber" style="background:linear-gradient(135deg,#DC2626,#991B1B);border-color:#F87171;" onclick="doLogout()">🚪 Sair da Conta</button>
+    </div>
+  </section>
+</main>
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('nova', this)">
+    <span class="ico">➕</span><span>Nova Visita</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('historico', this)">
+    <span class="ico">📋</span><span>Histórico</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('conta', this)">
+    <span class="ico">👤</span><span>Conta</span>
+  </button>
+</nav>
+
+<script>
+// ============================================================================
+// CONFIGURAÇÃO SUPABASE (USE SUA PROJECT URL E ANON PUBLIC KEY)
+// ============================================================================
+const SUPABASE_URL = localStorage.getItem('bema_sb_url') || "COLE_SUA_SUPABASE_URL_AQUI";
+const SUPABASE_ANON_KEY = localStorage.getItem('bema_sb_key') || "COLE_SUA_ANON_KEY_AQUI";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+let currentCoords = null;
+let remoteVisits = [];
+
+function todayISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now - offset).toISOString().split('T')[0];
+}
+
+function nowTimeBR() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function showToast(msg, type = 'ok') {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.className = `toast ${type}`;
+  setTimeout(() => { el.className = 'toast'; }, 3800);
+}
+
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  else el.value = v;
+}
+
+// ============================================================================
+// STATUS DE REDE & FILA OFFLINE
+// ============================================================================
+function getOfflineQueue() {
+  return JSON.parse(localStorage.getItem('bema_offline_visits') || '[]');
+}
+
+function setOfflineQueue(list) {
+  localStorage.setItem('bema_offline_visits', JSON.stringify(list));
+  updatePendingBadge();
+}
+
+function updatePendingBadge() {
+  const q = getOfflineQueue();
+  document.getElementById('pendingCountPill').textContent = `${q.length} pendente(s)`;
+}
+
+function updateNetworkStatus() {
+  const badge = document.getElementById('netBadge');
+  if (navigator.onLine) {
+    badge.className = 'pill online';
+    badge.textContent = '● Online';
+    syncOfflineQueue(false);
+  } else {
+    badge.className = 'pill offline';
+    badge.textContent = '● Offline';
+  }
+}
+
+window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('offline', updateNetworkStatus);
+
+// ============================================================================
+// GPS & PREENCHIMENTO AUTOMÁTICO DE CIDADE
+// ============================================================================
+function captureGPS(manual = false) {
+  const gpsBadge = document.getElementById('gpsBadge');
+  const gpsText = document.getElementById('gpsCoordsText');
+  if (!navigator.geolocation) {
+    gpsBadge.textContent = '📍 Sem GPS';
+    return;
+  }
+  gpsText.textContent = '📍 Obtendo coordenadas...';
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const { latitude, longitude } = pos.coords;
+    currentCoords = { lat: latitude, lng: longitude };
+    gpsBadge.textContent = '📍 GPS OK';
+    gpsText.textContent = `📍 Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`;
+
+    // Preenche cidade e rua automaticamente se estiverem vazios ou atualização manual
+    if (navigator.onLine && (!document.getElementById('vCidade').value || manual)) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+        const data = await res.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.municipality || addr.village || '';
+        const road = [addr.road, addr.suburb].filter(Boolean).join(', ');
+        if (city) document.getElementById('vCidade').value = city;
+        if (road && !document.getElementById('vEndereco').value) document.getElementById('vEndereco').value = road;
+        if (manual) showToast('Localização e cidade atualizadas!', 'ok');
+      } catch (_) {}
+    }
+  }, () => {
+    gpsBadge.textContent = '📍 GPS Negado';
+    gpsText.textContent = '📍 Permissão de localização não autorizada.';
+  }, { enableHighAccuracy: true, timeout: 8000 });
+}
+
+// ============================================================================
+// AUTENTICAÇÃO SUPABASE
+// ============================================================================
+async function initApp() {
+  document.getElementById('vData').value = todayISO();
+  updatePendingBadge();
+  updateNetworkStatus();
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    currentUser = session.user;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('accountEmail').textContent = currentUser.email;
+    captureGPS(false);
+    await syncOfflineQueue(false);
+    await loadRecentVisits();
+  }
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true; btn.textContent = 'Conectando...';
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = '🚀 ENTRAR';
+
+  if (error) return showToast('E-mail ou senha inválidos.', 'err');
+  currentUser = data.user;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('accountEmail').textContent = currentUser.email;
+  showToast('Bem-vindo, Pedro Ivo!', 'ok');
+  captureGPS(false);
+  await syncOfflineQueue(false);
+  await loadRecentVisits();
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ============================================================================
+// SALVAMENTO & SINCRONIZAÇÃO COM TABELA `prospeccoes`
+// ============================================================================
+async function submitVisit(e) {
+  e.preventDefault();
+  if (!currentUser) return showToast('Faça login primeiro.', 'err');
+
+  const resultado = document.getElementById('vResultado').value;
+  const produto = document.getElementById('vProduto').value;
+  const obsRaw = document.getElementById('vObs').value.trim();
+  const gpsInfo = currentCoords ? ` | GPS: ${currentCoords.lat.toFixed(5)},${currentCoords.lng.toFixed(5)}` : '';
+  const obsCompleta = `[${nowTimeBR()} • ${resultado} • ${produto}] ${obsRaw}${gpsInfo}`.trim();
+
+  const record = {
+    user_id: currentUser.id,
+    data_visita: document.getElementById('vData').value || todayISO(),
+    nome_empresa: document.getElementById('vEmpresa').value.trim(),
+    contato: document.getElementById('vContato').value.trim(),
+    telefone: document.getElementById('vTelefone').value.trim(),
+    cidade: document.getElementById('vCidade').value.trim(),
+    endereco: document.getElementById('vEndereco').value.trim() || null,
+    observacao: obsCompleta
+  };
+
+  if (navigator.onLine) {
+    const { error } = await sb.from('prospeccoes').insert(record);
+    if (!error) {
+      showToast('✅ Visita enviada ao CRM na nuvem!', 'ok');
+      resetFormAfterSave();
+      await loadRecentVisits();
+      return;
+    }
+  }
+
+  // Fallback offline: guarda na fila local
+  const queue = getOfflineQueue();
+  queue.unshift({ ...record, _localId: Date.now() });
+  setOfflineQueue(queue);
+  showToast('📴 Sem internet: visita salva no aparelho! Será enviada ao reconectar.', 'warn');
+  resetFormAfterSave();
+  renderHistory();
+}
+
+function resetFormAfterSave() {
+  const cidadeAtual = document.getElementById('vCidade').value;
+  document.getElementById('visitForm').reset();
+  document.getElementById('vData').value = todayISO();
+  document.getElementById('vCidade').value = cidadeAtual; // Mantém a cidade atual da rota
+}
+
+async function syncOfflineQueue(manual = false) {
+  const queue = getOfflineQueue();
+  if (!queue.length) {
+    if (manual) showToast('Tudo já está sincronizado!', 'ok');
+    return;
+  }
+  if (!navigator.onLine || !currentUser) {
+    if (manual) showToast('Sem conexão com a internet no momento.', 'warn');
+    return;
+  }
+
+  const remaining = [];
+  let syncedCount = 0;
+
+  for (const item of queue) {
+    const payload = { ...item };
+    delete payload._localId;
+    const { error } = await sb.from('prospeccoes').insert(payload);
+    if (error) remaining.push(item);
+    else syncedCount++;
+  }
+
+  setOfflineQueue(remaining);
+  if (syncedCount > 0) {
+    showToast(`☁️ ${syncedCount} visita(s) sincronizada(s) com o CRM!`, 'ok');
+    await loadRecentVisits();
+  }
+  renderHistory();
+}
+
+async function loadRecentVisits() {
+  if (!currentUser || !navigator.onLine) return renderHistory();
+  const { data } = await sb
+    .from('prospeccoes')
+    .select('*')
+    .order('data_visita', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(25);
+  if (data) remoteVisits = data;
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyListContainer');
+  const offlineList = getOfflineQueue();
+
+  const renderCard = (v, isPending) => {
+    const digits = (v.telefone || '').replace(/\D/g, '');
+    const waNum = digits.startsWith('55') ? digits : '55' + digits;
+    const waText = encodeURIComponent(`Olá ${v.contato}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial, acabei de passar aí na ${v.nome_empresa}.`);
+    return `
+      <div class="visit-item ${isPending ? 'pending-sync' : ''}">
+        <div class="visit-top">
+          <div>
+            <strong style="font-size:15px;">${v.nome_empresa}</strong>
+            <div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">👤 ${v.contato} • 📍 ${v.cidade}</div>
+          </div>
+          <span class="pill ${isPending ? 'pending' : 'online'}">${isPending ? '⏳ Offline' : '☁️ Salvo'}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-sub);margin-top:6px;">
+          📅 ${v.data_visita.split('-').reverse().join('/')} ${v.observacao ? '• ' + v.observacao : ''}
+        </div>
+        <div class="visit-actions">
+          <a class="btn-action btn-whats" href="https://wa.me/${waNum}?text=${waText}" target="_blank">💬 WhatsApp</a>
+          <a class="btn-action btn-call" href="tel:${digits}">📞 Ligar</a>
+        </div>
+      </div>
+    `;
+  };
+
+  const htmlOffline = offlineList.map(v => renderCard(v, true)).join('');
+  const htmlRemote = remoteVisits.map(v => renderCard(v, false)).join('');
+  container.innerHTML = (htmlOffline + htmlRemote) || '<p style="text-align:center;color:var(--text-sub);padding:24px;">Nenhuma visita registrada ainda.</p>';
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'historico') loadRecentVisits();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
