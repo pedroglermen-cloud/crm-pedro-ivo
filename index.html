@@ -13,8 +13,6 @@
 </head>
 <body>
 
-<body>
-
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- TELA DE LOGIN -->
@@ -1570,7 +1568,7 @@
     <div class="modal-header">
       <div>
         <h3 style="font-size:17px;font-weight:800;">📄 Ficha de Pedido BemaSoft — Preenchimento &amp; Prévia Oficial</h3>
-        <small style="color:var(--text-secondary);">Confira ou complete os campos antes de gerar o PDF para impressão/assinatura</small>
+        <small style="color:var(--text-secondary);">Confira ou complete os campos antes de gerar o PDF em folha única A4</small>
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" id="btnTogglePedidoMode" onclick="switchPedidoModalMode('preview')">👁️ Ver Prévia da Ficha</button>
@@ -1606,7 +1604,7 @@
           </div>
           <div class="form-group">
             <label>CNPJ</label>
-            <input type="text" id="fp_cnpj">
+            <input type="text" id="fp_cnpj" placeholder="00.000.000/0001-00">
           </div>
           <div class="form-group">
             <label>Inscrição Estadual (IE)</label>
@@ -1616,7 +1614,7 @@
             <label>E-mail</label>
             <input type="email" id="fp_email">
           </div>
-          <div class="form-group">
+          <div class="form-group span-2">
             <label>Endereço</label>
             <input type="text" id="fp_endereco">
           </div>
@@ -1629,6 +1627,10 @@
             <input type="text" id="fp_cidade">
           </div>
           <div class="form-group">
+            <label>CEP</label>
+            <input type="text" id="fp_cep" placeholder="75830-000" oninput="maskCepInput(this)">
+          </div>
+          <div class="form-group">
             <label>Telefone</label>
             <input type="text" id="fp_telefone">
           </div>
@@ -1636,7 +1638,7 @@
             <label>Celular</label>
             <input type="text" id="fp_celular">
           </div>
-          <div class="form-group">
+          <div class="form-group span-2">
             <label>Vendedor (Automático)</label>
             <input type="text" id="fp_vendedor" value="PEDRO IVO G. LERMEN">
           </div>
@@ -1771,9 +1773,14 @@
       </div>
 
       <div class="form-section-card" style="margin-bottom:0;">
-        <div class="form-section-title">🖥️ 5. Pedido de Equipamentos &amp; Forma de Pagamento</div>
+        <div class="form-section-title">🖥️ 5. Pedido de Equipamentos / Serviços &amp; Forma de Pagamento</div>
         <div id="fpEquipRows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="addFpEquipRow()">+ Adicionar Linha de Equipamento</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addFpEquipRow()">+ Adicionar Linha de Item</button>
+          <div style="font-size:13px;font-weight:800;color:var(--bema-cyan-bright);">
+            Total dos Itens/Equipamentos: <span id="fpEquipLiveTotal">R$ 0,00</span>
+          </div>
+        </div>
 
         <div class="form-grid" style="margin-top:12px;">
           <div class="form-group">
@@ -1781,13 +1788,13 @@
             <select id="fp_forma_pag">
               <option value="BOLETO">BOLETO</option>
               <option value="A VISTA">À VISTA / PIX</option>
-              <option value="CARTÃO">CARTÃO</option>
+              <option value="CARTÃO">CARTÃO (MAQUININHA / LINK)</option>
               <option value="CHEQUE">CHEQUE</option>
             </select>
           </div>
           <div class="form-group span-2">
             <label>Condições de Pagamento / Observações Finais</label>
-            <input type="text" id="fp_condicoes" placeholder="Ex: Entrada + 2x no boleto / Mensalidade dia 10...">
+            <input type="text" id="fp_condicoes" placeholder="Ex: Taxa de migração R$ 250,00 • Mensalidade dia 10...">
           </div>
         </div>
       </div>
@@ -1800,8 +1807,8 @@
 
     <!-- MODO 2: PRÉVIA VISUAL EXATA DA FICHA DE PEDIDO -->
     <div id="fpPreviewContainer" style="display:none;">
-      <div style="background:#525659;padding:18px;border-radius:12px;max-height:66vh;overflow-y:auto;">
-        <div id="fpPreviewSheetRender" style="background:#FFFFFF;color:#000000;max-width:794px;margin:0 auto;padding:24px 28px;box-shadow:0 12px 32px rgba(0,0,0,0.55);border-radius:4px;"></div>
+      <div style="background:#525659;padding:18px;border-radius:12px;max-height:68vh;overflow-y:auto;">
+        <div id="fpPreviewSheetRender" style="background:#FFFFFF;color:#000000;width:794px;max-width:100%;margin:0 auto;padding:18px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.55);border-radius:4px;"></div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn btn-outline" onclick="switchPedidoModalMode('form')">◀ Voltar e Editar Campos</button>
