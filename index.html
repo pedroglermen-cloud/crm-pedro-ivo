@@ -1488,7 +1488,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="stepLeadTab(1)">Próxima Etapa ▶</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-success" id="btnModalFichaPedido" style="display:none;" onclick="openFichaPedidoFromModal()">📄 Gerar Ficha de Pedido</button>
+          <button type="button" class="btn btn-success" id="btnModalFichaPedido" style="display:none;" onclick="openFichaPedidoFromModal(event)">📄 Gerar Ficha de Pedido</button>
           <button type="button" class="btn btn-outline" onclick="closeLeadModal()">Cancelar</button>
           <button type="submit" class="btn btn-primary">☁️ Salvar Lead</button>
         </div>
@@ -1563,7 +1563,7 @@
 
 
 <!-- MODAL GERADOR E PRÉVIA DA FICHA DE PEDIDO (PADRÃO BEMASOFT) -->
-<div class="modal-backdrop" id="fichaPedidoModal" style="z-index: 2200;">
+<div class="modal-backdrop" id="fichaPedidoModal" style="z-index: 3500;">
   <div class="modal" style="max-width:980px;">
     <div class="modal-header">
       <div>
