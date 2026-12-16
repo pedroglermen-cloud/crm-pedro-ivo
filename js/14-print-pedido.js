@@ -195,38 +195,86 @@ function executeLeadsPrintReport() {
 // 3. FICHA DE PEDIDO BEMASOFT (FOLHA ÚNICA A4, CÁLCULOS E PERSISTÊNCIA)
 // =========================================================================
 
+function setFpVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = (val !== undefined && val !== null) ? val : '';
+}
+
+function setFpChecked(id, boolVal) {
+  const el = document.getElementById(id);
+  if (el) el.checked = !!boolVal;
+}
+
+function getLeadsArraySafe() {
+  if (typeof leads !== 'undefined' && Array.isArray(leads)) return leads;
+  if (typeof window !== 'undefined' && Array.isArray(window.leads)) return window.leads;
+  return [];
+}
+
+function getContadoresArraySafe() {
+  if (typeof contadores !== 'undefined' && Array.isArray(contadores)) return contadores;
+  if (typeof window !== 'undefined' && Array.isArray(window.contadores)) return window.contadores;
+  return [];
+}
+
+function extractLeadFromEditFormFallback(fallbackId) {
+  const nome = document.getElementById('f_nome_lead')?.value || '';
+  const empresa = document.getElementById('f_empresa')?.value || '';
+  const razao = document.getElementById('f_razao_social')?.value || '';
+  if (!nome && !empresa && !razao) return null;
+  return {
+    id: fallbackId || document.getElementById('leadId')?.value || ('tmp_' + Date.now()),
+    nome_lead: nome,
+    empresa: empresa,
+    razao_social: razao,
+    cnpj: document.getElementById('f_cnpj')?.value || '',
+    telefone: document.getElementById('f_telefone')?.value || '',
+    whatsapp: document.getElementById('f_whatsapp')?.value || '',
+    email: document.getElementById('f_email')?.value || '',
+    cidade: document.getElementById('f_cidade')?.value || '',
+    estado: document.getElementById('f_estado')?.value || 'GO',
+    endereco: document.getElementById('f_endereco')?.value || '',
+    etiquetas: document.getElementById('f_etiquetas')?.value || '',
+    produto: document.getElementById('f_produto')?.value || '',
+    produto_vendido: document.getElementById('f_produto_vendido')?.value || '',
+    contador_id: document.getElementById('f_contador_id')?.value || '',
+    valor_sem_perm: document.getElementById('f_valor_sem_perm')?.value || 0,
+    valor_com_perm: document.getElementById('f_valor_com_perm')?.value || 0,
+    valor_fechamento: document.getElementById('f_valor_fechamento')?.value || 0,
+    data_fechamento: document.getElementById('f_data_fechamento')?.value || '',
+    condicoes_comerciais: document.getElementById('f_condicoes_comerciais')?.value || '',
+    condicoes_pagamento: document.getElementById('f_condicoes_pagamento')?.value || ''
+  };
+}
+
 function openFichaPedidoFromModal(evt) {
   if (evt && typeof evt.preventDefault === 'function') evt.preventDefault();
   if (evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
-  const leadId = document.getElementById('leadId')?.value;
-  if (!leadId) {
-    if (typeof showToast === 'function') showToast('Salve o Lead primeiro antes de gerar a Ficha de Pedido.', 'warn');
-    return;
-  }
+  const leadId = document.getElementById('leadId')?.value || '';
   openFichaPedidoModal(leadId);
 }
 
 function populateFichaPedidoContadores(selectedId) {
   const sel = document.getElementById('fp_cnt_select');
   if (!sel) return;
-  const list = (typeof contadores !== 'undefined' && Array.isArray(contadores)) ? contadores : [];
+  const list = getContadoresArraySafe();
   sel.innerHTML = '<option value="">-- Selecione um Contador Cadastrado --</option>' +
     list.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escapeHtmlPedido(c.escritorio)} — ${escapeHtmlPedido(c.contador_nome)}</option>`).join('');
 }
 
 function fillFichaPedidoContador(contadorId) {
-  const list = (typeof contadores !== 'undefined' && Array.isArray(contadores)) ? contadores : [];
+  const list = getContadoresArraySafe();
   const cnt = list.find(c => String(c.id) === String(contadorId));
   if (!cnt) return;
-  document.getElementById('fp_cnt_escritorio').value = cnt.escritorio || '';
-  document.getElementById('fp_cnt_nome').value = cnt.contador_nome || '';
-  document.getElementById('fp_cnt_fone').value = cnt.telefone || '';
-  document.getElementById('fp_cnt_cel').value = cnt.whatsapp || cnt.telefone || '';
-  document.getElementById('fp_cnt_crc').value = cnt.crc || '';
-  document.getElementById('fp_cnt_end').value = [cnt.endereco, cnt.cidade ? `${cnt.cidade}/${cnt.estado || 'GO'}` : ''].filter(Boolean).join(' - ');
-  document.getElementById('fp_cnt_email').value = cnt.email || '';
-  document.getElementById('fp_cnt_cnpj').value = cnt.cnpj || '';
-  document.getElementById('fp_cnt_cpf').value = cnt.cpf || '';
+  setFpVal('fp_cnt_escritorio', cnt.escritorio || '');
+  setFpVal('fp_cnt_nome', cnt.contador_nome || '');
+  setFpVal('fp_cnt_fone', cnt.telefone || '');
+  setFpVal('fp_cnt_cel', cnt.whatsapp || cnt.telefone || '');
+  setFpVal('fp_cnt_crc', cnt.crc || '');
+  setFpVal('fp_cnt_end', [cnt.endereco, cnt.cidade ? `${cnt.cidade}/${cnt.estado || 'GO'}` : ''].filter(Boolean).join(' - '));
+  setFpVal('fp_cnt_email', cnt.email || '');
+  setFpVal('fp_cnt_cnpj', cnt.cnpj || '');
+  setFpVal('fp_cnt_cpf', cnt.cpf || '');
 }
 
 function addFpEquipRow(item = {}) {
@@ -269,128 +317,166 @@ function recalcFpEquipTotals() {
 }
 
 function openFichaPedidoModal(leadId) {
-  const targetId = (leadId !== undefined && leadId !== null && String(leadId).trim() !== '')
-    ? leadId
-    : document.getElementById('leadId')?.value;
-  const allLeads = (typeof leads !== 'undefined' && Array.isArray(leads)) ? leads : [];
-  const lead = allLeads.find(l => String(l.id) === String(targetId));
-  if (!lead) {
-    if (typeof showToast === 'function') showToast('Não foi possível localizar os dados deste Lead para gerar a ficha.', 'warn');
-    return;
+  try {
+    const targetId = (leadId !== undefined && leadId !== null && String(leadId).trim() !== '')
+      ? String(leadId).trim()
+      : String(document.getElementById('leadId')?.value || '').trim();
+
+    const allLeads = getLeadsArraySafe();
+    let lead = targetId ? allLeads.find(l => String(l.id) === targetId) : null;
+
+    // Fallback 1: se o modal de Edição do Lead estiver preenchido, lê direto dos inputs da tela
+    if (!lead) {
+      lead = extractLeadFromEditFormFallback(targetId);
+    }
+
+    // Fallback 2: se veio da Ficha 360 e o ID não bateu por algum motivo, busca pelo título da Ficha 360
+    if (!lead) {
+      const profTitle = document.getElementById('profileTitle')?.textContent || '';
+      if (profTitle) {
+        lead = allLeads.find(l =>
+          (l.empresa && profTitle.toUpperCase().includes(String(l.empresa).toUpperCase())) ||
+          (l.nome_lead && profTitle.toUpperCase().includes(String(l.nome_lead).toUpperCase()))
+        );
+      }
+    }
+
+    if (!lead) {
+      if (typeof showToast === 'function') {
+        showToast('Salve ou selecione um Lead válido antes de gerar a Ficha de Pedido.', 'warn');
+      }
+      return;
+    }
+
+    const modal = document.getElementById('fichaPedidoModal');
+    if (!modal) {
+      if (typeof showToast === 'function') {
+        showToast('Modal da Ficha de Pedido não encontrado no HTML.', 'error');
+      }
+      return;
+    }
+
+    // Recupera dados salvos anteriormente (no Supabase em dados_pedido ou cache local)
+    let savedData = {};
+    if (lead.dados_pedido && typeof lead.dados_pedido === 'object') {
+      savedData = lead.dados_pedido;
+    } else {
+      try {
+        const localCache = JSON.parse(localStorage.getItem(`bema_pedido_${lead.id}`) || '{}');
+        if (localCache && typeof localCache === 'object') savedData = localCache;
+      } catch (_) {}
+    }
+
+    setFpVal('fp_lead_id', lead.id);
+    const today = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().split('T')[0]);
+    setFpVal('fp_data', savedData.data || lead.data_fechamento || today);
+    setFpVal('fp_contato', savedData.contato || lead.nome_lead || '');
+    setFpVal('fp_ramo', savedData.ramo || '');
+    setFpVal('fp_razao_social', savedData.razao_social || lead.razao_social || lead.empresa || '');
+    setFpVal('fp_fantasia', savedData.fantasia || lead.empresa || '');
+    setFpVal('fp_cnpj', savedData.cnpj || lead.cnpj || '');
+    setFpVal('fp_ie', savedData.ie || '');
+    setFpVal('fp_email', savedData.email || lead.email || '');
+    setFpVal('fp_endereco', savedData.endereco || lead.endereco || '');
+    setFpVal('fp_bairro', savedData.bairro || '');
+    const cidadeUfPadrao = lead.cidade ? `${lead.cidade}/${lead.estado || 'GO'}` : '';
+    setFpVal('fp_cidade', savedData.cidade || cidadeUfPadrao);
+    setFpVal('fp_cep', savedData.cep || '');
+    setFpVal('fp_telefone', savedData.telefone || lead.telefone || '');
+    setFpVal('fp_celular', savedData.celular || lead.whatsapp || lead.telefone || '');
+    setFpVal('fp_vendedor', savedData.vendedor || 'PEDRO IVO G. LERMEN');
+
+    // Representantes
+    setFpVal('fp_rep1_nome', savedData.rep1_nome || lead.nome_lead || '');
+    setFpVal('fp_rep1_cpf', savedData.rep1_cpf || '');
+    setFpVal('fp_rep2_nome', savedData.rep2_nome || '');
+    setFpVal('fp_rep2_cpf', savedData.rep2_cpf || '');
+
+    // Técnicos & Contrato
+    const isMigracao = (lead.produto_vendido || lead.produto) === 'Migração BD' ? 'SIM' : 'NÃO';
+    setFpVal('fp_migracao', savedData.migracao || isMigracao);
+    setFpVal('fp_checkouts', savedData.checkouts || '');
+    setFpVal('fp_nmaq', savedData.nmaq || '');
+    setFpVal('fp_certificado', savedData.certificado || 'SIM');
+    setFpVal('fp_rede_eletrica', savedData.rede_eletrica || 'SIM');
+    setFpVal('fp_rede_comp', savedData.rede_comp || 'SIM');
+    setFpVal('fp_permanencia', savedData.permanencia || 'SIM');
+
+    const vSem = Number(lead.valor_sem_perm) || 0;
+    const vCom = Number(lead.valor_com_perm) || Number(lead.valor_fechamento) || 0;
+    setFpVal('fp_mensal_sem', savedData.mensal_sem || (vSem > 0 ? formatCurrencyBR(vSem) : ''));
+    setFpVal('fp_mensal_com', savedData.mensal_com || (vCom > 0 ? formatCurrencyBR(vCom) : ''));
+
+    // Módulos
+    const mods = savedData.modulos || {
+      nfce: true, nfe: true, orc: false, os: false, mdf: false, est: true, fin: true, tot: false
+    };
+    setFpChecked('mod_nfce', mods.nfce);
+    setFpChecked('mod_nfe', mods.nfe);
+    setFpChecked('mod_orc', mods.orc);
+    setFpChecked('mod_os', mods.os);
+    setFpChecked('mod_mdf', mods.mdf);
+    setFpChecked('mod_est', mods.est);
+    setFpChecked('mod_fin', mods.fin);
+    setFpChecked('mod_tot', mods.tot);
+    setFpVal('fp_mod_outros', savedData.mod_outros || '');
+
+    const hasTef = String((lead.etiquetas || '') + ' ' + (lead.condicoes_comerciais || '')).toUpperCase().includes('TEF');
+    setFpVal('fp_tef', savedData.tef || (hasTef ? 'SIM' : 'NÃO'));
+    setFpVal('fp_pos', savedData.pos || 'NÃO');
+
+    // Contador
+    const cntId = savedData.contador_id || lead.contador_id || '';
+    populateFichaPedidoContadores(cntId);
+    if (savedData.cnt_escritorio || savedData.cnt_nome) {
+      setFpVal('fp_cnt_escritorio', savedData.cnt_escritorio || '');
+      setFpVal('fp_cnt_nome', savedData.cnt_nome || '');
+      setFpVal('fp_cnt_fone', savedData.cnt_fone || '');
+      setFpVal('fp_cnt_cel', savedData.cnt_cel || '');
+      setFpVal('fp_cnt_crc', savedData.cnt_crc || '');
+      setFpVal('fp_cnt_end', savedData.cnt_end || '');
+      setFpVal('fp_cnt_email', savedData.cnt_email || '');
+      setFpVal('fp_cnt_cnpj', savedData.cnt_cnpj || '');
+      setFpVal('fp_cnt_cpf', savedData.cnt_cpf || '');
+    } else if (cntId) {
+      fillFichaPedidoContador(cntId);
+    } else {
+      ['fp_cnt_escritorio','fp_cnt_nome','fp_cnt_fone','fp_cnt_cel','fp_cnt_crc','fp_cnt_end','fp_cnt_email','fp_cnt_cnpj','fp_cnt_cpf']
+        .forEach(id => setFpVal(id, ''));
+    }
+
+    // Equipamentos
+    const eqContainer = document.getElementById('fpEquipRows');
+    if (eqContainer) {
+      eqContainer.innerHTML = '';
+      const eqList = Array.isArray(savedData.equipamentos) && savedData.equipamentos.length
+        ? savedData.equipamentos
+        : [{ qtd: '', desc: '', unit: '' }, { qtd: '', desc: '', unit: '' }];
+      eqList.forEach(item => addFpEquipRow(item));
+    }
+
+    // Forma de pagamento & condições
+    setFpVal('fp_forma_pag', savedData.forma_pag || 'BOLETO');
+    setFpVal('fp_condicoes', savedData.condicoes || lead.condicoes_pagamento || lead.condicoes_comerciais || '');
+
+    switchPedidoModalMode('form');
+    modal.style.zIndex = '9999';
+    modal.style.display = 'flex';
+    modal.classList.add('open');
+  } catch (err) {
+    console.error('[FichaPedido] Erro ao abrir modal:', err);
+    if (typeof showToast === 'function') {
+      showToast('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error');
+    }
   }
-
-  const modal = document.getElementById('fichaPedidoModal');
-  if (!modal) return;
-  modal.style.zIndex = '3500';
-
-  // Recupera dados salvos anteriormente (no Supabase em dados_pedido ou cache local)
-  let savedData = {};
-  if (lead.dados_pedido && typeof lead.dados_pedido === 'object') {
-    savedData = lead.dados_pedido;
-  } else {
-    try {
-      const localCache = JSON.parse(localStorage.getItem(`bema_pedido_${lead.id}`) || '{}');
-      if (localCache && typeof localCache === 'object') savedData = localCache;
-    } catch (_) {}
-  }
-
-  document.getElementById('fp_lead_id').value = lead.id;
-  const today = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().split('T')[0]);
-  document.getElementById('fp_data').value = savedData.data || lead.data_fechamento || today;
-  document.getElementById('fp_contato').value = savedData.contato || lead.nome_lead || '';
-  document.getElementById('fp_ramo').value = savedData.ramo || '';
-  document.getElementById('fp_razao_social').value = savedData.razao_social || lead.razao_social || lead.empresa || '';
-  document.getElementById('fp_fantasia').value = savedData.fantasia || lead.empresa || '';
-  document.getElementById('fp_cnpj').value = savedData.cnpj || lead.cnpj || '';
-  document.getElementById('fp_ie').value = savedData.ie || '';
-  document.getElementById('fp_email').value = savedData.email || lead.email || '';
-  document.getElementById('fp_endereco').value = savedData.endereco || lead.endereco || '';
-  document.getElementById('fp_bairro').value = savedData.bairro || '';
-  const cidadeUfPadrao = lead.cidade ? `${lead.cidade}/${lead.estado || 'GO'}` : '';
-  document.getElementById('fp_cidade').value = savedData.cidade || cidadeUfPadrao;
-  document.getElementById('fp_cep').value = savedData.cep || '';
-  document.getElementById('fp_telefone').value = savedData.telefone || lead.telefone || '';
-  document.getElementById('fp_celular').value = savedData.celular || lead.whatsapp || lead.telefone || '';
-  document.getElementById('fp_vendedor').value = savedData.vendedor || 'PEDRO IVO G. LERMEN';
-
-  // Representantes
-  document.getElementById('fp_rep1_nome').value = savedData.rep1_nome || lead.nome_lead || '';
-  document.getElementById('fp_rep1_cpf').value = savedData.rep1_cpf || '';
-  document.getElementById('fp_rep2_nome').value = savedData.rep2_nome || '';
-  document.getElementById('fp_rep2_cpf').value = savedData.rep2_cpf || '';
-
-  // Técnicos & Contrato
-  const isMigracao = (lead.produto_vendido || lead.produto) === 'Migração BD' ? 'SIM' : 'NÃO';
-  document.getElementById('fp_migracao').value = savedData.migracao || isMigracao;
-  document.getElementById('fp_checkouts').value = savedData.checkouts || '';
-  document.getElementById('fp_nmaq').value = savedData.nmaq || '';
-  document.getElementById('fp_certificado').value = savedData.certificado || 'SIM';
-  document.getElementById('fp_rede_eletrica').value = savedData.rede_eletrica || 'SIM';
-  document.getElementById('fp_rede_comp').value = savedData.rede_comp || 'SIM';
-  document.getElementById('fp_permanencia').value = savedData.permanencia || 'SIM';
-
-  const vSem = Number(lead.valor_sem_perm) || 0;
-  const vCom = Number(lead.valor_com_perm) || Number(lead.valor_fechamento) || 0;
-  document.getElementById('fp_mensal_sem').value = savedData.mensal_sem || (vSem > 0 ? formatCurrencyBR(vSem) : '');
-  document.getElementById('fp_mensal_com').value = savedData.mensal_com || (vCom > 0 ? formatCurrencyBR(vCom) : '');
-
-  // Módulos
-  const mods = savedData.modulos || {
-    nfce: true, nfe: true, orc: false, os: false, mdf: false, est: true, fin: true, tot: false
-  };
-  document.getElementById('mod_nfce').checked = !!mods.nfce;
-  document.getElementById('mod_nfe').checked = !!mods.nfe;
-  document.getElementById('mod_orc').checked = !!mods.orc;
-  document.getElementById('mod_os').checked = !!mods.os;
-  document.getElementById('mod_mdf').checked = !!mods.mdf;
-  document.getElementById('mod_est').checked = !!mods.est;
-  document.getElementById('mod_fin').checked = !!mods.fin;
-  document.getElementById('mod_tot').checked = !!mods.tot;
-  document.getElementById('fp_mod_outros').value = savedData.mod_outros || '';
-
-  const hasTef = String(lead.etiquetas || '' + ' ' + (lead.condicoes_comerciais || '')).toUpperCase().includes('TEF');
-  document.getElementById('fp_tef').value = savedData.tef || (hasTef ? 'SIM' : 'NÃO');
-  document.getElementById('fp_pos').value = savedData.pos || 'NÃO';
-
-  // Contador
-  const cntId = savedData.contador_id || lead.contador_id || '';
-  populateFichaPedidoContadores(cntId);
-  if (savedData.cnt_escritorio || savedData.cnt_nome) {
-    document.getElementById('fp_cnt_escritorio').value = savedData.cnt_escritorio || '';
-    document.getElementById('fp_cnt_nome').value = savedData.cnt_nome || '';
-    document.getElementById('fp_cnt_fone').value = savedData.cnt_fone || '';
-    document.getElementById('fp_cnt_cel').value = savedData.cnt_cel || '';
-    document.getElementById('fp_cnt_crc').value = savedData.cnt_crc || '';
-    document.getElementById('fp_cnt_end').value = savedData.cnt_end || '';
-    document.getElementById('fp_cnt_email').value = savedData.cnt_email || '';
-    document.getElementById('fp_cnt_cnpj').value = savedData.cnt_cnpj || '';
-    document.getElementById('fp_cnt_cpf').value = savedData.cnt_cpf || '';
-  } else if (cntId) {
-    fillFichaPedidoContador(cntId);
-  } else {
-    ['fp_cnt_escritorio','fp_cnt_nome','fp_cnt_fone','fp_cnt_cel','fp_cnt_crc','fp_cnt_end','fp_cnt_email','fp_cnt_cnpj','fp_cnt_cpf']
-      .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  }
-
-  // Equipamentos
-  const eqContainer = document.getElementById('fpEquipRows');
-  eqContainer.innerHTML = '';
-  const eqList = Array.isArray(savedData.equipamentos) && savedData.equipamentos.length
-    ? savedData.equipamentos
-    : [{ qtd: '', desc: '', unit: '' }, { qtd: '', desc: '', unit: '' }];
-  eqList.forEach(item => addFpEquipRow(item));
-
-  // Forma de pagamento & condições
-  document.getElementById('fp_forma_pag').value = savedData.forma_pag || 'BOLETO';
-  document.getElementById('fp_condicoes').value = savedData.condicoes || lead.condicoes_pagamento || lead.condicoes_comerciais || '';
-
-  switchPedidoModalMode('form');
-  modal.classList.add('open');
 }
 
 function closeFichaPedidoModal() {
   const modal = document.getElementById('fichaPedidoModal');
-  if (modal) modal.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = '';
+  }
 }
 
 function collectFichaPedidoData() {
@@ -961,10 +1047,12 @@ window.maskCepInput = maskCepInput;
     syncModalPedidoButtonVisibility();
   });
 
-  // Intercepta cliques em qualquer botão da Ficha 360 que chame openFichaPedidoModal
+  // Intercepta cliques no backdrop do clientProfileModal caso algum evento borbulhe
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[onclick*="openFichaPedidoModal"], [onclick*="openFichaPedidoFromModal"]');
     if (!trigger) return;
-    e.stopPropagation();
-  }, true);
+    if (e.target.closest('#clientProfileModal')) {
+      e.stopPropagation();
+    }
+  }, false);
 })();
