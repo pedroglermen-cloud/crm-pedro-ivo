@@ -1,0 +1,217 @@
+/* ==========================================================================
+   HELPERS & CARREGAMENTO DE DADOS
+   ========================================================================== */
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function fmtBR(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+function fmtMoney(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function getInitials(name) {
+  const parts = String(name || 'CL').trim().split(/\s+/);
+  return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+}
+function calcDaysWithoutContact(ultimo) {
+  if (!ultimo) return 0;
+  const d1 = new Date(ultimo + 'T00:00:00');
+  const d2 = new Date(todayStr() + 'T00:00:00');
+  return Math.max(0, Math.floor((d2 - d1) / 86400000));
+}
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  else el.value = v;
+}
+function openWhatsApp(phone, nome, customMsg = null) {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (!digits) return notify('Telefone inválido para WhatsApp.', 'warning');
+  const num = digits.startsWith('55') ? digits : '55' + digits;
+  const msg = encodeURIComponent(customMsg || `Olá ${nome}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial.`);
+  window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+}
+function getStatusColors(status) {
+  const isLight = document.body && document.body.classList.contains('light-theme');
+  const map = isLight ? STATUS_STYLE_MAP_LIGHT : STATUS_STYLE_MAP_DARK;
+  return map[status] || (isLight
+    ? { bg: '#E2E8F0', fg: '#0F172A', border: '#475569' }
+    : { bg: 'rgba(148,163,184,0.26)', fg: '#F8FAFC', border: '#94A3B8' });
+}
+
+function getContadorNameById(id) {
+  if (!id) return null;
+  const c = allContadores.find(x => Number(x.id) === Number(id));
+  return c ? `${c.escritorio} (${c.contador_nome})` : null;
+}
+
+function calcCommissionBreakdown(lead) {
+  const vf = Number(lead.valor_fechamento) || 0;
+  const prod = lead.produto_vendido || lead.produto || '';
+  const p1 = Boolean(lead.comissao_1a_paga);
+  const p2 = Boolean(lead.comissao_2a_paga);
+  const pe = Boolean(lead.comissao_equip_paga);
+  const hoje = todayStr();
+
+  const fechDate = lead.data_fechamento || lead.data_cadastro || hoje;
+  const baseDate = new Date(fechDate + 'T00:00:00');
+  const prev1 = lead.comissao_1a_prev || addDaysISO(baseDate, 30);
+  const prev2 = lead.comissao_2a_prev || addDaysISO(baseDate, 60);
+  const prevE = lead.comissao_equip_prev || addDaysISO(baseDate, 15);
+
+  if (prod === 'Software') {
+    const v1 = vf * 1.0, v2 = vf * 0.5;
+    const pago = (p1 ? v1 : 0) + (p2 ? v2 : 0);
+    const aReceber = (!p1 ? v1 : 0) + (!p2 ? v2 : 0);
+    const atrasado = (!p1 && prev1 < hoje) || (!p2 && prev2 < hoje);
+
+    let rowClass = 'com-row-cinza';
+    let situacaoLabel = atrasado ? 'Pendente Tudo (Atrasado ⚠️)' : 'Pendente Tudo';
+    let situacaoTipo = atrasado ? 'ATRASADO' : 'A_RECEBER';
+
+    if (p1 && p2) {
+      rowClass = 'com-row-verde';
+      situacaoLabel = 'Pago Total (OK)';
+      situacaoTipo = 'PAGO';
+    } else if (p1 || p2) {
+      rowClass = 'com-row-amarelo';
+      situacaoLabel = atrasado ? 'Pendente 1 Parcela (Atrasado ⚠️)' : 'Pendente 1 Parcela';
+      situacaoTipo = atrasado ? 'ATRASADO' : 'PARCIAL';
+    }
+
+    return {
+      valorFechamento: vf, v1, v2, ve: 0, totalComissao: v1 + v2, pago, aReceber, atrasado,
+      prev1, prev2, prevE: null, rowClass, situacaoLabel, situacaoTipo
+    };
+  }
+  if (prod === 'Equipamentos') {
+    const ve = vf * 0.03;
+    const pago = pe ? ve : 0;
+    const aReceber = !pe ? ve : 0;
+    const atrasado = !pe && prevE < hoje;
+    return {
+      valorFechamento: vf, v1: 0, v2: 0, ve, totalComissao: ve, pago, aReceber, atrasado,
+      prev1: null, prev2: null, prevE,
+      rowClass: pe ? 'com-row-verde' : 'com-row-cinza',
+      situacaoLabel: pe ? 'Pago Total (OK)' : (atrasado ? 'Pendente Tudo (Atrasado ⚠️)' : 'Pendente Tudo'),
+      situacaoTipo: pe ? 'PAGO' : (atrasado ? 'ATRASADO' : 'A_RECEBER')
+    };
+  }
+  return {
+    valorFechamento: vf, v1: 0, v2: 0, ve: 0, totalComissao: 0, pago: 0, aReceber: 0, atrasado: false,
+    prev1: null, prev2: null, prevE: null, rowClass: 'com-row-verde', situacaoLabel: 'Sem Comissão', situacaoTipo: 'PAGO'
+  };
+}
+
+async function loadData() {
+  if (!sbClient || !currentUser) return;
+  const { data: leadsData, error } = await sbClient.from('leads').select('*').order('id', { ascending: false });
+  if (error) {
+    document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot offline"></span> <span class="db-status-text">Erro de Conexão</span>';
+    notify('Erro ao carregar leads: ' + error.message, 'error');
+    return;
+  }
+  document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot"></span> <span class="db-status-text">Banco Conectado</span>';
+
+  const { data: prospData, error: prospErr } = await sbClient
+    .from('prospeccoes')
+    .select('*')
+    .order('data_visita', { ascending: false })
+    .order('id', { ascending: false });
+  allProspeccoes = (!prospErr && prospData) ? prospData : [];
+
+  const { data: histData } = await sbClient.from('historico').select('*').order('id', { ascending: false });
+  const histByLead = {};
+  (histData || []).forEach(h => {
+    if (!histByLead[h.lead_id]) histByLead[h.lead_id] = [];
+    histByLead[h.lead_id].push(h);
+  });
+
+  allLeads = (leadsData || []).map(l => ({ ...l, historico: histByLead[l.id] || [] }));
+
+  await loadContadoresData();
+
+  const { data: metasData, error: metaErr } = await sbClient.from('metas_comerciais').select('*');
+  allMetas = {};
+  if (!metaErr && metasData) {
+    metasData.forEach(m => { allMetas[m.mes_referencia] = m; });
+  } else {
+    allMetas = JSON.parse(localStorage.getItem('bema_metas_local') || '{}');
+  }
+
+  updateTopMetrics();
+  renderDashboard();
+  renderProspeccoesTable();
+  renderLeadsTable();
+  renderKanban();
+  renderAgenda();
+  renderCommissions();
+  renderMetas();
+  renderReports();
+  runFullCloudDiagnostic(true);
+}
+
+function updateTopMetrics() {
+  const hoje = todayStr();
+  const ativos = allLeads.filter(l => !l.arquivado);
+  const prospPendentes = allProspeccoes.filter(p => !p.convertido_lead_id).length;
+  let late = 0, today = 0, stale = 0;
+  ativos.forEach(l => {
+    const open = !['Fechado', 'Cancelado'].includes(l.status);
+    if (open && l.proximo_contato) {
+      if (l.proximo_contato < hoje) late++;
+      else if (l.proximo_contato === hoje) today++;
+    }
+    if (open && calcDaysWithoutContact(l.ultimo_contato) > 7) stale++;
+  });
+  document.getElementById('navTotalProsp').textContent = prospPendentes;
+  document.getElementById('navTotalContadores').textContent = allContadores.length;
+  document.getElementById('navTotalLeads').textContent = ativos.length;
+  document.getElementById('navAgendaCount').textContent = late + today;
+  document.getElementById('navComissoesCount').textContent = ativos.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status)).length;
+  document.getElementById('topLate').textContent = late;
+  document.getElementById('topToday').textContent = today;
+  document.getElementById('topStale').textContent = stale;
+}
+
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+function switchViewByName(name) {
+  const idxMap = { dashboard:0, prospeccoes:1, contadores:2, leads:3, funil:4, agenda:5, comissoes:6, metas:7, relatorios:8, config:9 };
+  const items = document.querySelectorAll('.nav-item');
+  switchView(name, items[idxMap[name]]);
+}
+function normalizeSearchDigits(str) { return String(str || '').replace(/\D/g, ''); }
+
+function matchesGlobalQuery(lead, rawQuery) {
+  const q = (rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const qDigits = normalizeSearchDigits(q);
+  const cntName = getContadorNameById(lead.contador_id) || '';
+
+  const textFields = [
+    lead.nome_lead, lead.empresa, lead.razao_social, lead.cnpj,
+    lead.telefone, lead.whatsapp, lead.cidade, lead.estado,
+    lead.email, lead.etiquetas, cntName
+  ].map(v => String(v || '').toLowerCase());
+
+  if (textFields.some(field => field.includes(q))) return true;
+
+  if (qDigits.length >= 2) {
+    const numFields = [lead.cnpj, lead.telefone, lead.whatsapp].map(normalizeSearchDigits);
+    if (numFields.some(nf => nf && nf.includes(qDigits))) return true;
+  }
+  return false;
+}
+
+function handleGlobalSearch() {
+  const query = document.getElementById('globalSearch').value;
+  const leadsView = document.getElementById('view-leads');
+  if (leadsView && !leadsView.classList.contains('active')) switchViewByName('leads');
+  renderLeadsTable(query);
+}
+
