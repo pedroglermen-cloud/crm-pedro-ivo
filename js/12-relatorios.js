@@ -58,10 +58,11 @@ function filterLeadsByRegionalGroup(leadsList, group) {
 }
 
 function renderReports() {
-  const di = document.getElementById('rDataIni').value;
-  const df = document.getElementById('rDataFim').value;
-  const cdi = document.getElementById('rCompIni').value;
-  const cdf = document.getElementById('rCompFim').value;
+  const di = document.getElementById('rDataIni')?.value || '';
+  const df = document.getElementById('rDataFim')?.value || '';
+  const cdi = document.getElementById('rCompIni')?.value || '';
+  const cdf = document.getElementById('rCompFim')?.value || '';
+  const cid = (document.getElementById('rCidade')?.value || '').trim().toLowerCase();
 
   const mainList = getReportDataset(di, df);
   const vendas = mainList.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
