@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#030712">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-512.png">
 <title>Prospecção Campo • Pedro Ivo</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -698,13 +700,40 @@ function renderVisitsList() {
           📞 ${v.telefone} ${v.endereco ? `• ${v.endereco}` : ''}
           ${v.observacao ? `<br>📝 <em>${v.observacao}</em>` : ''}
         </div>
-        <div class="visit-actions">
+        <div class="visit-actions" style="flex-wrap:wrap;align-items:center;">
           ${digits ? `<a class="btn-mini whats" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">💬 WhatsApp</a>` : ''}
           ${digits ? `<a class="btn-mini" href="tel:${digits}">📞 Ligar</a>` : ''}
+          ${!v._isQueue && cloudContadores.length ? `
+            <select style="padding:5px 8px;font-size:11.5px;border-radius:9px;width:auto;max-width:190px;" onchange="linkMobileVisitContador(${v.id}, this.value)">
+              <option value="">🧮 Vincular Contador...</option>
+              ${cloudContadores.map(c => `<option value="${c.id}" ${Number(v.contador_id) === Number(c.id) ? 'selected' : ''}>🧮 ${c.escritorio}</option>`).join('')}
+            </select>
+          ` : ''}
         </div>
       </div>
     `;
   }).join('');
+}
+
+async function linkMobileVisitContador(visitId, contadorId) {
+  if (!sb || !user || !navigator.onLine) {
+    showToast('Conecte-se à internet para atualizar o vínculo.', 'warn');
+    return;
+  }
+  const val = contadorId ? Number(contadorId) : null;
+  const { error } = await sb.from('prospeccoes').update({ contador_id: val }).eq('id', Number(visitId));
+  if (error) {
+    showToast('Erro ao vincular contador.', 'err');
+    return;
+  }
+  showToast(val ? '✅ Prospecção vinculada ao contador!' : 'Vínculo removido.', 'ok');
+  await loadCloudVisits();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
 }
 
 window.addEventListener('DOMContentLoaded', bootApp);
