@@ -80,6 +80,9 @@
   .field input:focus, .field select:focus, .field textarea:focus {
     border-color: var(--bema-bright); box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.2);
   }
+  .uppercase-input {
+    text-transform: uppercase;
+  }
 
   .pwd-wrap { position: relative; display: flex; align-items: center; }
   .pwd-wrap input { padding-right: 76px; }
@@ -210,12 +213,12 @@
 
         <div class="field">
           <label>Empresa *</label>
-          <input type="text" id="vEmpresa" required placeholder="Ex: Mercado Central">
+          <input type="text" id="vEmpresa" class="uppercase-input" oninput="forceUpper(this)" required placeholder="Ex: Mercado Central">
         </div>
 
         <div class="field">
           <label>Contato (Pessoa) *</label>
-          <input type="text" id="vContato" required placeholder="Ex: João Silva">
+          <input type="text" id="vContato" class="uppercase-input" oninput="forceUpper(this)" required placeholder="Ex: João Silva">
         </div>
 
         <div class="field">
@@ -226,7 +229,7 @@
         <div class="row-2">
           <div class="field">
             <label>Cidade *</label>
-            <input type="text" id="vCidade" required placeholder="Mineiros">
+            <input type="text" id="vCidade" class="uppercase-input" oninput="forceUpper(this)" required placeholder="Mineiros">
           </div>
           <div class="field">
             <label>Data da Visita *</label>
@@ -236,7 +239,7 @@
 
         <div class="field">
           <label>Endereço (Opcional)</label>
-          <input type="text" id="vEndereco" placeholder="Rua, número, bairro...">
+          <input type="text" id="vEndereco" class="uppercase-input" oninput="forceUpper(this)" placeholder="Rua, número, bairro...">
         </div>
       </div>
 
@@ -269,7 +272,7 @@
 
         <div class="field">
           <label>Observações (Opcional)</label>
-          <textarea id="vObs" rows="2" placeholder="Sistema atual, quantidade de caixas, melhor horário..."></textarea>
+          <textarea id="vObs" rows="2" class="uppercase-input" oninput="forceUpper(this)" placeholder="Sistema atual, quantidade de caixas, melhor horário..."></textarea>
         </div>
 
         <div id="gpsCoordsText" style="font-size:11px;color:var(--text-sub);margin-top:6px;">
@@ -369,6 +372,15 @@ function maskPhone(el) {
   else el.value = v;
 }
 
+  function forceUpper(el) {
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  el.value = el.value.toUpperCase();
+  if (start !== null && end !== null) {
+    el.setSelectionRange(start, end);
+  }
+}
+
 // ============================================================================
 // STATUS DE REDE & FILA OFFLINE
 // ============================================================================
@@ -425,8 +437,8 @@ function captureGPS(manual = false) {
         const addr = data.address || {};
         const city = addr.city || addr.town || addr.municipality || addr.village || '';
         const road = [addr.road, addr.suburb].filter(Boolean).join(', ');
-        if (city) document.getElementById('vCidade').value = city;
-        if (road && !document.getElementById('vEndereco').value) document.getElementById('vEndereco').value = road;
+        if (city) document.getElementById('vCidade').value = city.toUpperCase();
+        if (road && !document.getElementById('vEndereco').value) document.getElementById('vEndereco').value = road.toUpperCase();
         if (manual) showToast('Localização e cidade atualizadas!', 'ok');
       } catch (_) {}
     }
@@ -497,16 +509,16 @@ async function submitVisit(e) {
   const produto = document.getElementById('vProduto').value;
   const obsRaw = document.getElementById('vObs').value.trim();
   const gpsInfo = currentCoords ? ` | GPS: ${currentCoords.lat.toFixed(5)},${currentCoords.lng.toFixed(5)}` : '';
-  const obsCompleta = `[${nowTimeBR()} • ${resultado} • ${produto}] ${obsRaw}${gpsInfo}`.trim();
+  const obsCompleta = `[${nowTimeBR()} • ${resultado} • ${produto}] ${obsRaw}${gpsInfo}`.trim().toUpperCase();
 
   const record = {
     user_id: currentUser.id,
     data_visita: document.getElementById('vData').value || todayISO(),
-    nome_empresa: document.getElementById('vEmpresa').value.trim(),
-    contato: document.getElementById('vContato').value.trim(),
+    nome_empresa: document.getElementById('vEmpresa').value.trim().toUpperCase(),
+    contato: document.getElementById('vContato').value.trim().toUpperCase(),
     telefone: document.getElementById('vTelefone').value.trim(),
-    cidade: document.getElementById('vCidade').value.trim(),
-    endereco: document.getElementById('vEndereco').value.trim() || null,
+    cidade: document.getElementById('vCidade').value.trim().toUpperCase(),
+    endereco: document.getElementById('vEndereco').value.trim().toUpperCase() || null,
     observacao: obsCompleta
   };
 
