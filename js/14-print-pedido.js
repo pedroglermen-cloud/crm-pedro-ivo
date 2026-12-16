@@ -195,13 +195,15 @@ function executeLeadsPrintReport() {
 // 3. FICHA DE PEDIDO BEMASOFT (FOLHA ÚNICA A4, CÁLCULOS E PERSISTÊNCIA)
 // =========================================================================
 
-function openFichaPedidoFromModal() {
+function openFichaPedidoFromModal(evt) {
+  if (evt && typeof evt.preventDefault === 'function') evt.preventDefault();
+  if (evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
   const leadId = document.getElementById('leadId')?.value;
   if (!leadId) {
     if (typeof showToast === 'function') showToast('Salve o Lead primeiro antes de gerar a Ficha de Pedido.', 'warn');
     return;
   }
-  openFichaPedidoModal(Number(leadId));
+  openFichaPedidoModal(leadId);
 }
 
 function populateFichaPedidoContadores(selectedId) {
@@ -209,12 +211,12 @@ function populateFichaPedidoContadores(selectedId) {
   if (!sel) return;
   const list = (typeof contadores !== 'undefined' && Array.isArray(contadores)) ? contadores : [];
   sel.innerHTML = '<option value="">-- Selecione um Contador Cadastrado --</option>' +
-    list.map(c => `<option value="${c.id}" ${Number(selectedId) === Number(c.id) ? 'selected' : ''}>${escapeHtmlPedido(c.escritorio)} — ${escapeHtmlPedido(c.contador_nome)}</option>`).join('');
+    list.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escapeHtmlPedido(c.escritorio)} — ${escapeHtmlPedido(c.contador_nome)}</option>`).join('');
 }
 
 function fillFichaPedidoContador(contadorId) {
   const list = (typeof contadores !== 'undefined' && Array.isArray(contadores)) ? contadores : [];
-  const cnt = list.find(c => Number(c.id) === Number(contadorId));
+  const cnt = list.find(c => String(c.id) === String(contadorId));
   if (!cnt) return;
   document.getElementById('fp_cnt_escritorio').value = cnt.escritorio || '';
   document.getElementById('fp_cnt_nome').value = cnt.contador_nome || '';
@@ -267,12 +269,19 @@ function recalcFpEquipTotals() {
 }
 
 function openFichaPedidoModal(leadId) {
+  const targetId = (leadId !== undefined && leadId !== null && String(leadId).trim() !== '')
+    ? leadId
+    : document.getElementById('leadId')?.value;
   const allLeads = (typeof leads !== 'undefined' && Array.isArray(leads)) ? leads : [];
-  const lead = allLeads.find(l => Number(l.id) === Number(leadId));
-  if (!lead) return;
+  const lead = allLeads.find(l => String(l.id) === String(targetId));
+  if (!lead) {
+    if (typeof showToast === 'function') showToast('Não foi possível localizar os dados deste Lead para gerar a ficha.', 'warn');
+    return;
+  }
 
   const modal = document.getElementById('fichaPedidoModal');
   if (!modal) return;
+  modal.style.zIndex = '3500';
 
   // Recupera dados salvos anteriormente (no Supabase em dados_pedido ou cache local)
   let savedData = {};
@@ -400,7 +409,7 @@ function collectFichaPedidoData() {
   const totalEquipamentos = eqRows.reduce((s, x) => s + (Number(x.total) || 0), 0);
 
   return {
-    lead_id: Number(document.getElementById('fp_lead_id')?.value) || null,
+    lead_id: document.getElementById('fp_lead_id')?.value || null,
     data: document.getElementById('fp_data')?.value || '',
     contato: (document.getElementById('fp_contato')?.value || '').trim(),
     ramo: (document.getElementById('fp_ramo')?.value || '').trim(),
@@ -442,7 +451,7 @@ function collectFichaPedidoData() {
     mod_outros: (document.getElementById('fp_mod_outros')?.value || '').trim(),
     tef: document.getElementById('fp_tef')?.value || 'NÃO',
     pos: document.getElementById('fp_pos')?.value || 'NÃO',
-    contador_id: Number(document.getElementById('fp_cnt_select')?.value) || null,
+    contador_id: document.getElementById('fp_cnt_select')?.value || null,
     cnt_escritorio: (document.getElementById('fp_cnt_escritorio')?.value || '').trim(),
     cnt_nome: (document.getElementById('fp_cnt_nome')?.value || '').trim(),
     cnt_fone: (document.getElementById('fp_cnt_fone')?.value || '').trim(),
@@ -466,14 +475,15 @@ async function persistFichaPedidoData(d) {
   } catch (_) {}
 
   if (typeof leads !== 'undefined' && Array.isArray(leads)) {
-    const idx = leads.findIndex(l => Number(l.id) === Number(d.lead_id));
+    const idx = leads.findIndex(l => String(l.id) === String(d.lead_id));
     if (idx >= 0) leads[idx].dados_pedido = d;
   }
 
   // Salva silenciosamente no Supabase se a coluna dados_pedido existir
   if (typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser) {
     try {
-      await sb.from('leads').update({ dados_pedido: d }).eq('id', Number(d.lead_id));
+      const eqId = /^\d+$/.test(String(d.lead_id)) ? Number(d.lead_id) : d.lead_id;
+      await sb.from('leads').update({ dados_pedido: d }).eq('id', eqId);
     } catch (_) {}
   }
 }
@@ -912,3 +922,49 @@ async function printFichaPedidoPDF() {
     window.print();
   }, 120);
 }
+
+// =========================================================================
+// 4. EXPOSIÇÃO GLOBAL & PROTEÇÃO DE EVENTOS DOS MODAIS
+// =========================================================================
+window.triggerDefaultPrint = triggerDefaultPrint;
+window.openLeadsPrintModal = openLeadsPrintModal;
+window.closeLeadsPrintModal = closeLeadsPrintModal;
+window.resetLeadsPrintFilters = resetLeadsPrintFilters;
+window.executeLeadsPrintReport = executeLeadsPrintReport;
+window.openFichaPedidoFromModal = openFichaPedidoFromModal;
+window.openFichaPedidoModal = openFichaPedidoModal;
+window.closeFichaPedidoModal = closeFichaPedidoModal;
+window.switchPedidoModalMode = switchPedidoModalMode;
+window.printFichaPedidoPDF = printFichaPedidoPDF;
+window.addFpEquipRow = addFpEquipRow;
+window.recalcFpEquipTotals = recalcFpEquipTotals;
+window.fillFichaPedidoContador = fillFichaPedidoContador;
+window.maskCepInput = maskCepInput;
+
+// Garante que o botão "Gerar Ficha de Pedido" apareça sempre que um Lead existente estiver aberto em edição
+// e impede que cliques na Ficha 360 fechem a tela por propagação ou falta de ID.
+(function bindFichaPedidoSafetyGuards() {
+  function syncModalPedidoButtonVisibility() {
+    const btn = document.getElementById('btnModalFichaPedido');
+    const leadIdVal = document.getElementById('leadId')?.value;
+    if (btn) {
+      btn.style.display = (leadIdVal && String(leadIdVal).trim() !== '') ? 'inline-flex' : 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const leadModalEl = document.getElementById('leadModal');
+    if (leadModalEl && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => syncModalPedidoButtonVisibility());
+      obs.observe(leadModalEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+    syncModalPedidoButtonVisibility();
+  });
+
+  // Intercepta cliques em qualquer botão da Ficha 360 que chame openFichaPedidoModal
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[onclick*="openFichaPedidoModal"], [onclick*="openFichaPedidoFromModal"]');
+    if (!trigger) return;
+    e.stopPropagation();
+  }, true);
+})();
