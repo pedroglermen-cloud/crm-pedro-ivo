@@ -2,6 +2,14 @@
 // MÓDULO 14: IMPRESSÃO DE RELATÓRIOS A4/PDF & FICHA DE PEDIDO BEMASOFT
 // =========================================================================
 
+function getTodayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function formatCurrencyBR(val) {
   const num = Number(val) || 0;
   return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -9,14 +17,16 @@ function formatCurrencyBR(val) {
 
 function formatDateBRSafe(iso) {
   if (!iso) return '';
-  if (typeof fmtDateBR === 'function') return fmtDateBR(iso);
-  const parts = String(iso).split('-');
+  const datePart = String(iso).slice(0, 10);
+  if (typeof fmtDateBR === 'function') return fmtDateBR(datePart);
+  const parts = datePart.split('-');
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
 }
 
 function formatDateExtensoBR(iso) {
-  const dStr = iso || (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().split('T')[0]);
-  const parts = String(dStr).split('-');
+  const raw = iso || (typeof todayISO === 'function' ? todayISO() : getTodayLocalISO());
+  const dStr = String(raw).slice(0, 10);
+  const parts = dStr.split('-');
   if (parts.length !== 3) return formatDateBRSafe(dStr);
   const meses = [
     'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -51,12 +61,13 @@ function maskCepInput(el) {
 }
 
 function parseMoneyInputBR(val) {
-  if (typeof val === 'number') return val;
-  const clean = String(val || '')
-    .replace(/R\$/gi, '')
-    .replace(/\s/g, '')
-    .replace(/\./g, '')
-    .replace(',', '.');
+  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+  let clean = String(val || '').replace(/R\$/gi, '').replace(/\s/g, '');
+  if (!clean) return 0;
+  // Se contiver vírgula, assume padrão brasileiro (1.234,56)
+  if (clean.includes(',')) {
+    clean = clean.replace(/\./g, '').replace(',', '.');
+  }
   const n = parseFloat(clean);
   return isNaN(n) ? 0 : n;
 }
@@ -66,7 +77,8 @@ function escapeHtmlPedido(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function parseEnderecoConcatenado(rawEndereco) {
@@ -87,6 +99,11 @@ function parseEnderecoConcatenado(rawEndereco) {
   }
 
   return { endereco: end, bairro, cep };
+}
+
+function isModalVisible(el) {
+  if (!el) return false;
+  return el.classList.contains('open') || window.getComputedStyle(el).display !== 'none';
 }
 
 // =========================================================================
@@ -115,8 +132,9 @@ function getFilteredLeadsForPrintReport() {
     if (cidade && !String(l.cidade || '').toLowerCase().includes(cidade)) return false;
     if (produto && l.produto !== produto) return false;
     if (status && l.status !== status) return false;
-    if (dIni && (l.data_cadastro || '') < dIni) return false;
-    if (dFim && (l.data_cadastro || '') > dFim) return false;
+    const dataCad = String(l.data_cadastro || '').slice(0, 10);
+    if (dIni && dataCad < dIni) return false;
+    if (dFim && dataCad > dFim) return false;
     return true;
   });
 }
@@ -182,7 +200,7 @@ function executeLeadsPrintReport() {
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;">
         <div>
           <h2 style="margin:0;font-size:16px;font-weight:900;">RELATÓRIO DE CARTEIRA DE LEADS — BEMASOFT</h2>
-          <span style="font-size:11px;color:#475569;">Consultor: Pedro Ivo G. Lermen • Emitido em ${formatDateBRSafe(new Date().toISOString().split('T')[0])}</span>
+          <span style="font-size:11px;color:#475569;">Consultor: Pedro Ivo G. Lermen • Emitido em ${formatDateBRSafe(getTodayLocalISO())}</span>
         </div>
         <div style="text-align:right;font-size:11px;">
           <strong>Total de Registros:</strong> ${list.length}<br>
@@ -279,7 +297,7 @@ function populateFichaPedidoContadores(selectedId) {
   if (!sel) return;
   const list = getContadoresArraySafe();
   sel.innerHTML = '<option value="">-- Selecione um Contador Cadastrado --</option>' +
-    list.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escapeHtmlPedido(c.escritorio)} — ${escapeHtmlPedido(c.contador_nome)}</option>`).join('');
+    list.map(c => `<option value="${escapeHtmlPedido(c.id)}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escapeHtmlPedido(c.escritorio)} — ${escapeHtmlPedido(c.contador_nome)}</option>`).join('');
 }
 
 function fillFichaPedidoContador(contadorId) {
@@ -347,8 +365,7 @@ function openFichaPedidoModal(leadId) {
 
     // 1. Se a Ficha 360 estiver aberta, prioriza buscar pelo título dela (evita puxar o último lead editado)
     const profModal = document.getElementById('clientProfileModal');
-    const isProfileOpen = profModal && (profModal.classList.contains('open') || profModal.style.display === 'flex' || profModal.style.display === 'block');
-    if (!lead && isProfileOpen) {
+    if (!lead && isModalVisible(profModal)) {
       const profTitle = (document.getElementById('profileTitle')?.textContent || '').trim().toUpperCase();
       if (profTitle) {
         lead = allLeads.find(l =>
@@ -360,8 +377,7 @@ function openFichaPedidoModal(leadId) {
 
     // 2. Só lê os inputs do modal de Edição se o modal de Edição estiver realmente aberto
     const editModal = document.getElementById('leadModal');
-    const isEditOpen = editModal && (editModal.classList.contains('open') || editModal.style.display === 'flex' || editModal.style.display === 'block');
-    if (!lead && isEditOpen) {
+    if (!lead && isModalVisible(editModal)) {
       lead = extractLeadFromEditFormFallback(targetId);
     }
 
@@ -381,24 +397,25 @@ function openFichaPedidoModal(leadId) {
     }
 
     // Recupera dados salvos EXCLUSIVAMENTE no próprio lead (Supabase: dados_pedido)
-    // Não usa localStorage para evitar reaproveitar CNPJ/dados de outro lead.
     let savedData = {};
     if (lead.dados_pedido && typeof lead.dados_pedido === 'object') {
       savedData = lead.dados_pedido;
     }
 
-    // Extrai Bairro e CEP caso o endereço do lead tenha vindo concatenado
-    const endLeadParsed = parseEnderecoConcatenado(savedData.endereco || lead.endereco || '');
+    // Só extrai Bairro/CEP concatenado se o endereço vier do Lead (evita truncar endereço já editado em savedData)
+    const endLeadParsed = savedData.endereco
+      ? { endereco: savedData.endereco, bairro: savedData.bairro || '', cep: savedData.cep || '' }
+      : parseEnderecoConcatenado(lead.endereco || '');
 
     setFpVal('fp_lead_id', lead.id);
-    const today = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().split('T')[0]);
-    setFpVal('fp_data', savedData.data || lead.data_fechamento || today);
+    const today = (typeof todayISO === 'function' ? todayISO() : getTodayLocalISO());
+    setFpVal('fp_data', String(savedData.data || lead.data_fechamento || today).slice(0, 10));
     setFpVal('fp_contato', savedData.contato || lead.nome_lead || '');
     setFpVal('fp_ramo', savedData.ramo || '');
     setFpVal('fp_razao_social', savedData.razao_social || lead.razao_social || lead.empresa || '');
     setFpVal('fp_fantasia', savedData.fantasia || lead.empresa || '');
-    // CNPJ: traz exclusivamente o CNPJ cadastrado no Lead (ou em branco se não houver)
-    setFpVal('fp_cnpj', lead.cnpj || '');
+    // Prioriza CNPJ já salvo na ficha do próprio lead, ou o CNPJ do cadastro do lead
+    setFpVal('fp_cnpj', savedData.cnpj || lead.cnpj || '');
     setFpVal('fp_ie', savedData.ie || '');
     setFpVal('fp_email', savedData.email || lead.email || '');
     setFpVal('fp_endereco', endLeadParsed.endereco);
@@ -586,12 +603,23 @@ async function persistFichaPedidoData(d) {
     if (idx >= 0) leads[idx].dados_pedido = d;
   }
 
-  // Salva silenciosamente no Supabase se a coluna dados_pedido existir
+  // Salva no Supabase se a coluna dados_pedido existir
   if (typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser) {
     try {
       const eqId = /^\d+$/.test(String(d.lead_id)) ? Number(d.lead_id) : d.lead_id;
-      await sb.from('leads').update({ dados_pedido: d }).eq('id', eqId);
-    } catch (_) {}
+      const { error } = await sb.from('leads').update({ dados_pedido: d }).eq('id', eqId);
+      if (error) {
+        console.error('[FichaPedido] Erro ao persistir no Supabase:', error);
+        if (typeof showToast === 'function') {
+          showToast('Aviso: não foi possível salvar os dados do pedido no servidor.', 'warn');
+        }
+      }
+    } catch (err) {
+      console.error('[FichaPedido] Falha inesperada ao persistir no Supabase:', err);
+      if (typeof showToast === 'function') {
+        showToast('Aviso: erro de conexão ao salvar os dados do pedido.', 'warn');
+      }
+    }
   }
 }
 
@@ -965,7 +993,7 @@ function buildFichaPedidoHTML(d) {
   `;
 }
 
-function switchPedidoModalMode(mode) {
+async function switchPedidoModalMode(mode) {
   const formEl = document.getElementById('fpFormContainer');
   const prevEl = document.getElementById('fpPreviewContainer');
   const btnToggle = document.getElementById('btnTogglePedidoMode');
@@ -975,7 +1003,6 @@ function switchPedidoModalMode(mode) {
 
   if (mode === 'preview') {
     const data = collectFichaPedidoData();
-    persistFichaPedidoData(data);
     if (renderTarget) renderTarget.innerHTML = buildFichaPedidoHTML(data);
     formEl.style.display = 'none';
     prevEl.style.display = 'block';
@@ -983,6 +1010,7 @@ function switchPedidoModalMode(mode) {
       btnToggle.innerHTML = '✏️ Editar Campos';
       btnToggle.onclick = () => switchPedidoModalMode('form');
     }
+    await persistFichaPedidoData(data);
   } else {
     prevEl.style.display = 'none';
     formEl.style.display = 'block';
@@ -1070,12 +1098,17 @@ window.maskCepInput = maskCepInput;
 
   // Fase de captura (true): impede fechar a Ficha 360 e abre a Ficha de Pedido direto
   document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
     const trigger = e.target.closest('[onclick*="openFichaPedidoModal"], [onclick*="openFichaPedidoFromModal"]');
     if (!trigger) return;
     if (e.target.closest('#clientProfileModal')) {
       e.preventDefault();
       e.stopPropagation();
       const onclickAttr = trigger.getAttribute('onclick') || '';
+      if (onclickAttr.includes('openFichaPedidoFromModal')) {
+        openFichaPedidoFromModal(e);
+        return;
+      }
       const match = onclickAttr.match(/openFichaPedidoModal\(([^)]*)\)/);
       const rawArg = match ? match[1].replace(/['"\s]/g, '') : '';
       openFichaPedidoModal(rawArg);
