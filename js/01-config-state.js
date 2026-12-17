@@ -1,5 +1,5 @@
-const DEFAULT_SUPABASE_URL = "";
-const DEFAULT_SUPABASE_ANON_KEY = "";
+const DEFAULT_SUPABASE_URL = "https://sjpydjgymwnodbvglihu.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_nGREn5gqN9w8J8jbq1polA_zFgCACwl";
 const NEW_LOGO_IMAGE_SRC = "./logo-crm-pedro-ivo.png";
 
 let sbClient = null;
