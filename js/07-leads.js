@@ -190,7 +190,7 @@ function openClientProfile(id) {
         </div>
       </div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
-        ${['Fechado', 'Pós-Venda'].includes(l.status) ? `<button type="button" class="btn btn-success btn-sm" onclick="closeClientProfile(); openFichaPedidoModal(${l.id})">📄 Gerar Ficha de Pedido</button>` : ''}
+        ${['Fechado', 'Pós-Venda'].includes(l.status) ? `<button type="button" class="btn btn-success btn-sm" onclick="gerarFichaPedidoSeguro(${l.id})">📄 Gerar Ficha de Pedido</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" onclick="closeClientProfile(); openLeadModal(${l.id}, 3)">➕ Registrar Interação</button>
         <button type="button" class="btn btn-navy btn-sm" onclick="closeClientProfile(); openLeadModal(${l.id}, 4)">🏆 Fechamento</button>
       </div>
@@ -566,3 +566,26 @@ async function deleteLead(id) {
   notify('Lead excluído.', 'info');
   await loadData();
 }
+
+
+function gerarFichaPedidoSeguro(leadId) {
+  try {
+    if (typeof closeClientProfile === 'function') closeClientProfile();
+    if (typeof openFichaPedidoModal === 'function') {
+      openFichaPedidoModal(leadId);
+    } else if (typeof window.openFichaPedidoModal === 'function') {
+      window.openFichaPedidoModal(leadId);
+    } else {
+      console.error('[Ficha 360] openFichaPedidoModal não encontrada. Verifique se js/14-print-pedido.js foi carregado.');
+      if (typeof notify === 'function') {
+        notify('Erro: módulo da Ficha de Pedido (14-print-pedido.js) não está carregado.', 'error', 6000);
+      }
+    }
+  } catch (err) {
+    console.error('[Ficha 360] Erro ao abrir Ficha de Pedido:', err);
+    if (typeof notify === 'function') {
+      notify('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error', 6000);
+    }
+  }
+}
+window.gerarFichaPedidoSeguro = gerarFichaPedidoSeguro;
