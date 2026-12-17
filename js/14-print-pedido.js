@@ -10,6 +10,24 @@ function getTodayLocalISO() {
   return `${y}-${m}-${d}`;
 }
 
+function notifySafe(msg, type = 'info') {
+  if (typeof notify === 'function') {
+    notify(msg, type);
+  } else if (typeof showToast === 'function') {
+    showToast(msg, type);
+  } else {
+    console.warn(`[FichaPedido][${type}] ${msg}`);
+  }
+}
+
+function getSbClientSafe() {
+  if (typeof sbClient !== 'undefined' && sbClient) return sbClient;
+  if (typeof window !== 'undefined' && window.sbClient) return window.sbClient;
+  if (typeof sb !== 'undefined' && sb) return sb;
+  if (typeof window !== 'undefined' && window.sb) return window.sb;
+  return null;
+}
+
 function formatCurrencyBR(val) {
   const num = Number(val) || 0;
   return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -19,12 +37,13 @@ function formatDateBRSafe(iso) {
   if (!iso) return '';
   const datePart = String(iso).slice(0, 10);
   if (typeof fmtDateBR === 'function') return fmtDateBR(datePart);
+  if (typeof fmtBR === 'function') return fmtBR(datePart);
   const parts = datePart.split('-');
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
 }
 
 function formatDateExtensoBR(iso) {
-  const raw = iso || (typeof todayISO === 'function' ? todayISO() : getTodayLocalISO());
+  const raw = iso || (typeof todayISO === 'function' ? todayISO() : (typeof todayStr === 'function' ? todayStr() : getTodayLocalISO()));
   const dStr = String(raw).slice(0, 10);
   const parts = dStr.split('-');
   if (parts.length !== 3) return formatDateBRSafe(dStr);
@@ -119,7 +138,7 @@ function triggerDefaultPrint() {
 // 2. MODAL DE FILTROS PARA IMPRESSÃO DE RELATÓRIO DE LEADS
 // =========================================================================
 function getFilteredLeadsForPrintReport() {
-  const allLeads = (typeof leads !== 'undefined' && Array.isArray(leads)) ? leads : [];
+  const listAll = getLeadsArraySafe();
   const cidade = (document.getElementById('lp_cidade')?.value || '').trim().toLowerCase();
   const produto = document.getElementById('lp_produto')?.value || '';
   const status = document.getElementById('lp_status')?.value || '';
@@ -127,7 +146,7 @@ function getFilteredLeadsForPrintReport() {
   const dIni = document.getElementById('lp_data_ini')?.value || '';
   const dFim = document.getElementById('lp_data_fim')?.value || '';
 
-  return allLeads.filter(l => {
+  return listAll.filter(l => {
     if (arq === 'nao' && l.arquivado) return false;
     if (cidade && !String(l.cidade || '').toLowerCase().includes(cidade)) return false;
     if (produto && l.produto !== produto) return false;
@@ -244,12 +263,16 @@ function setFpChecked(id, boolVal) {
 }
 
 function getLeadsArraySafe() {
+  if (typeof allLeads !== 'undefined' && Array.isArray(allLeads)) return allLeads;
+  if (typeof window !== 'undefined' && Array.isArray(window.allLeads)) return window.allLeads;
   if (typeof leads !== 'undefined' && Array.isArray(leads)) return leads;
   if (typeof window !== 'undefined' && Array.isArray(window.leads)) return window.leads;
   return [];
 }
 
 function getContadoresArraySafe() {
+  if (typeof allContadores !== 'undefined' && Array.isArray(allContadores)) return allContadores;
+  if (typeof window !== 'undefined' && Array.isArray(window.allContadores)) return window.allContadores;
   if (typeof contadores !== 'undefined' && Array.isArray(contadores)) return contadores;
   if (typeof window !== 'undefined' && Array.isArray(window.contadores)) return window.contadores;
   return [];
@@ -360,15 +383,15 @@ function openFichaPedidoModal(leadId) {
       ? String(leadId).trim()
       : String(document.getElementById('leadId')?.value || '').trim();
 
-    const allLeads = getLeadsArraySafe();
-    let lead = targetId ? allLeads.find(l => String(l.id) === targetId) : null;
+    const listAll = getLeadsArraySafe();
+    let lead = targetId ? listAll.find(l => String(l.id) === targetId) : null;
 
     // 1. Se a Ficha 360 estiver aberta, prioriza buscar pelo título dela (evita puxar o último lead editado)
     const profModal = document.getElementById('clientProfileModal');
     if (!lead && isModalVisible(profModal)) {
       const profTitle = (document.getElementById('profileTitle')?.textContent || '').trim().toUpperCase();
       if (profTitle) {
-        lead = allLeads.find(l =>
+        lead = listAll.find(l =>
           (l.empresa && profTitle.includes(String(l.empresa).trim().toUpperCase())) ||
           (l.nome_lead && profTitle.includes(String(l.nome_lead).trim().toUpperCase()))
         );
@@ -382,17 +405,13 @@ function openFichaPedidoModal(leadId) {
     }
 
     if (!lead) {
-      if (typeof showToast === 'function') {
-        showToast('Salve ou selecione um Lead válido antes de gerar a Ficha de Pedido.', 'warn');
-      }
+      notifySafe('Salve ou selecione um Lead válido antes de gerar a Ficha de Pedido.', 'warning');
       return;
     }
 
     const modal = document.getElementById('fichaPedidoModal');
     if (!modal) {
-      if (typeof showToast === 'function') {
-        showToast('Modal da Ficha de Pedido não encontrado no HTML.', 'error');
-      }
+      notifySafe('Modal da Ficha de Pedido não encontrado no HTML.', 'error');
       return;
     }
 
@@ -408,7 +427,7 @@ function openFichaPedidoModal(leadId) {
       : parseEnderecoConcatenado(lead.endereco || '');
 
     setFpVal('fp_lead_id', lead.id);
-    const today = (typeof todayISO === 'function' ? todayISO() : getTodayLocalISO());
+    const today = (typeof todayISO === 'function' ? todayISO() : (typeof todayStr === 'function' ? todayStr() : getTodayLocalISO()));
     setFpVal('fp_data', String(savedData.data || lead.data_fechamento || today).slice(0, 10));
     setFpVal('fp_contato', savedData.contato || lead.nome_lead || '');
     setFpVal('fp_ramo', savedData.ramo || '');
@@ -506,9 +525,7 @@ function openFichaPedidoModal(leadId) {
     modal.classList.add('open');
   } catch (err) {
     console.error('[FichaPedido] Erro ao abrir modal:', err);
-    if (typeof showToast === 'function') {
-      showToast('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error');
-    }
+    notifySafe('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error');
   }
 }
 
@@ -598,27 +615,23 @@ function collectFichaPedidoData() {
 async function persistFichaPedidoData(d) {
   if (!d || !d.lead_id) return;
 
-  if (typeof leads !== 'undefined' && Array.isArray(leads)) {
-    const idx = leads.findIndex(l => String(l.id) === String(d.lead_id));
-    if (idx >= 0) leads[idx].dados_pedido = d;
-  }
+  const listAll = getLeadsArraySafe();
+  const idx = listAll.findIndex(l => String(l.id) === String(d.lead_id));
+  if (idx >= 0) listAll[idx].dados_pedido = d;
 
   // Salva no Supabase se a coluna dados_pedido existir
-  if (typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser) {
+  const client = getSbClientSafe();
+  if (client && typeof currentUser !== 'undefined' && currentUser) {
     try {
       const eqId = /^\d+$/.test(String(d.lead_id)) ? Number(d.lead_id) : d.lead_id;
-      const { error } = await sb.from('leads').update({ dados_pedido: d }).eq('id', eqId);
+      const { error } = await client.from('leads').update({ dados_pedido: d }).eq('id', eqId);
       if (error) {
         console.error('[FichaPedido] Erro ao persistir no Supabase:', error);
-        if (typeof showToast === 'function') {
-          showToast('Aviso: não foi possível salvar os dados do pedido no servidor.', 'warn');
-        }
+        notifySafe('Aviso: não foi possível salvar os dados do pedido no servidor.', 'warning');
       }
     } catch (err) {
       console.error('[FichaPedido] Falha inesperada ao persistir no Supabase:', err);
-      if (typeof showToast === 'function') {
-        showToast('Aviso: erro de conexão ao salvar os dados do pedido.', 'warn');
-      }
+      notifySafe('Aviso: erro de conexão ao salvar os dados do pedido.', 'warning');
     }
   }
 }
