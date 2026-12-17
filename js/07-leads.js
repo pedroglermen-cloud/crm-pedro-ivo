@@ -385,6 +385,104 @@ async function addHistoryEntry() {
   if (updated) renderLeadHistoryList(updated.historico || []);
 }
 
+/* ==========================================================================
+   BUSCA GRATUITA DE CNPJ NO CADASTRO DE LEAD (PUBLICA.CNPJ.WS -> BRASILAPI)
+   ========================================================================== */
+function formatLeadCnpjMask(val) {
+  if (typeof formatCnpjMask === 'function') return formatCnpjMask(val);
+  const d = String(val || '').replace(/\D/g, '');
+  if (d.length !== 14) return val || '';
+  return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12,14)}`;
+}
+
+async function buscarCnpjParaLead() {
+  const input = document.getElementById('f_cnpj');
+  const btn = document.getElementById('btnBuscarCnpjLead');
+  const cnpjLimpo = String(input?.value || '').replace(/\D/g, '');
+  if (cnpjLimpo.length !== 14) {
+    if (typeof notify === 'function') notify('Informe um CNPJ válido com 14 dígitos.', 'warning');
+    return;
+  }
+
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳...'; }
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined && val !== null && String(val).trim() !== '') {
+      el.value = String(val).trim();
+    }
+  };
+
+  try {
+    let filled = false;
+    // Fonte principal gratuita: publica.cnpj.ws
+    try {
+      const resp = await fetch(`https://publica.cnpj.ws/cnpj/${cnpjLimpo}`);
+      if (resp.ok) {
+        const d = await resp.json();
+        const est = d.estabelecimento || {};
+        setVal('f_cnpj', formatLeadCnpjMask(cnpjLimpo));
+        if (d.razao_social) setVal('f_razao_social', d.razao_social.toUpperCase());
+        if (est.nome_fantasia) setVal('f_empresa', est.nome_fantasia.toUpperCase());
+        if (est.email) setVal('f_email', est.email.toLowerCase());
+
+        const logParts = [est.tipo_logradouro, est.logradouro].filter(Boolean).join(' ');
+        const endBase = [logParts, est.numero, est.complemento].filter(Boolean).join(', ');
+        const endFull = [endBase, est.bairro ? `BAIRRO ${est.bairro}` : '', est.cep ? `CEP ${est.cep}` : ''].filter(Boolean).join(' - ');
+        if (endFull) setVal('f_endereco', endFull.toUpperCase());
+
+        if (est.cidade?.nome) setVal('f_cidade', est.cidade.nome.toUpperCase());
+        if (est.estado?.sigla) setVal('f_estado', est.estado.sigla.toUpperCase());
+
+        const fone1 = [est.ddd1, est.telefone1].filter(Boolean).join('');
+        if (fone1 && !document.getElementById('f_telefone')?.value.trim()) {
+          setVal('f_telefone', fone1);
+          const telEl = document.getElementById('f_telefone');
+          if (telEl && typeof maskPhone === 'function') maskPhone(telEl);
+        }
+
+        filled = true;
+      }
+    } catch (e1) {
+      console.warn('[CNPJ Lead] publica.cnpj.ws indisponível, tentando BrasilAPI...', e1);
+    }
+
+    // Fallback gratuito: BrasilAPI
+    if (!filled) {
+      const resp2 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
+      if (!resp2.ok) throw new Error('CNPJ não encontrado nas bases públicas.');
+      const d = await resp2.json();
+      setVal('f_cnpj', formatLeadCnpjMask(cnpjLimpo));
+      if (d.razao_social) setVal('f_razao_social', d.razao_social.toUpperCase());
+      if (d.nome_fantasia) setVal('f_empresa', d.nome_fantasia.toUpperCase());
+      if (d.email) setVal('f_email', d.email.toLowerCase());
+
+      const endBase = [d.descricao_tipo_de_logradouro, d.logradouro, d.numero, d.complemento].filter(Boolean).join(' ');
+      const endFull = [endBase, d.bairro ? `BAIRRO ${d.bairro}` : '', d.cep ? `CEP ${d.cep}` : ''].filter(Boolean).join(' - ');
+      if (endFull) setVal('f_endereco', endFull.toUpperCase());
+
+      if (d.municipio) setVal('f_cidade', d.municipio.toUpperCase());
+      if (d.uf) setVal('f_estado', d.uf.toUpperCase());
+
+      if (d.ddd_telefone_1 && !document.getElementById('f_telefone')?.value.trim()) {
+        setVal('f_telefone', d.ddd_telefone_1);
+        const telEl = document.getElementById('f_telefone');
+        if (telEl && typeof maskPhone === 'function') maskPhone(telEl);
+      }
+
+      filled = true;
+    }
+
+    if (typeof notify === 'function') notify('Dados do CNPJ preenchidos com sucesso!', 'success');
+  } catch (err) {
+    if (typeof notify === 'function') notify('Erro ao buscar CNPJ: ' + (err?.message || err), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+  }
+}
+window.buscarCnpjParaLead = buscarCnpjParaLead;
+
 async function saveLead(e) {
   e.preventDefault();
   const id = document.getElementById('leadId').value;
