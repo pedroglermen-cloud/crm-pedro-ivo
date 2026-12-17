@@ -1068,12 +1068,12 @@ window.maskCepInput = maskCepInput;
     syncModalPedidoButtonVisibility();
   });
 
-  // Intercepta cliques no backdrop do clientProfileModal caso algum evento borbulhe
+  // Fase de captura (true): barra o clique antes de fechar a Ficha 360
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[onclick*="openFichaPedidoModal"], [onclick*="openFichaPedidoFromModal"]');
     if (!trigger) return;
     if (e.target.closest('#clientProfileModal')) {
       e.stopPropagation();
     }
-  }, false);
+  }, true);
 })();
