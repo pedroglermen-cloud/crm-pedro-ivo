@@ -345,20 +345,24 @@ function openFichaPedidoModal(leadId) {
     const allLeads = getLeadsArraySafe();
     let lead = targetId ? allLeads.find(l => String(l.id) === targetId) : null;
 
-    // Fallback 1: se o modal de Edição do Lead estiver preenchido, lê direto dos inputs da tela
-    if (!lead) {
-      lead = extractLeadFromEditFormFallback(targetId);
-    }
-
-    // Fallback 2: se veio da Ficha 360 e o ID não bateu por algum motivo, busca pelo título da Ficha 360
-    if (!lead) {
-      const profTitle = document.getElementById('profileTitle')?.textContent || '';
+    // 1. Se a Ficha 360 estiver aberta, prioriza buscar pelo título dela (evita puxar o último lead editado)
+    const profModal = document.getElementById('clientProfileModal');
+    const isProfileOpen = profModal && (profModal.classList.contains('open') || profModal.style.display === 'flex' || profModal.style.display === 'block');
+    if (!lead && isProfileOpen) {
+      const profTitle = (document.getElementById('profileTitle')?.textContent || '').trim().toUpperCase();
       if (profTitle) {
         lead = allLeads.find(l =>
-          (l.empresa && profTitle.toUpperCase().includes(String(l.empresa).toUpperCase())) ||
-          (l.nome_lead && profTitle.toUpperCase().includes(String(l.nome_lead).toUpperCase()))
+          (l.empresa && profTitle.includes(String(l.empresa).trim().toUpperCase())) ||
+          (l.nome_lead && profTitle.includes(String(l.nome_lead).trim().toUpperCase()))
         );
       }
+    }
+
+    // 2. Só lê os inputs do modal de Edição se o modal de Edição estiver realmente aberto
+    const editModal = document.getElementById('leadModal');
+    const isEditOpen = editModal && (editModal.classList.contains('open') || editModal.style.display === 'flex' || editModal.style.display === 'block');
+    if (!lead && isEditOpen) {
+      lead = extractLeadFromEditFormFallback(targetId);
     }
 
     if (!lead) {
