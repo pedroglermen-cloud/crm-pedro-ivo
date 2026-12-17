@@ -165,11 +165,11 @@ function openClientProfile(id) {
     <div class="timeline-node">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <strong style="color:var(--bema-cyan-bright);font-size:12.5px;">${h.tipo || 'Interação'} • ${h.resultado || ''}</strong>
-        <small style="color:var(--text-secondary);">${fmtBR(h.data_interacao)}</small>
+        <small style="color:var(--text-secondary);">${fmtBR(h.data_hora)}</small>
       </div>
       <div style="font-size:12.5px;color:var(--text-primary);margin-bottom:3px;">${h.descricao}</div>
-      ${h.proxima_acao ? `<small style="color:var(--text-secondary);">➡️ Próxima ação: <strong>${h.proxima_acao}</strong> ${h.data_proximo ? '('+fmtBR(h.data_proximo)+')' : ''}</small>` : ''}
-      ${h.observacao_extra ? `<br><small style="color:var(--text-muted);">📎 ${h.observacao_extra}</small>` : ''}
+      ${h.proxima_acao ? `<small style="color:var(--text-secondary);">➡️ Próxima ação: <strong>${h.proxima_acao}</strong></small>` : ''}
+      ${h.observacoes ? `<br><small style="color:var(--text-muted);">📎 ${h.observacoes}</small>` : ''}
     </div>
   `).join('') + `</div>` : '<small style="color:var(--text-secondary)">Nenhuma interação registrada neste lead ainda.</small>';
 
@@ -350,9 +350,9 @@ function closeLeadModal() { document.getElementById('leadModal').classList.remov
 function renderLeadHistoryList(list) {
   document.getElementById('historicoList').innerHTML = list.length ? list.map(h => `
     <div class="hist-item">
-      <strong>${fmtBR(h.data_interacao)} • ${h.tipo || 'Contato'} (${h.resultado || ''})</strong>: ${h.descricao}
-      ${h.proxima_acao ? `<br><span>➡️ Próx.: ${h.proxima_acao} (${fmtBR(h.data_proximo)})</span>` : ''}
-      ${h.observacao_extra ? `<br><span>📎 ${h.observacao_extra}</span>` : ''}
+      <strong>${fmtBR(h.data_hora)} • ${h.tipo || 'Contato'} (${h.resultado || ''})</strong>: ${h.descricao}
+      ${h.proxima_acao ? `<br><span>➡️ Próx.: ${h.proxima_acao}</span>` : ''}
+      ${h.observacoes ? `<br><span>📎 ${h.observacoes}</span>` : ''}
     </div>
   `).join('') : '<small style="color:var(--text-secondary)">Nenhuma interação registrada ainda.</small>';
 }
@@ -366,13 +366,12 @@ async function addHistoryEntry() {
   const { error } = await sbClient.from('historico').insert({
     lead_id: leadId,
     user_id: currentUser.id,
-    data_interacao: todayStr(),
+    data_hora: todayStr(),
     tipo: document.getElementById('h_tipo').value,
     resultado: document.getElementById('h_resultado').value,
     descricao: desc,
     proxima_acao: document.getElementById('h_prox_acao').value.trim() || null,
-    data_proximo: prox,
-    observacao_extra: document.getElementById('h_obs').value.trim() || null
+    observacoes: document.getElementById('h_obs').value.trim() || null
   });
   if (error) return notify('Erro ao salvar histórico: ' + error.message, 'error');
 
@@ -446,7 +445,7 @@ async function saveLead(e) {
     if (error) return notify('Erro ao cadastrar lead: ' + error.message, 'error', 6000);
     if (insertedLead) {
       await sbClient.from('historico').insert({
-        lead_id: insertedLead.id, user_id: currentUser.id, data_interacao: todayStr(),
+        lead_id: insertedLead.id, user_id: currentUser.id, data_hora: todayStr(),
         tipo: sourceProspId ? 'Conversão de Prospecção' : 'Cadastro',
         resultado: 'Lead Criado',
         descricao: sourceProspId ? 'Lead gerado a partir de visita de prospecção em campo.' : 'Lead cadastrado no CRM Pedro Ivo.'
@@ -469,4 +468,3 @@ async function deleteLead(id) {
   notify('Lead excluído.', 'info');
   await loadData();
 }
-
