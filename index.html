@@ -1277,7 +1277,10 @@
             </div>
             <div class="form-group">
               <label>CNPJ</label>
-              <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00" style="flex:1;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnBuscarCnpjLead" onclick="buscarCnpjParaLead()" title="Buscar Razão Social, Nome Fantasia, E-mail, Endereço, Cidade e UF" style="white-space:nowrap;height:36px;">🔍 Buscar</button>
+              </div>
             </div>
             <div class="form-group">
               <label>Telefone *</label>
@@ -1840,7 +1843,7 @@
 <script src="js/04-contadores.js"></script>
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
-<script src="js/07-leads.js"></script>
+<script src="js/07-leads.js?v=20261217"></script>
 <script src="js/08-kanban.js"></script>
 <script src="js/09-agenda.js"></script>
 <script src="js/10-comissoes.js"></script>
