@@ -430,9 +430,10 @@
       <div class="page-header">
         <div>
           <h2>Contadores &amp; Escritórios Parceiros</h2>
-          <p>Cadastre contadores, registre o histórico de visitas aos escritórios e acompanhe leads/prospecções indicados</p>
+          <p>Ranking por vendas, classificação Ouro/Prata/Bronze, taxa de conversão e Ficha 360° de relacionamento</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="openTierConfigModal()">⚙️ Critérios Ouro/Prata/Bronze</button>
           <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">🖨️ Imprimir Contadores</button>
           <button type="button" class="btn btn-outline" onclick="exportContadoresCSV()">📥 Exportar Excel (CSV)</button>
           <button type="button" class="btn btn-primary" onclick="openContadorModal()">🧮 + Novo Contador</button>
@@ -441,24 +442,47 @@
 
       <div class="kpi-grid" id="contadoresSummaryKpis"></div>
 
+      <div class="dash-tier tier-resultado" style="padding:14px 18px;margin-bottom:16px;">
+        <div class="dash-tier-header" style="margin-bottom:10px;padding-bottom:6px;">
+          <div>
+            <span class="dash-tier-badge">Ranking</span>
+            <span class="dash-tier-title">Top 3 Contadores por Vendas Efetivadas</span>
+          </div>
+        </div>
+        <div id="contadoresRankingBox"></div>
+      </div>
+
       <div class="dash-tier tier-previsao" style="padding:16px 18px;margin-bottom:18px;">
         <div class="dash-tier-header" style="margin-bottom:12px;padding-bottom:8px;">
           <div>
             <span class="dash-tier-badge">Rede Contábil</span>
-            <span class="dash-tier-title">Escritórios Cadastrados, Visitas &amp; Volume de Indicações</span>
+            <span class="dash-tier-title">Escritórios Cadastrados, Conversão &amp; Indicações Pendentes</span>
           </div>
           <span style="font-size:12px;color:var(--text-secondary);font-weight:600;" id="contadoresCountIndicator">0 escritório(s)</span>
         </div>
 
         <div class="filters-bar" style="margin-bottom:14px;">
-          <input type="text" id="cntBusca" placeholder="Buscar escritório, contador, sistema ou telefone..." oninput="renderContadoresTable()" style="width:260px;">
-          <input type="text" id="cntCidade" placeholder="Cidade..." oninput="renderContadoresTable()" style="width:155px;">
+          <input type="text" id="cntBusca" placeholder="Buscar escritório, contador, sistema ou telefone..." oninput="renderContadoresTable()" style="width:240px;">
+          <input type="text" id="cntCidade" placeholder="Cidade..." oninput="renderContadoresTable()" style="width:140px;">
           <select id="cntNivel" onchange="renderContadoresTable()">
             <option value="">Parceria: Todos os Níveis</option>
             <option value="Estratégico">Estratégico (Alta Indicação)</option>
             <option value="Ativo">Ativo</option>
             <option value="Em Prospecção">Em Prospecção</option>
             <option value="Inativo">Inativo</option>
+          </select>
+          <select id="cntTierFilter" onchange="renderContadoresTable()">
+            <option value="">Classificação: Todas</option>
+            <option value="Ouro">🥇 Ouro</option>
+            <option value="Prata">🥈 Prata</option>
+            <option value="Bronze">🥉 Bronze</option>
+          </select>
+          <select id="cntSort" onchange="renderContadoresTable()">
+            <option value="vendas_desc">Ordenar: Mais Vendas Efetivadas</option>
+            <option value="fat_desc">Ordenar: Maior Faturamento</option>
+            <option value="conv_desc">Ordenar: Maior Conversão (%)</option>
+            <option value="pend_desc">Ordenar: Mais Pendentes</option>
+            <option value="nome_asc">Ordenar: Nome (A-Z)</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" onclick="clearContadoresFilters()">Limpar Filtros</button>
         </div>
@@ -467,13 +491,13 @@
           <table>
             <thead>
               <tr>
-                <th>Escritório / Contador</th>
+                <th>Pos. / Escritório</th>
                 <th>Contato &amp; Cidade</th>
-                <th>Sistema Contábil</th>
-                <th>Parceria</th>
+                <th>Classificação</th>
                 <th>Última Visita</th>
-                <th>Indicações (Prosp. / Leads)</th>
-                <th>Vendas Fechadas</th>
+                <th>Indicações / Pendentes</th>
+                <th>Conversão (%)</th>
+                <th>Vendas / Receita</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -1094,6 +1118,74 @@
     <div class="tab-pane" id="cntTab3">
       <div id="cntIndicacoesList"></div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL FICHA COMPLETA 360° DO CONTADOR -->
+<div class="modal-backdrop" id="contadorProfileModal">
+  <div class="modal" style="max-width:920px;">
+    <div class="modal-header">
+      <h3 id="cntProfileTitle" style="font-size:17px;font-weight:800;">Ficha 360° do Contador</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" id="btnCntProfileWhats">💬 WhatsApp</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCntProfileVisita">📍 Registrar Visita</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnCntProfileEdit">✏️ Editar Cadastro</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorProfile()">✕</button>
+      </div>
+    </div>
+    <div id="cntProfileBody"></div>
+  </div>
+</div>
+
+<!-- MODAL DE CRITÉRIOS OURO / PRATA / BRONZE -->
+<div class="modal-backdrop" id="contadorTierModal">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="font-size:17px;font-weight:800;">⚙️ Critérios de Classificação (Ouro / Prata / Bronze)</h3>
+        <small style="color:var(--text-secondary);">Salvo automaticamente no Supabase e aplicado em tempo real no ranking</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeTierConfigModal()">✕</button>
+    </div>
+    <form onsubmit="saveTierConfig(event)">
+      <div class="form-section-card">
+        <div class="form-section-title">🥇 Parceiro Ouro</div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group"><label>Mínimo de Vendas Fechadas</label><input type="number" min="0" id="tier_ouro_vendas" required></div>
+          <div class="form-group"><label>Mínimo Faturamento (R$)</label><input type="number" min="0" step="0.01" id="tier_ouro_fat" required></div>
+          <div class="form-group"><label>Mínimo de Indicações</label><input type="number" min="0" id="tier_ouro_ind" required></div>
+          <div class="form-group">
+            <label>Regra de Atingimento</label>
+            <select id="tier_ouro_modo">
+              <option value="qualquer">Atingir QUALQUER critério</option>
+              <option value="todos">Atingir TODOS os critérios</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">🥈 Parceiro Prata</div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group"><label>Mínimo de Vendas Fechadas</label><input type="number" min="0" id="tier_prata_vendas" required></div>
+          <div class="form-group"><label>Mínimo Faturamento (R$)</label><input type="number" min="0" step="0.01" id="tier_prata_fat" required></div>
+          <div class="form-group"><label>Mínimo de Indicações</label><input type="number" min="0" id="tier_prata_ind" required></div>
+          <div class="form-group">
+            <label>Regra de Atingimento</label>
+            <select id="tier_prata_modo">
+              <option value="qualquer">Atingir QUALQUER critério</option>
+              <option value="todos">Atingir TODOS os critérios</option>
+            </select>
+          </div>
+        </div>
+        <small style="display:block;margin-top:8px;color:var(--text-secondary);">🥉 <strong>Bronze:</strong> todos os demais contadores que ainda não atingiram Prata ou Ouro.</small>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeTierConfigModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">☁️ Salvar Critérios</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1841,7 +1933,7 @@
 <script src="js/01-config-state.js"></script>
 <script src="js/02-auth-supabase.js"></script>
 <script src="js/03-core-data.js"></script>
-<script src="js/04-contadores.js"></script>
+<script src="js/04-contadores.js?v=20261217"></script>
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261217c"></script>
