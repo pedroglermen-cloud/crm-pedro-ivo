@@ -69,6 +69,26 @@ function escapeHtmlPedido(str) {
     .replace(/"/g, '&quot;');
 }
 
+function parseEnderecoConcatenado(rawEndereco) {
+  let end = String(rawEndereco || '').trim();
+  let bairro = '';
+  let cep = '';
+
+  const cepMatch = end.match(/\s*-\s*CEP\s*([\d.-]+)/i);
+  if (cepMatch) {
+    cep = cepMatch[1].trim();
+    end = end.replace(cepMatch[0], '').trim();
+  }
+
+  const bairroMatch = end.match(/\s*-\s*BAIRRO\s+(.+)$/i);
+  if (bairroMatch) {
+    bairro = bairroMatch[1].trim();
+    end = end.replace(bairroMatch[0], '').trim();
+  }
+
+  return { endereco: end, bairro, cep };
+}
+
 // =========================================================================
 // 1. IMPRESSÃO PADRÃO DAS TELAS DO CRM
 // =========================================================================
@@ -356,16 +376,15 @@ function openFichaPedidoModal(leadId) {
       return;
     }
 
-    // Recupera dados salvos anteriormente (no Supabase em dados_pedido ou cache local)
+    // Recupera dados salvos EXCLUSIVAMENTE no próprio lead (Supabase: dados_pedido)
+    // Não usa localStorage para evitar reaproveitar CNPJ/dados de outro lead.
     let savedData = {};
     if (lead.dados_pedido && typeof lead.dados_pedido === 'object') {
       savedData = lead.dados_pedido;
-    } else {
-      try {
-        const localCache = JSON.parse(localStorage.getItem(`bema_pedido_${lead.id}`) || '{}');
-        if (localCache && typeof localCache === 'object') savedData = localCache;
-      } catch (_) {}
     }
+
+    // Extrai Bairro e CEP caso o endereço do lead tenha vindo concatenado
+    const endLeadParsed = parseEnderecoConcatenado(savedData.endereco || lead.endereco || '');
 
     setFpVal('fp_lead_id', lead.id);
     const today = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().split('T')[0]);
@@ -374,14 +393,15 @@ function openFichaPedidoModal(leadId) {
     setFpVal('fp_ramo', savedData.ramo || '');
     setFpVal('fp_razao_social', savedData.razao_social || lead.razao_social || lead.empresa || '');
     setFpVal('fp_fantasia', savedData.fantasia || lead.empresa || '');
-    setFpVal('fp_cnpj', savedData.cnpj || lead.cnpj || '');
+    // CNPJ: traz exclusivamente o CNPJ cadastrado no Lead (ou em branco se não houver)
+    setFpVal('fp_cnpj', lead.cnpj || '');
     setFpVal('fp_ie', savedData.ie || '');
     setFpVal('fp_email', savedData.email || lead.email || '');
-    setFpVal('fp_endereco', savedData.endereco || lead.endereco || '');
-    setFpVal('fp_bairro', savedData.bairro || '');
+    setFpVal('fp_endereco', endLeadParsed.endereco);
+    setFpVal('fp_bairro', savedData.bairro || endLeadParsed.bairro || '');
     const cidadeUfPadrao = lead.cidade ? `${lead.cidade}/${lead.estado || 'GO'}` : '';
     setFpVal('fp_cidade', savedData.cidade || cidadeUfPadrao);
-    setFpVal('fp_cep', savedData.cep || '');
+    setFpVal('fp_cep', savedData.cep || endLeadParsed.cep || '');
     setFpVal('fp_telefone', savedData.telefone || lead.telefone || '');
     setFpVal('fp_celular', savedData.celular || lead.whatsapp || lead.telefone || '');
     setFpVal('fp_vendedor', savedData.vendedor || 'PEDRO IVO G. LERMEN');
@@ -556,9 +576,6 @@ function collectFichaPedidoData() {
 
 async function persistFichaPedidoData(d) {
   if (!d || !d.lead_id) return;
-  try {
-    localStorage.setItem(`bema_pedido_${d.lead_id}`, JSON.stringify(d));
-  } catch (_) {}
 
   if (typeof leads !== 'undefined' && Array.isArray(leads)) {
     const idx = leads.findIndex(l => String(l.id) === String(d.lead_id));
