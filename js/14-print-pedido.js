@@ -119,7 +119,7 @@ function triggerDefaultPrint() {
 // 2. MODAL DE FILTROS PARA IMPRESSÃO DE RELATÓRIO DE LEADS
 // =========================================================================
 function getFilteredLeadsForPrintReport() {
-  const allLeads = (typeof leads !== 'undefined' && Array.isArray(leads)) ? leads : [];
+  const allLeadsList = getLeadsArraySafe();
   const cidade = (document.getElementById('lp_cidade')?.value || '').trim().toLowerCase();
   const produto = document.getElementById('lp_produto')?.value || '';
   const status = document.getElementById('lp_status')?.value || '';
@@ -127,7 +127,7 @@ function getFilteredLeadsForPrintReport() {
   const dIni = document.getElementById('lp_data_ini')?.value || '';
   const dFim = document.getElementById('lp_data_fim')?.value || '';
 
-  return allLeads.filter(l => {
+  return allLeadsList.filter(l => {
     if (arq === 'nao' && l.arquivado) return false;
     if (cidade && !String(l.cidade || '').toLowerCase().includes(cidade)) return false;
     if (produto && l.produto !== produto) return false;
@@ -244,12 +244,16 @@ function setFpChecked(id, boolVal) {
 }
 
 function getLeadsArraySafe() {
+  if (typeof allLeads !== 'undefined' && Array.isArray(allLeads)) return allLeads;
+  if (typeof window !== 'undefined' && Array.isArray(window.allLeads)) return window.allLeads;
   if (typeof leads !== 'undefined' && Array.isArray(leads)) return leads;
   if (typeof window !== 'undefined' && Array.isArray(window.leads)) return window.leads;
   return [];
 }
 
 function getContadoresArraySafe() {
+  if (typeof allContadores !== 'undefined' && Array.isArray(allContadores)) return allContadores;
+  if (typeof window !== 'undefined' && Array.isArray(window.allContadores)) return window.allContadores;
   if (typeof contadores !== 'undefined' && Array.isArray(contadores)) return contadores;
   if (typeof window !== 'undefined' && Array.isArray(window.contadores)) return window.contadores;
   return [];
@@ -382,16 +386,16 @@ function openFichaPedidoModal(leadId) {
     }
 
     if (!lead) {
-      if (typeof showToast === 'function') {
-        showToast('Salve ou selecione um Lead válido antes de gerar a Ficha de Pedido.', 'warn');
+      if (typeof notify === 'function') {
+        notify('Salve ou selecione um Lead válido antes de gerar a Ficha de Pedido.', 'warning');
       }
       return;
     }
 
     const modal = document.getElementById('fichaPedidoModal');
     if (!modal) {
-      if (typeof showToast === 'function') {
-        showToast('Modal da Ficha de Pedido não encontrado no HTML.', 'error');
+      if (typeof notify === 'function') {
+        notify('Modal da Ficha de Pedido não encontrado no HTML.', 'error');
       }
       return;
     }
@@ -507,8 +511,8 @@ function openFichaPedidoModal(leadId) {
     modal.classList.add('open');
   } catch (err) {
     console.error('[FichaPedido] Erro ao abrir modal:', err);
-    if (typeof showToast === 'function') {
-      showToast('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error');
+    if (typeof notify === 'function') {
+      notify('Erro ao abrir Ficha de Pedido: ' + (err?.message || err), 'error');
     }
   }
 }
@@ -600,26 +604,25 @@ function collectFichaPedidoData() {
 async function persistFichaPedidoData(d) {
   if (!d || !d.lead_id) return;
 
-  if (typeof leads !== 'undefined' && Array.isArray(leads)) {
-    const idx = leads.findIndex(l => String(l.id) === String(d.lead_id));
-    if (idx >= 0) leads[idx].dados_pedido = d;
-  }
+  const listLeads = getLeadsArraySafe();
+  const idx = listLeads.findIndex(l => String(l.id) === String(d.lead_id));
+  if (idx >= 0) listLeads[idx].dados_pedido = d;
 
-  // Salva no Supabase se a coluna dados_pedido existir
-  if (typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser) {
+  const client = (typeof sbClient !== 'undefined' && sbClient) ? sbClient : (typeof sb !== 'undefined' ? sb : null);
+  if (client && typeof currentUser !== 'undefined' && currentUser) {
     try {
       const eqId = /^\d+$/.test(String(d.lead_id)) ? Number(d.lead_id) : d.lead_id;
-      const { error } = await sb.from('leads').update({ dados_pedido: d }).eq('id', eqId);
+      const { error } = await client.from('leads').update({ dados_pedido: d }).eq('id', eqId);
       if (error) {
         console.error('[FichaPedido] Erro ao persistir no Supabase:', error);
-        if (typeof showToast === 'function') {
-          showToast('Aviso: não foi possível salvar os dados do pedido no servidor.', 'warn');
+        if (typeof notify === 'function') {
+          notify('Aviso: não foi possível salvar os dados do pedido no servidor.', 'warning');
         }
       }
     } catch (err) {
       console.error('[FichaPedido] Falha inesperada ao persistir no Supabase:', err);
-      if (typeof showToast === 'function') {
-        showToast('Aviso: erro de conexão ao salvar os dados do pedido.', 'warn');
+      if (typeof notify === 'function') {
+        notify('Aviso: erro de conexão ao salvar os dados do pedido.', 'warning');
       }
     }
   }

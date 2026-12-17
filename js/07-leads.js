@@ -570,7 +570,6 @@ async function deleteLead(id) {
 
 function gerarFichaPedidoSeguro(leadId) {
   try {
-    if (typeof closeClientProfile === 'function') closeClientProfile();
     if (typeof openFichaPedidoModal === 'function') {
       openFichaPedidoModal(leadId);
     } else if (typeof window.openFichaPedidoModal === 'function') {
