@@ -1277,10 +1277,7 @@
             </div>
             <div class="form-group">
               <label>CNPJ</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00" style="flex:1;">
-                <button type="button" class="btn btn-outline btn-sm" id="btn_buscar_cnpj_lead" onclick="buscarCNPJ('lead')" title="Buscar dados pela Receita Federal" style="white-space:nowrap;">🔎 Buscar CNPJ</button>
-              </div>
+              <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00">
             </div>
             <div class="form-group">
               <label>Telefone *</label>
@@ -1609,7 +1606,7 @@
             <label>CNPJ</label>
             <div style="display:flex;gap:6px;align-items:center;">
               <input type="text" id="fp_cnpj" placeholder="00.000.000/0001-00" style="flex:1;">
-              <button type="button" class="btn btn-outline btn-sm" id="btn_buscar_cnpj_pedido" onclick="buscarCNPJ('pedido')" title="Buscar dados pela Receita Federal" style="white-space:nowrap;">🔎 Buscar CNPJ</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnBuscarCnpjPedido" onclick="buscarCnpjParaPedido()" title="Buscar Razão Social, Fantasia, Endereço, IE e CNAE (grátis)" style="white-space:nowrap;height:36px;">🔍 Buscar</button>
             </div>
           </div>
           <div class="form-group">
@@ -1792,6 +1789,7 @@
           <div class="form-group">
             <label>Forma de Pagamento</label>
             <select id="fp_forma_pag">
+              <option value="">-- Nenhuma / Não se aplica (apenas serviço) --</option>
               <option value="BOLETO">BOLETO</option>
               <option value="A VISTA">À VISTA / PIX</option>
               <option value="CARTÃO">CARTÃO (MAQUININHA / LINK)</option>
@@ -1799,8 +1797,12 @@
             </select>
           </div>
           <div class="form-group span-2">
-            <label>Condições de Pagamento / Observações Finais</label>
+            <label>Condições de Pagamento</label>
             <input type="text" id="fp_condicoes" placeholder="Ex: Taxa de migração R$ 250,00 • Mensalidade dia 10...">
+          </div>
+          <div class="form-group span-3">
+            <label>Observações Gerais</label>
+            <textarea id="fp_obs_gerais" rows="2" placeholder="Observações gerais do pedido, instalação, treinamento, horários..."></textarea>
           </div>
         </div>
       </div>
@@ -1845,6 +1847,6 @@
 <script src="js/11-metas.js"></script>
 <script src="js/12-relatorios.js"></script>
 <script src="js/13-charts-backup.js"></script>
-<script src="js/14-print-pedido.js?v=20261216"></script>
+<script src="js/14-print-pedido.js?v=20261217"></script>
 </body>
 </html>
