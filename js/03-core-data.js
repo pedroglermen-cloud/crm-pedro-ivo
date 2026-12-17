@@ -215,3 +215,132 @@ function handleGlobalSearch() {
   renderLeadsTable(query);
 }
 
+/* ==========================================================================
+   CONSULTA DE CNPJ (BRASILAPI COM FALLBACK AUTOMÁTICO PARA RECEITAWS)
+   ========================================================================== */
+async function buscarCNPJ(contexto) {
+  const isPedido = contexto === 'pedido';
+  const inputCnpj = document.getElementById(isPedido ? 'fp_cnpj' : 'f_cnpj');
+  const btn = document.getElementById(isPedido ? 'btn_buscar_cnpj_pedido' : 'btn_buscar_cnpj_lead');
+  if (!inputCnpj) return;
+
+  const cnpjLimpo = inputCnpj.value.replace(/\D/g, '');
+  if (cnpjLimpo.length !== 14) {
+    if (typeof notify === 'function') notify('Digite um CNPJ válido com 14 números.', 'warning');
+    else alert('Digite um CNPJ válido com 14 números.');
+    inputCnpj.focus();
+    return;
+  }
+
+  const textoOriginal = btn ? btn.innerText : '🔎 Buscar CNPJ';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Buscando...';
+  }
+
+  const setCampo = (id, valor) => {
+    const el = document.getElementById(id);
+    if (el && valor !== undefined && valor !== null && String(valor).trim() !== '') {
+      el.value = String(valor).trim().toUpperCase();
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+
+  const formatarCep = (cep) => {
+    const d = String(cep || '').replace(/\D/g, '');
+    return d.length === 8 ? `${d.slice(0,5)}-${d.slice(5,8)}` : String(cep || '');
+  };
+
+  const aplicarDados = (dados) => {
+    const logradouro = [dados.tipo_logradouro, dados.logradouro].filter(Boolean).join(' ').trim();
+    const numero = dados.numero ? `, ${dados.numero}` : '';
+    const complemento = dados.complemento ? ` - ${dados.complemento}` : '';
+    const enderecoBase = `${logradouro}${numero}${complemento}`.trim();
+
+    const bairro = String(dados.bairro || '').trim();
+    const municipio = String(dados.municipio || '').trim();
+    const uf = String(dados.uf || '').trim().toUpperCase();
+    const cepFmt = formatarCep(dados.cep);
+
+    if (isPedido) {
+      setCampo('fp_razao_social', dados.razao_social);
+      setCampo('fp_fantasia', dados.nome_fantasia || dados.razao_social);
+      setCampo('fp_endereco', enderecoBase);
+      setCampo('fp_bairro', bairro);
+      setCampo('fp_cep', cepFmt);
+      setCampo('fp_cidade', municipio ? `${municipio}/${uf || 'GO'}` : '');
+    } else {
+      const enderecoCompletoLead = [
+        enderecoBase,
+        bairro ? `BAIRRO ${bairro}` : '',
+        cepFmt ? `CEP ${cepFmt}` : ''
+      ].filter(Boolean).join(' - ');
+
+      setCampo('f_razao_social', dados.razao_social);
+      setCampo('f_empresa', dados.nome_fantasia || dados.razao_social);
+      setCampo('f_endereco', enderecoCompletoLead);
+      setCampo('f_cidade', municipio);
+      const ufEl = document.getElementById('f_estado');
+      if (ufEl && uf) {
+        ufEl.value = uf;
+        ufEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  };
+
+  try {
+    let dadosNormalizados = null;
+    let fonteUtilizada = '';
+
+    // 1. Tentativa principal: BrasilAPI
+    try {
+      const respBrasil = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
+      if (!respBrasil.ok) throw new Error('BrasilAPI indisponível ou CNPJ não encontrado.');
+      const d = await respBrasil.json();
+      dadosNormalizados = {
+        razao_social: d.razao_social || '',
+        nome_fantasia: d.nome_fantasia || '',
+        tipo_logradouro: d.descricao_tipo_de_logradouro || '',
+        logradouro: d.logradouro || '',
+        numero: d.numero || '',
+        complemento: d.complemento || '',
+        bairro: d.bairro || '',
+        cep: d.cep || '',
+        municipio: d.municipio || '',
+        uf: d.uf || ''
+      };
+      fonteUtilizada = 'BrasilAPI';
+    } catch (_) {
+      // 2. Fallback automático: ReceitaWS
+      const respRws = await fetch(`https://receitaws.com.br/v1/cnpj/${cnpjLimpo}`);
+      if (!respRws.ok) throw new Error('Não foi possível consultar o CNPJ (BrasilAPI e ReceitaWS falharam).');
+      const r = await respRws.json();
+      if (r.status === 'ERROR') throw new Error(r.message || 'CNPJ não encontrado na ReceitaWS.');
+      dadosNormalizados = {
+        razao_social: r.nome || '',
+        nome_fantasia: r.fantasia || '',
+        tipo_logradouro: '',
+        logradouro: r.logradouro || '',
+        numero: r.numero || '',
+        complemento: r.complemento || '',
+        bairro: r.bairro || '',
+        cep: r.cep || '',
+        municipio: r.municipio || '',
+        uf: r.uf || ''
+      };
+      fonteUtilizada = 'ReceitaWS';
+    }
+
+    aplicarDados(dadosNormalizados);
+    if (typeof notify === 'function') notify(`Dados do CNPJ preenchidos via ${fonteUtilizada}!`, 'success');
+  } catch (err) {
+    const msg = err?.message || 'Erro ao consultar CNPJ. Verifique a conexão e tente novamente.';
+    if (typeof notify === 'function') notify(msg, 'error');
+    else alert(msg);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = textoOriginal;
+    }
+  }
+}
