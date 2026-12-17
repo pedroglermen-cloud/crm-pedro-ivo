@@ -168,7 +168,7 @@ async function handleForgotPassword() {
     showAuthMsg('Configure a conexão com o Supabase primeiro.');
     return;
   }
-  const email = document.getElementById('authEmail').value.trim();
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
   if (!email) {
     showAuthMsg('Digite seu e-mail corporativo no campo acima antes de clicar em Recuperar Senha.');
     return;
