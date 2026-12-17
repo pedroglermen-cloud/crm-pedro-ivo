@@ -1068,12 +1068,17 @@ window.maskCepInput = maskCepInput;
     syncModalPedidoButtonVisibility();
   });
 
-  // Fase de captura (true): barra o clique antes de fechar a Ficha 360
+  // Fase de captura (true): impede fechar a Ficha 360 e abre a Ficha de Pedido direto
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[onclick*="openFichaPedidoModal"], [onclick*="openFichaPedidoFromModal"]');
     if (!trigger) return;
     if (e.target.closest('#clientProfileModal')) {
+      e.preventDefault();
       e.stopPropagation();
+      const onclickAttr = trigger.getAttribute('onclick') || '';
+      const match = onclickAttr.match(/openFichaPedidoModal\(([^)]*)\)/);
+      const rawArg = match ? match[1].replace(/['"\s]/g, '') : '';
+      openFichaPedidoModal(rawArg);
     }
   }, true);
 })();
