@@ -2473,3 +2473,127 @@ body.light-theme .ag-count-badge.up { background: #E0F2FE; color: #0369A1; }
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* ==========================================================================
+   REFINO VISUAL & COMPACTAÇÃO — CARTÕES DA AGENDA COMERCIAL (v20261218ag3)
+   Mais compacto + Mais destaque visual • Tema Claro e Tema Escuro
+   ========================================================================== */
+
+/* KPIs da Agenda mais compactos para priorizar a grade do calendário */
+#view-agenda .agenda-kpis-grid {
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+#view-agenda .agenda-kpis-grid .kpi-card {
+  padding: 11px 14px !important;
+  border-radius: 12px !important;
+}
+#view-agenda .agenda-kpis-grid .kpi-val {
+  font-size: 19px !important;
+  margin: 4px 0 2px !important;
+}
+
+/* Células do calendário mais limpas e com realce equilibrado no dia de hoje */
+#view-agenda .cal-cell {
+  min-height: 88px;
+  padding: 6px;
+  gap: 3px;
+}
+#view-agenda .cal-cell.today {
+  border: 1.5px solid var(--bema-cyan) !important;
+  box-shadow: 0 0 18px rgba(0, 180, 240, 0.24), inset 0 0 10px rgba(0, 180, 240, 0.12);
+}
+body.light-theme #view-agenda .cal-cell.today {
+  background: linear-gradient(155deg, #E0F2FE 0%, #F0F9FF 100%) !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.14);
+}
+#view-agenda .cal-dot-btn {
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cartões laterais (.agenda-item): compactos + barra de urgência + hover marcante */
+.agenda-side-col {
+  gap: 10px !important;
+}
+.agenda-side-card {
+  padding: 11px 12px !important;
+  border-radius: 13px !important;
+}
+.agenda-item {
+  padding: 8px 10px !important;
+  margin-bottom: 6px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 4px solid var(--bema-cyan) !important;
+  background: var(--bg-input) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+.agenda-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  border-color: var(--border-strong) !important;
+}
+
+/* Cores de destaque por urgência / tipo */
+.agenda-item.is-late {
+  border-left-color: #EF4444 !important;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.11) 0%, var(--bg-input) 58%) !important;
+}
+.agenda-item.is-today {
+  border-left-color: #F59E0B !important;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.11) 0%, var(--bg-input) 58%) !important;
+}
+.agenda-item.is-up {
+  border-left-color: #00B4F0 !important;
+  background: linear-gradient(90deg, rgba(0, 180, 240, 0.09) 0%, var(--bg-input) 58%) !important;
+}
+.agenda-item.is-contador {
+  border-left-color: #3B82F6 !important;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.11) 0%, var(--bg-input) 58%) !important;
+}
+.agenda-item.is-prospeccao {
+  border-left-color: #A855F7 !important;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.11) 0%, var(--bg-input) 58%) !important;
+}
+
+/* Contraste refinado no Tema Claro */
+body.light-theme .agenda-item {
+  background: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+body.light-theme .agenda-item:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10);
+  border-color: #CBD5E1 !important;
+}
+body.light-theme .agenda-item.is-late {
+  background: linear-gradient(90deg, #FEF2F2 0%, #FFFFFF 55%) !important;
+}
+body.light-theme .agenda-item.is-today {
+  background: linear-gradient(90deg, #FFFBEB 0%, #FFFFFF 55%) !important;
+}
+body.light-theme .agenda-item.is-up {
+  background: linear-gradient(90deg, #F0F9FF 0%, #FFFFFF 55%) !important;
+}
+body.light-theme .agenda-item.is-contador {
+  background: linear-gradient(90deg, #EFF6FF 0%, #FFFFFF 55%) !important;
+}
+body.light-theme .agenda-item.is-prospeccao {
+  background: linear-gradient(90deg, #FAF5FF 0%, #FFFFFF 55%) !important;
+}
+
+/* Ações compactas e alinhadas */
+.agenda-item-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px !important;
+}
