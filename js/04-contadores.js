@@ -488,41 +488,55 @@ function openContadorProfile(id) {
 
   timelineEvents.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
 
-  const ultimaVisita = c.visitas.length ? fmtBR(c.visitas[0].data_visita) : (c.ultimo_contato ? fmtBR(c.ultimo_contato) : 'Sem visita');
-
   document.getElementById('cntProfileBody').innerHTML = `
-    <div class="kpi-grid" style="margin-bottom:14px;">
-      <div class="kpi-card green"><div class="kpi-head"><span class="kpi-title">Vendas Efetivadas</span><span>🏆</span></div><div class="kpi-val">${m.vendasFechadas}</div><div class="kpi-sub">${fmtMoney(m.faturamento)}</div></div>
-      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span>🎯</span></div><div class="kpi-val">${m.taxaConversao.toFixed(1)}%</div><div class="kpi-sub">${m.vendasFechadas} de ${m.totalIndicacoes} indicação(ões)</div></div>
-      <div class="kpi-card amber"><div class="kpi-head"><span class="kpi-title">Não Convertidas</span><span>⏳</span></div><div class="kpi-val">${m.naoConvertidas}</div><div class="kpi-sub">${m.prospPendentes.length} prosp. • ${m.leadsPendentes.length} leads</div></div>
-      <div class="kpi-card purple"><div class="kpi-head"><span class="kpi-title">Última Visita</span><span>📍</span></div><div class="kpi-val" style="font-size:18px;">${ultimaVisita}</div><div class="kpi-sub">${c.visitas.length} visita(s) registrada(s)</div></div>
-    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:16px;">
+      <div class="kpi-card green">
+        <div class="kpi-head"><span class="kpi-title">Vendas Efetivadas</span><span style="background:rgba(16,185,129,0.12);padding:5px 8px;border-radius:99px;">🏆</span></div>
+        <div class="kpi-val">${m.vendasFechadas}</div>
+        <div class="kpi-sub">${fmtMoney(m.faturamento)}</div>
+      </div>
 
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-navy btn-sm" onclick="closeContadorProfile(); openProspeccaoModalWithContador(${c.id})">🚶 + Nova Prospecção deste Contador</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="closeContadorProfile(); openLeadModalWithContador(${c.id})">👥 + Novo Lead deste Contador</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorProfile(); openContadorModal(${c.id}, 3)">🔗 Gerenciar Vínculos</button>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:14px;">
-      <div class="form-section-card" style="margin-bottom:0;">
-        <div class="form-section-title">🏢 Dados do Escritório</div>
-        <div style="font-size:12.5px;line-height:1.7;">
-          <strong>Contador:</strong> ${safeEscape(c.contador_nome || '—')}<br>
-          <strong>CRC:</strong> ${safeEscape(c.crc || 'Não informado')}<br>
-          <strong>Telefone / WhatsApp:</strong> ${safeEscape(c.telefone || '—')} ${c.whatsapp ? ' / ' + safeEscape(c.whatsapp) : ''}<br>
-          <strong>E-mail:</strong> ${safeEscape(c.email || '—')}<br>
-          <strong>Cidade/UF:</strong> ${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}<br>
-          <strong>Endereço:</strong> ${safeEscape(c.endereco || '—')}<br>
-          <strong>Sistema Contábil:</strong> <span class="tag-pill">${safeEscape(c.sistema_contabil || 'Não informado')}</span><br>
-          <strong>Parceria:</strong> ${safeEscape(c.nivel_parceria || '—')}
-          ${c.observacoes ? `<br><strong>Obs.:</strong> ${safeEscape(c.observacoes)}` : ''}
+      <div class="kpi-card cyber-glow">
+        <div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span style="background:rgba(59,130,246,0.12);padding:5px 8px;border-radius:99px;">🎯</span></div>
+        <div class="kpi-val">${m.taxaConversao.toFixed(1)}%</div>
+        <div class="kpi-sub" style="margin-bottom:6px;">${m.vendasFechadas} de ${m.totalIndicacoes} indicação(ões)</div>
+        <div style="width:100%;height:6px;background:var(--bg-input);border-radius:99px;overflow:hidden;">
+          <div style="width:${Math.min(100, m.taxaConversao)}%;height:100%;background:var(--bema-cyan-bright);"></div>
         </div>
       </div>
 
+      <div class="kpi-card amber">
+        <div class="kpi-head"><span class="kpi-title">Não Convertidas</span><span style="background:rgba(245,158,11,0.14);padding:5px 8px;border-radius:99px;">⏳</span></div>
+        <div class="kpi-val">${m.naoConvertidas}</div>
+        <div class="kpi-sub">${m.prospPendentes.length} prosp. • ${m.leadsPendentes.length} leads</div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-navy btn-sm" onclick="closeContadorProfile(); openProspeccaoModalWithContador(${c.id})">🚶 + Nova Prospecção</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeContadorProfile(); openLeadModalWithContador(${c.id})">👥 + Novo Lead</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorProfile(); openContadorModal(${c.id}, 3)">🔗 Gerenciar Vínculos</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
       <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">🏢 Dados do Escritório</div>
+        <div style="display:grid;gap:6px;font-size:12.5px;">
+          <div><strong>Contador:</strong> ${safeEscape(c.contador_nome || '—')}</div>
+          <div><strong>CRC:</strong> ${safeEscape(c.crc || 'Não informado')}</div>
+          <div><strong>Telefone / WhatsApp:</strong> ${safeEscape(c.telefone || '—')} ${c.whatsapp ? ' / ' + safeEscape(c.whatsapp) : ''}</div>
+          <div><strong>E-mail:</strong> ${safeEscape(c.email || '—')}</div>
+          <div><strong>Cidade/UF:</strong> ${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}</div>
+          <div><strong>Endereço:</strong> ${safeEscape(c.endereco || '—')}</div>
+          <div><strong>Sistema Contábil:</strong> <span class="tag-pill">${safeEscape(c.sistema_contabil || 'Não informado')}</span></div>
+          <div><strong>Parceria:</strong> <span class="tag-pill">${safeEscape(c.nivel_parceria || '—')}</span></div>
+          ${c.observacoes ? `<div><strong>Obs.:</strong> ${safeEscape(c.observacoes)}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="form-section-card" style="margin-bottom:0;display:flex;flex-direction:column;">
         <div class="form-section-title">⏳ Indicações Pendentes (${m.naoConvertidas})</div>
-        <div style="max-height:220px;overflow-y:auto;">
+        <div style="flex:1;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;justify-content:${(!m.leadsPendentes.length && !m.prospPendentes.length) ? 'center' : 'flex-start'};align-items:${(!m.leadsPendentes.length && !m.prospPendentes.length) ? 'center' : 'stretch'};">
           ${m.leadsPendentes.map(l => `
             <div class="agenda-item" style="padding:8px 10px;">
               <div><strong>${safeEscape(l.empresa)}</strong><br><small style="color:var(--text-secondary)">Lead • <span class="badge st-${l.status}">${l.status}</span></small></div>
@@ -535,7 +549,7 @@ function openContadorProfile(id) {
               <span class="badge st-Negociando">Pendente</span>
             </div>
           `).join('')}
-          ${(!m.leadsPendentes.length && !m.prospPendentes.length) ? '<small style="color:var(--text-secondary)">Nenhuma indicação pendente no momento.</small>' : ''}
+          ${(!m.leadsPendentes.length && !m.prospPendentes.length) ? '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;"><div style="font-size:28px;opacity:0.45;margin-bottom:6px;">📋</div><small>Nenhuma indicação pendente no momento.</small></div>' : ''}
         </div>
       </div>
     </div>
@@ -544,7 +558,7 @@ function openContadorProfile(id) {
       <div class="form-section-title">🕒 Histórico Completo de Relacionamento (${timelineEvents.length})</div>
       <div style="max-height:260px;overflow-y:auto;">
         ${timelineEvents.length ? `<div class="timeline-list">` + timelineEvents.map(ev => `
-          <div class="timeline-node">
+          <div class="timeline-node" style="border:none;border-bottom:1px solid var(--border-subtle);border-radius:0;box-shadow:none;padding:10px 6px;">
             <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
               <strong style="color:${ev.cor};font-size:12.5px;">${ev.icone} ${ev.titulo}</strong>
               <small style="color:var(--text-secondary);">${ev.data ? fmtBR(ev.data) : '—'}</small>
