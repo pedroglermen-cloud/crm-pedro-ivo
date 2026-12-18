@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218f">
+<link rel="stylesheet" href="css/styles.css?v=20261218bf">
 </head>
 <body>
 
@@ -1794,7 +1794,7 @@
 </div>
 
 <!-- MODAL FICHA COMPLETA 360 DO CLIENTE -->
-<div class="modal-backdrop drawer-mode" id="clientProfileModal">
+<div class="modal-backdrop" id="clientProfileModal">
   <div class="modal" style="max-width:920px;">
     <div class="modal-header">
       <h3 id="profileTitle" style="font-size:17px;font-weight:800;">Ficha 360° do Cliente</h3>
@@ -2188,5 +2188,20 @@
 <script src="js/13-charts-backup.js"></script>
 <script src="js/14-print-pedido.js?v=20261217c"></script>
 <script src="js/15-mapa-roteiro.js?v=20261218"></script>
+<script>
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    const profileModal = document.getElementById('clientProfileModal');
+    if (profileModal && (profileModal.classList.contains('open') || profileModal.style.display === 'flex')) {
+      if (typeof closeClientProfile === 'function') {
+        closeClientProfile();
+      } else {
+        profileModal.classList.remove('open');
+        profileModal.style.display = 'none';
+      }
+    }
+  }
+});
+</script>
 </body>
 </html>
