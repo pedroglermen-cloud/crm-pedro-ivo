@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218ag2">
+<link rel="stylesheet" href="css/styles.css?v=20261218com1">
 </head>
 <body>
 
@@ -774,61 +774,68 @@
       <div class="page-header">
         <div>
           <h2>Comissões</h2>
-          <p>Parcelas recebidas e a receber</p>
+          <p>Parcelas recebidas e a receber (Software &amp; Equipamentos)</p>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div class="com-header-actions">
           <button type="button" class="btn btn-outline" onclick="exportCommissionsCSV()">📥 Exportar Comissões (CSV)</button>
           <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">📄 Imprimir / PDF</button>
         </div>
       </div>
 
-      <div class="filters-bar">
-        <select id="cStatusFilter" onchange="renderCommissions()">
-          <option value="">Status: Fechado e Pós-Venda</option>
-          <option value="Fechado">Apenas Fechado</option>
-          <option value="Pós-Venda">Apenas Pós-Venda</option>
-        </select>
-        <select id="cProdutoFilter" onchange="renderCommissions()">
-          <option value="">Produto: Todos</option>
-          <option value="Software">Software</option>
-          <option value="Migração BD">Migração BD</option>
-          <option value="Equipamentos">Equipamentos</option>
-        </select>
-        <input type="month" id="cMonthFilter" onchange="renderCommissions()" title="Filtrar por Mês de Fechamento">
-        <select id="cRecebimentoFilter" onchange="renderCommissions()">
-          <option value="">Situação: Todas</option>
-          <option value="ATRASADO">Parcelas Atrasadas</option>
-          <option value="A_RECEBER">Com Valor A Receber</option>
-          <option value="PAGO">Totalmente Pago (OK)</option>
-          <option value="PARCIAL">Parcial (1 Estágio)</option>
-        </select>
-        <button type="button" class="btn btn-outline btn-sm" onclick="clearCommissionFilters()">Limpar</button>
-      </div>
-
       <div class="kpi-grid" id="commissionsKpis"></div>
 
-      <div class="card" style="margin-bottom:18px;">
-        <div class="card-header">
-          <h3>Comissões Pagas vs. Pendentes por Produto</h3>
-          <span>Consolidado financeiro</span>
+      <div class="com-prod-summary-grid" id="comProdSummaryCards"></div>
+
+      <div class="dash-tier tier-resultado" style="padding:16px 18px;margin-bottom:18px;">
+        <div class="dash-tier-header" style="margin-bottom:12px;padding-bottom:8px;">
+          <div>
+            <span class="dash-tier-badge">Consolidado</span>
+            <span class="dash-tier-title">Comissões Pagas vs. Pendentes por Produto</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;" id="comCountIndicator">0 venda(s) comissionável(is)</span>
         </div>
         <div class="chart-box" style="min-height:200px;"><canvas id="chartComissoes"></canvas></div>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Cliente / Nome Fantasia</th>
-              <th>Produto / Fech.</th>
-              <th>Vlr. Fechamento</th>
-              <th>Parcelas &amp; Datas</th>
-              <th>Recebido / Pendente</th>
-              <th>Ficha Financeira</th>
-            </tr>
-          </thead>
-          <tbody id="commissionsTableBody"></tbody>
-        </table>
+      <div class="dash-tier tier-previsao" style="padding:16px 18px;margin-bottom:18px;">
+        <div class="filters-bar" style="margin-bottom:14px;">
+          <input type="text" id="cSearchFilter" class="com-search-input" placeholder="Buscar cliente, empresa, CNPJ..." oninput="renderCommissions()">
+          <select id="cStatusFilter" onchange="renderCommissions()">
+            <option value="">Status: Fechado e Pós-Venda</option>
+            <option value="Fechado">Apenas Fechado</option>
+            <option value="Pós-Venda">Apenas Pós-Venda</option>
+          </select>
+          <select id="cProdutoFilter" onchange="renderCommissions()">
+            <option value="">Produto: Todos</option>
+            <option value="Software">Software</option>
+            <option value="Equipamentos">Equipamentos</option>
+          </select>
+          <input type="month" id="cMonthFilter" onchange="renderCommissions()" title="Filtrar por Mês de Fechamento">
+          <select id="cRecebimentoFilter" onchange="renderCommissions()">
+            <option value="">Situação: Todas</option>
+            <option value="ATRASADO">Parcelas Atrasadas</option>
+            <option value="A_RECEBER">Com Valor A Receber</option>
+            <option value="PAGO">Totalmente Pago (OK)</option>
+            <option value="PARCIAL">Parcial (1 Estágio)</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearCommissionFilters()">Limpar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente / Nome Fantasia</th>
+                <th>Produto / Fech.</th>
+                <th class="com-num-right">Vlr. Fechamento</th>
+                <th>Parcelas &amp; Datas</th>
+                <th class="com-num-right">Recebido / Pendente</th>
+                <th>Ficha Financeira</th>
+              </tr>
+            </thead>
+            <tbody id="commissionsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -2323,7 +2330,7 @@
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
 <script src="js/09-agenda.js?v=20261218ag3"></script>
-<script src="js/10-comissoes.js"></script>
+<script src="js/10-comissoes.js?v=20261218com1"></script>
 <script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js"></script>
 <script src="js/13-charts-backup.js"></script>
