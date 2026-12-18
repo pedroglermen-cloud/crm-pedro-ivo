@@ -1299,3 +1299,141 @@
 
   tbody tr:hover td { filter: brightness(1.08); }
   body.light-theme tbody tr:hover td { filter: brightness(0.95); }
+
+
+/* ==========================================================================
+   MELHORIAS TELA GESTÃO DE LEADS (CHIPS RÁPIDOS, ANEL DE PROB, URGÊNCIA, TOGGLE)
+   ========================================================================== */
+.view-mode-toggle {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.view-mode-btn {
+  padding: 6px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.view-mode-btn:hover { color: var(--text-primary); }
+.view-mode-btn.active {
+  background: linear-gradient(135deg, #00B4F0 0%, #0284C7 100%);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(0, 180, 240, 0.32);
+}
+
+.leads-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.quick-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.quick-filter-pill:hover {
+  border-color: var(--bema-cyan-bright);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+.quick-filter-pill.active {
+  background: linear-gradient(135deg, rgba(0, 180, 240, 0.22) 0%, rgba(2, 132, 199, 0.14) 100%);
+  border-color: var(--bema-cyan);
+  color: var(--bema-cyan-bright);
+  box-shadow: 0 0 12px rgba(0, 180, 240, 0.22);
+}
+.quick-filter-pill.danger.active {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #EF4444;
+  color: #FCA5A5;
+}
+.quick-filter-pill.warn.active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #F59E0B;
+  color: #FCD34D;
+}
+.quick-filter-pill.success.active {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10B981;
+  color: #34D399;
+}
+body.light-theme .quick-filter-pill.active { background: #E0F2FE; color: #0369A1; }
+body.light-theme .quick-filter-pill.danger.active { background: #FEE2E2; color: #991B1B; }
+body.light-theme .quick-filter-pill.warn.active { background: #FEF3C7; color: #92400E; }
+body.light-theme .quick-filter-pill.success.active { background: #D1FAE5; color: #065F46; }
+
+.qf-count {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.12);
+  color: inherit;
+}
+body.light-theme .qf-count { background: rgba(15,23,42,0.08); }
+
+/* Anel Circular de Probabilidade (CSS conic-gradient) */
+.prob-ring {
+  --p: 30;
+  --c: #00B4F0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--border-subtle) 0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.prob-ring::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+.prob-ring span {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* Badges de Urgência (Sem Contato / Próx. Contato) */
+.urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.urgency-pill.ok { background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.urgency-pill.warn { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.45); }
+.urgency-pill.danger { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45); }
+body.light-theme .urgency-pill.ok { background: #D1FAE5; color: #065F46; }
+body.light-theme .urgency-pill.warn { background: #FEF3C7; color: #92400E; }
+body.light-theme .urgency-pill.danger { background: #FEE2E2; color: #991B1B; }
