@@ -2371,3 +2371,105 @@ body.light-theme .ag-count-badge.up { background: #E0F2FE; color: #0369A1; }
   .agenda-grid { grid-template-columns: 1fr; }
   .cal-grid { overflow-x: auto; }
 }
+
+
+/* ==========================================================================
+   AJUSTES AGENDA COMERCIAL (v20261218ag2)
+   Header alinhado lado a lado • Coluna lateral compacta (calendário maior)
+   ========================================================================== */
+#view-agenda .page-header {
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+.agenda-header-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-shrink: 0;
+}
+.agenda-mode-group {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+.agenda-mode-group .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.agenda-header-actions > .btn-primary {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* Calendário amplo + coluna lateral enxuta */
+.agenda-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+  gap: 14px !important;
+  align-items: start;
+}
+.agenda-side-col {
+  gap: 10px !important;
+}
+.agenda-side-card {
+  padding: 11px 12px !important;
+}
+.agenda-side-card .card-header {
+  margin-bottom: 8px !important;
+  padding-bottom: 6px !important;
+}
+.agenda-side-card .card-header h3 {
+  font-size: 12.5px !important;
+}
+.agenda-list-scroll {
+  max-height: 185px !important;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.agenda-item {
+  padding: 8px 9px !important;
+  margin-bottom: 6px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+}
+.agenda-item strong {
+  font-size: 12px;
+}
+.agenda-item-meta {
+  font-size: 10.5px !important;
+  margin-top: 1px !important;
+}
+.agenda-item-actions {
+  justify-content: flex-end !important;
+  gap: 3px !important;
+}
+.agenda-item-actions .btn-sm {
+  padding: 3px 7px !important;
+  font-size: 10.5px !important;
+}
+.ag-resched-btn {
+  padding: 2px 6px !important;
+  font-size: 10px !important;
+}
+
+@media (max-width: 1180px) {
+  .agenda-grid {
+    grid-template-columns: minmax(0, 1fr) 300px !important;
+  }
+}
+@media (max-width: 960px) {
+  #view-agenda .page-header {
+    flex-wrap: wrap;
+  }
+  .agenda-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
