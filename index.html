@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218cnt2">
+<link rel="stylesheet" href="css/styles.css?v=20261218kan1">
 </head>
 <body>
 
@@ -627,9 +627,38 @@
       <div class="page-header">
         <div>
           <h2>Funil Kanban</h2>
-          <p>Acompanhamento visual por etapa</p>
+          <p id="kanbanSubtitleCount">Acompanhamento visual por etapa</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadData()">🔄 Atualizar</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchViewByName('leads')">☰ Ver em Lista</button>
         </div>
       </div>
+
+      <div class="kanban-toolbar">
+        <div class="kanban-filters-group">
+          <input type="text" id="kBusca" class="kanban-search-input" placeholder="Buscar cliente, CNPJ, cidade..." oninput="renderKanban()">
+          <select id="kProduto" onchange="renderKanban()">
+            <option value="">Produto: Todos</option>
+            <option>Software</option>
+            <option>Migração BD</option>
+            <option>Equipamentos</option>
+          </select>
+          <input type="text" id="kCidade" placeholder="Cidade..." oninput="renderKanban()" style="width:130px;">
+          <select id="kContadorFilter" onchange="renderKanban()" class="contador-select-dinamico-filtro">
+            <option value="">Contador: Todos</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearKanbanFilters()">Limpar</button>
+        </div>
+
+        <div class="kanban-quick-pills" id="kanbanQuickPills">
+          <button type="button" class="quick-filter-pill active" data-kf="todos" onclick="setKanbanQuickFilter('todos', this)">Todos <span class="qf-count" id="kfCountTodos">0</span></button>
+          <button type="button" class="quick-filter-pill warn" data-kf="quentes" onclick="setKanbanQuickFilter('quentes', this)">🔥 Quentes <span class="qf-count" id="kfCountQuentes">0</span></button>
+          <button type="button" class="quick-filter-pill danger" data-kf="parados" onclick="setKanbanQuickFilter('parados', this)">⚠️ Parados &gt;7d <span class="qf-count" id="kfCountParados">0</span></button>
+          <button type="button" class="quick-filter-pill" data-kf="hoje" onclick="setKanbanQuickFilter('hoje', this)">📞 Hoje <span class="qf-count" id="kfCountHoje">0</span></button>
+        </div>
+      </div>
+
       <div class="kanban-board" id="kanbanBoard"></div>
     </section>
 
@@ -2200,7 +2229,7 @@
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
-<script src="js/08-kanban.js"></script>
+<script src="js/08-kanban.js?v=20261218kan1"></script>
 <script src="js/09-agenda.js"></script>
 <script src="js/10-comissoes.js"></script>
 <script src="js/11-metas.js?v=20261218"></script>
