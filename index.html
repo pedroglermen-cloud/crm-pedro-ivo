@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218d">
+<link rel="stylesheet" href="css/styles.css?v=20261218e">
 </head>
 <body>
 
@@ -522,9 +522,13 @@
           <h2>Central de Gestão de Leads</h2>
           <p>Clique em qualquer cliente para abrir sua Ficha Completa 360° ou gere relatórios filtrados para impressão</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-navy" onclick="openLeadsPrintModal()">🖨️ Imprimir Relatório de Leads</button>
-          <button type="button" class="btn btn-outline" onclick="exportLeadsCSV()">📥 Exportar Excel (CSV)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="view-mode-toggle" title="Alternar entre Lista e Kanban">
+            <button type="button" class="view-mode-btn active" onclick="renderLeadsTable()">☰ Lista</button>
+            <button type="button" class="view-mode-btn" onclick="switchViewByName('funil')">🗂️ Kanban</button>
+          </div>
+          <button type="button" class="btn btn-navy" onclick="openLeadsPrintModal()">🖨️ Imprimir Relatório</button>
+          <button type="button" class="btn btn-outline" onclick="exportLeadsCSV()">📥 Exportar CSV</button>
           <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Cadastrar Lead</button>
         </div>
       </div>
@@ -540,7 +544,19 @@
           <span style="font-size:12px;color:var(--text-secondary);font-weight:600;" id="leadsCountIndicator">0 registros</span>
         </div>
 
-        <div class="filters-bar" style="margin-bottom:14px;">
+        <!-- CHIPS RÁPIDOS DE FILTRO -->
+        <div class="leads-quick-pills" id="leadsQuickPills">
+          <button type="button" class="quick-filter-pill active" data-qf="todos" onclick="setLeadsQuickFilter('todos', this)">Todos <span class="qf-count" id="qfCountTodos">0</span></button>
+          <button type="button" class="quick-filter-pill danger" data-qf="atrasados" onclick="setLeadsQuickFilter('atrasados', this)">🚨 Atrasados <span class="qf-count" id="qfCountAtrasados">0</span></button>
+          <button type="button" class="quick-filter-pill warn" data-qf="hoje" onclick="setLeadsQuickFilter('hoje', this)">📞 Hoje <span class="qf-count" id="qfCountHoje">0</span></button>
+          <button type="button" class="quick-filter-pill warn" data-qf="parados" onclick="setLeadsQuickFilter('parados', this)">⏳ Parados &gt;7d <span class="qf-count" id="qfCountParados">0</span></button>
+          <button type="button" class="quick-filter-pill" data-qf="proposta" onclick="setLeadsQuickFilter('proposta', this)">📄 Proposta <span class="qf-count" id="qfCountProposta">0</span></button>
+          <button type="button" class="quick-filter-pill success" data-qf="quentes" onclick="setLeadsQuickFilter('quentes', this)">🔥 Quentes (&ge;70%) <span class="qf-count" id="qfCountQuentes">0</span></button>
+          <button type="button" class="quick-filter-pill" data-qf="contador" onclick="setLeadsQuickFilter('contador', this)">🧮 Indicação Contador <span class="qf-count" id="qfCountContador">0</span></button>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto;" id="btnToggleLeadsAdvFilters" onclick="toggleLeadsAdvancedFilters()">⚙️ Mais filtros</button>
+        </div>
+
+        <div class="filters-bar" id="leadsAdvancedFilters" style="margin-bottom:14px;">
           <input type="text" id="fCidade" placeholder="Cidade (ex: Mineiros)..." oninput="renderLeadsTable()" style="width:155px;">
           <select id="fStatus" onchange="renderLeadsTable()">
             <option value="">Status: Todos</option>
@@ -573,10 +589,9 @@
         </div>
 
         <div class="table-wrap">
-          <table>
+          <table class="leads-clean-table">
             <thead>
               <tr>
-                <th>Cadastro</th>
                 <th>Cliente / Empresa</th>
                 <th>Cidade/UF</th>
                 <th>Produto &amp; Origem</th>
@@ -2164,7 +2179,7 @@
 <script src="js/04-contadores.js?v=20261217"></script>
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
-<script src="js/07-leads.js?v=20261218d"></script>
+<script src="js/07-leads.js?v=20261218e"></script>
 <script src="js/08-kanban.js"></script>
 <script src="js/09-agenda.js"></script>
 <script src="js/10-comissoes.js"></script>
