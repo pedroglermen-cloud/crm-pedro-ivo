@@ -537,7 +537,7 @@
     background: var(--bema-cyan); border: 2px solid var(--bg-card); box-shadow: 0 0 8px var(--bema-cyan);
   }
 
-  /* Modal Cadastro Stepper Moderno */
+  /* Modal Cadastro Stepper Moderno (Usado por Contadores) */
   .modal-stepper {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
     margin-bottom: 18px; padding: 6px; background: var(--bg-input);
@@ -558,6 +558,363 @@
     display: inline-flex; align-items: center; justify-content: center;
     background: rgba(255,255,255,0.16);
   }
+
+  /* ==========================================================================
+     NOVO MODAL LEAD — VISUAL STEPPER, CNPJ, PRODUCT CARDS, SLIDÔMETRO & CHIPS
+     ========================================================================== */
+  .lead-stepper-wrap {
+    position: relative;
+    margin: 4px 0 22px;
+    padding: 0 8px;
+  }
+  .lead-stepper-track {
+    position: absolute;
+    top: 20px;
+    left: 12%;
+    right: 12%;
+    height: 4px;
+    background: var(--border-subtle);
+    border-radius: 99px;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .lead-stepper-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10B981 0%, #00B4F0 65%, #38BDF8 100%);
+    border-radius: 99px;
+    transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 12px rgba(0, 180, 240, 0.45);
+  }
+  .lead-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .lead-step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0 4px;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+  .lead-step-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--bg-input);
+    border: 2px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-secondary);
+    transition: all 0.25s ease;
+  }
+  .lead-step-item:hover .lead-step-circle {
+    border-color: var(--bema-cyan-bright);
+    transform: translateY(-1px);
+  }
+  .lead-step-item.active .lead-step-circle {
+    background: linear-gradient(135deg, #00B4F0 0%, #0284C7 100%);
+    border-color: #7DD3FC;
+    color: #FFFFFF;
+    box-shadow: 0 0 20px rgba(0, 180, 240, 0.55);
+  }
+  .lead-step-item.completed .lead-step-circle {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    border-color: #6EE7B7;
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+  }
+  .lead-step-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .lead-step-item.active .lead-step-label {
+    color: var(--bema-cyan-bright);
+  }
+  .lead-step-item.completed .lead-step-label {
+    color: var(--success);
+  }
+
+  /* Busca Inteligente de CNPJ */
+  .cnpj-input-group {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-input);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .cnpj-input-group:focus-within {
+    border-color: var(--bema-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.18);
+  }
+  .cnpj-input-group input {
+    border: none !important;
+    background: transparent !important;
+    flex: 1;
+    padding: 9px 12px !important;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  .cnpj-btn-action {
+    background: linear-gradient(135deg, #00B4F0 0%, #0284C7 100%);
+    color: #FFFFFF;
+    border: none;
+    padding: 0 14px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: filter 0.15s;
+  }
+  .cnpj-btn-action:hover { filter: brightness(1.1); }
+  .cnpj-btn-action:disabled { opacity: 0.7; cursor: wait; }
+  .cnpj-spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: cnpjSpin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes cnpjSpin { to { transform: rotate(360deg); } }
+  .cnpj-auto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--bema-cyan-bright);
+    background: rgba(0, 180, 240, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: auto;
+  }
+  .cnpj-status-feedback {
+    display: none;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .cnpj-status-feedback.ok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #34D399;
+  }
+  body.light-theme .cnpj-status-feedback.ok {
+    background: #D1FAE5;
+    color: #065F46;
+  }
+  .cnpj-status-feedback.err {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+  }
+  body.light-theme .cnpj-status-feedback.err {
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+
+  /* Cards de Seleção Visual de Produto */
+  .product-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .product-select-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 13px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: all 0.18s ease;
+    color: var(--text-secondary);
+  }
+  .product-select-card:hover {
+    border-color: var(--bema-cyan-bright);
+    transform: translateY(-2px);
+    color: var(--text-primary);
+  }
+  .product-select-card.active {
+    background: linear-gradient(155deg, rgba(0, 180, 240, 0.22) 0%, rgba(2, 132, 199, 0.12) 100%);
+    border-color: var(--bema-cyan);
+    color: var(--text-primary);
+    box-shadow: 0 0 18px rgba(0, 180, 240, 0.28);
+  }
+  body.light-theme .product-select-card.active {
+    background: linear-gradient(155deg, #E0F2FE 0%, #BAE6FD 100%);
+    border-color: #0284C7;
+    color: #075985;
+  }
+  .product-card-icon { font-size: 24px; line-height: 1; }
+  .product-card-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* Slidômetro de Probabilidade */
+  .prob-slider-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px 11px;
+  }
+  .prob-range {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--border-subtle);
+    outline: none;
+    cursor: pointer;
+  }
+  .prob-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid var(--bema-cyan);
+    box-shadow: 0 0 8px rgba(0,0,0,0.35);
+    cursor: pointer;
+  }
+  .prob-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+    min-width: 96px;
+    text-align: center;
+  }
+  .prob-badge.low { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .prob-badge.mid { background: rgba(245, 158, 11, 0.2); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .prob-badge.high { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.45); }
+  body.light-theme .prob-badge.low { background: #FEE2E2; color: #991B1B; }
+  body.light-theme .prob-badge.mid { background: #FEF3C7; color: #92400E; }
+  body.light-theme .prob-badge.high { background: #D1FAE5; color: #065F46; }
+
+  /* Atalhos Rápidos / Chips */
+  .quick-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .quick-chip {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .quick-chip:hover {
+    border-color: var(--bema-cyan-bright);
+    color: var(--bema-cyan-bright);
+    background: rgba(0, 180, 240, 0.12);
+    transform: translateY(-1px);
+  }
+  body.light-theme .quick-chip:hover {
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+
+  /* Botões de Status Visuais (Etapa 4 — Fechamento) */
+  .closing-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .closing-status-btn {
+    padding: 13px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+  .closing-status-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); color: var(--text-primary); }
+  .closing-status-btn.win.active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10B981;
+    color: #34D399;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+  }
+  .closing-status-btn.post.active {
+    background: rgba(20, 184, 166, 0.22);
+    border-color: #14B8A6;
+    color: #2DD4BF;
+    box-shadow: 0 0 16px rgba(20, 184, 166, 0.28);
+  }
+  .closing-status-btn.lost.active {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #EF4444;
+    color: #FCA5A5;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.28);
+  }
+  body.light-theme .closing-status-btn.win.active { background: #D1FAE5; color: #065F46; }
+  body.light-theme .closing-status-btn.post.active { background: #CCFBF1; color: #115E59; }
+  body.light-theme .closing-status-btn.lost.active { background: #FEE2E2; color: #991B1B; }
+
+  .lead-modal-footer-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 10px;
+  }
+
   .form-section-card {
     background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px;
     padding: 14px; margin-bottom: 12px;
@@ -816,13 +1173,12 @@
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
-
   .modal * { max-width: 100%; }
   .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .form-group.span-2 { grid-column: span 2; min-width: 0; }
   .form-group.span-3 { grid-column: span 3; min-width: 0; }
-  .form-group label { font-size: 11.5px; font-weight: 700; color: var(--bema-cyan-bright); }
+  .form-group label { font-size: 11.5px; font-weight: 700; color: var(--bema-cyan-bright); display: flex; align-items: center; }
   .form-group input, .form-group select, .form-group textarea {
     width: 100%; max-width: 100%; min-width: 0;
     padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px;
@@ -927,7 +1283,6 @@
     .fp-right { text-align: right; }
     .fp-sig-row { display: flex; justify-content: space-around; margin-top: 28mm; text-align: center; font-size: 8.5pt; font-weight: 700; }
     .fp-sig-box { width: 42%; border-top: 1.2px solid #000; padding-top: 4px; }
-
   }
 
   @media (max-width: 1100px) {
@@ -938,7 +1293,7 @@
   @media (max-width: 900px) {
     body { flex-direction: column; height: auto; overflow: auto; }
     .sidebar, .sidebar.collapsed { width: 100%; }
-    .form-grid, .modal-stepper { grid-template-columns: 1fr; }
+    .form-grid, .modal-stepper, .product-cards-grid, .closing-status-grid { grid-template-columns: 1fr; }
     .form-group.span-2, .form-group.span-3 { grid-column: span 1; }
   }
 
