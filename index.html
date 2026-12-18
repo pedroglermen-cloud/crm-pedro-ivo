@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218bf">
+<link rel="stylesheet" href="css/styles.css?v=20261218ui">
 </head>
 <body>
 
@@ -43,17 +43,17 @@
         </svg>
       </div>
       <div class="auth-brand-pill">⚡ Gestão Comercial Inteligente</div>
-      <h2 style="font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:-0.4px;">CRM Pedro Ivo</h2>
-      <p style="font-size:12.5px;color:#94A3B8;margin-top:4px;">BemaSoft Automação Comercial</p>
+      <h2 class="auth-hero-title">CRM Pedro Ivo</h2>
+      <p class="auth-hero-subtitle">BemaSoft Automação Comercial</p>
     </div>
 
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group" style="margin-bottom:14px;">
-        <label style="color:#38BDF8;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;">E-mail Corporativo</label>
+        <label class="auth-label">E-mail Corporativo</label>
         <input type="email" id="authEmail" required placeholder="pedroivo@bemasoft.com.br" autocomplete="email">
       </div>
       <div class="form-group">
-        <label style="color:#38BDF8;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;">Senha de Acesso</label>
+        <label class="auth-label">Senha de Acesso</label>
         <div class="pwd-wrap">
           <input type="password" id="authPassword" required placeholder="Digite sua senha" autocomplete="current-password">
           <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility('authPassword', this)">Mostrar</button>
@@ -186,10 +186,21 @@
       <div class="alert-pill info" onclick="switchViewByName('leads')">⏳ Parados &gt;7d: <strong id="topStale">0</strong></div>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn btn-outline" id="themeToggleBtn" onclick="toggleTheme()">☀️ Tema Claro</button>
-      <button type="button" class="btn btn-navy" onclick="openContadorModal()">🧮 + Contador</button>
-      <button type="button" class="btn btn-navy" onclick="openProspeccaoModal()">🚶 + Prospecção</button>
-      <button type="button" class="btn btn-primary" onclick="openLeadModal()">+ Novo Lead</button>
+      <button type="button" class="btn btn-outline btn-icon-compact" id="themeToggleBtn" title="Alternar Tema" aria-label="Alternar Tema" onclick="toggleTheme()">☀️</button>
+      <div class="top-new-dropdown">
+        <button type="button" class="btn btn-primary" id="topNewDropdownBtn" aria-expanded="false" onclick="toggleTopNewDropdown(event)">+ Novo ▾</button>
+        <div class="top-new-menu" id="topNewDropdownMenu" role="menu">
+          <button type="button" class="top-new-item" role="menuitem" onclick="closeTopNewDropdown(); openLeadModal()">
+            <span class="top-new-ico">👥</span> Novo Lead
+          </button>
+          <button type="button" class="top-new-item" role="menuitem" onclick="closeTopNewDropdown(); openProspeccaoModal()">
+            <span class="top-new-ico">🚶</span> Nova Prospecção
+          </button>
+          <button type="button" class="top-new-item" role="menuitem" onclick="closeTopNewDropdown(); openContadorModal()">
+            <span class="top-new-ico">🧮</span> Novo Contador
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -198,8 +209,8 @@
     <section id="view-dashboard" class="view active">
       <div class="page-header">
         <div>
-          <h2>Central de Comando Comercial</h2>
-          <p>Visão estratégica estruturada em Resultado, Previsão de Pipeline e Ação Imediata</p>
+          <h2>Dashboard</h2>
+          <p>Resultado, pipeline e ações do dia</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;" class="no-print">
           <input type="month" id="dashMonthFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
@@ -376,8 +387,8 @@
     <section id="view-prospeccoes" class="view">
       <div class="page-header">
         <div>
-          <h2>Visitas de Prospecção em Campo</h2>
-          <p>Registre visitas rápidas de prospecção, vincule contadores indicadores e converta oportunidades em Leads</p>
+          <h2>Prospecções</h2>
+          <p>Visitas de campo e conversão em leads</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">🖨️ Imprimir Visitas</button>
@@ -437,8 +448,8 @@
     <section id="view-contadores" class="view">
       <div class="page-header">
         <div>
-          <h2>Contadores &amp; Escritórios Parceiros</h2>
-          <p>Ranking por vendas, classificação Ouro/Prata/Bronze, taxa de conversão e Ficha 360° de relacionamento</p>
+          <h2>Contadores</h2>
+          <p>Ranking e rede de escritórios parceiros</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" onclick="openTierConfigModal()">⚙️ Critérios Ouro/Prata/Bronze</button>
@@ -519,8 +530,8 @@
     <section id="view-leads" class="view">
       <div class="page-header">
         <div>
-          <h2>Central de Gestão de Leads</h2>
-          <p>Clique em qualquer cliente para abrir sua Ficha Completa 360° ou gere relatórios filtrados para impressão</p>
+          <h2>Leads</h2>
+          <p>Carteira de clientes e funil de vendas</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <div class="view-mode-toggle" title="Alternar entre Lista e Kanban">
@@ -614,8 +625,8 @@
     <section id="view-funil" class="view">
       <div class="page-header">
         <div>
-          <h2>Funil de Vendas Kanban</h2>
-          <p>Exibindo os últimos 6 cards por etapa • Clique em "Ver mais" para expandir toda a coluna</p>
+          <h2>Funil Kanban</h2>
+          <p>Acompanhamento visual por etapa</p>
         </div>
       </div>
       <div class="kanban-board" id="kanbanBoard"></div>
@@ -625,8 +636,8 @@
     <section id="view-agenda" class="view">
       <div class="page-header">
         <div>
-          <h2>Agenda Comercial &amp; Follow-ups</h2>
-          <p>Visão Mensal, Semanal e Diária • Ao concluir contato, abre registro automático do próximo passo</p>
+          <h2>Agenda</h2>
+          <p>Retornos e follow-ups programados</p>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn btn-outline btn-sm" id="btnAgViewDay" onclick="setAgendaMode('day')">Diária</button>
@@ -686,8 +697,8 @@
     <section id="view-comissoes" class="view">
       <div class="page-header">
         <div>
-          <h2>Controle Financeiro de Comissões</h2>
-          <p>Ficha financeira por venda, previsão de parcelas, datas de pagamento e demonstrativo por cliente</p>
+          <h2>Comissões</h2>
+          <p>Parcelas recebidas e a receber</p>
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-outline" onclick="exportCommissionsCSV()">📥 Exportar Comissões (CSV)</button>
@@ -749,8 +760,8 @@
     <section id="view-metas" class="view">
       <div class="page-header">
         <div>
-          <h2>Central de Metas &amp; Telemetria Comercial</h2>
-          <p>Metas diária, semanal e mensal em dias úteis, prospecções, produtos, cidades, origens e exportação PDF</p>
+          <h2>Metas</h2>
+          <p>Atingimento e projeção mensal</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input type="month" id="metaMonthSelect" onchange="renderMetas()" style="padding:8px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
@@ -820,8 +831,8 @@
     <section id="view-relatorios" class="view">
       <div class="page-header">
         <div>
-          <h2>Centro de Inteligência Comercial</h2>
-          <p>Comparativo entre períodos, conversão, motivos de perda, desempenho por produto e praça</p>
+          <h2>Relatórios</h2>
+          <p>Conversão, perdas e desempenho regional</p>
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-outline" onclick="exportAnalyticalReportCSV()">📊 Exportar Relatório Excel (CSV)</button>
@@ -1017,8 +1028,8 @@
     <section id="view-mapa" class="view">
       <div class="page-header">
         <div>
-          <h2>🗺️ Mapa Comercial Inteligente &amp; Roteiro do Dia</h2>
-          <p>Visualize clientes, retornos, prospecções e contadores no mapa e monte a melhor rota em Mineiros, Jataí ou outra praça</p>
+          <h2>Mapa &amp; Roteiro</h2>
+          <p>Roteirização e visitas por região</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" onclick="usarMinhaLocalizacaoMapa()">📍 Meu GPS</button>
@@ -1043,11 +1054,13 @@
           <option value="5">Perto: até 5 km</option>
           <option value="15">Perto: até 15 km</option>
         </select>
-        <label class="check-pill"><input type="checkbox" id="mapaCat_RETORNO" checked onchange="renderMapaComercial()"> 🔴 Retornos</label>
-        <label class="check-pill"><input type="checkbox" id="mapaCat_NEGOCIACAO" checked onchange="renderMapaComercial()"> 🟡 Negociação</label>
-        <label class="check-pill"><input type="checkbox" id="mapaCat_CONVERTIDO" checked onchange="renderMapaComercial()"> 🟢 Convertidos</label>
-        <label class="check-pill"><input type="checkbox" id="mapaCat_CONTADOR" checked onchange="renderMapaComercial()"> 🔵 Contadores</label>
-        <label class="check-pill"><input type="checkbox" id="mapaCat_PROSPECCAO" checked onchange="renderMapaComercial()"> 📍 Visitados</label>
+        <div class="mapa-cat-pills">
+          <label class="mapa-pill pill-retorno"><input type="checkbox" id="mapaCat_RETORNO" checked onchange="renderMapaComercial()"><span class="mapa-pill-dot"></span> Retornos</label>
+          <label class="mapa-pill pill-negociacao"><input type="checkbox" id="mapaCat_NEGOCIACAO" checked onchange="renderMapaComercial()"><span class="mapa-pill-dot"></span> Negociação</label>
+          <label class="mapa-pill pill-convertido"><input type="checkbox" id="mapaCat_CONVERTIDO" checked onchange="renderMapaComercial()"><span class="mapa-pill-dot"></span> Convertidos</label>
+          <label class="mapa-pill pill-contador"><input type="checkbox" id="mapaCat_CONTADOR" checked onchange="renderMapaComercial()"><span class="mapa-pill-dot"></span> Contadores</label>
+          <label class="mapa-pill pill-prospeccao"><input type="checkbox" id="mapaCat_PROSPECCAO" checked onchange="renderMapaComercial()"><span class="mapa-pill-dot"></span> Visitados</label>
+        </div>
       </div>
 
       <div class="grid-2" style="grid-template-columns: 2.2fr 1fr; gap:14px; align-items:start;">
@@ -1085,8 +1098,8 @@
     <section id="view-config" class="view">
       <div class="page-header">
         <div>
-          <h2>Nuvem Supabase, Diagnóstico &amp; Backup</h2>
-          <p>Status em tempo real do banco de dados, verificação de tabelas e importação</p>
+          <h2>Nuvem &amp; Backup</h2>
+          <p>Status do banco e exportação de dados</p>
         </div>
       </div>
       <div class="grid-2">
@@ -1121,8 +1134,8 @@
   <div class="modal" style="max-width:860px;">
     <div class="modal-header">
       <div>
-        <h3 id="cntModalTitle" style="font-size:17px;font-weight:800;">🧮 Cadastrar Contador Parceiro</h3>
-        <small style="color:var(--text-secondary);">Dados do escritório, histórico de visitas e carteira de leads/prospecções indicados</small>
+        <h3 id="cntModalTitle" class="modal-title">🧮 Cadastrar Contador Parceiro</h3>
+        <small class="modal-subtitle">Dados do escritório, histórico de visitas e carteira de leads/prospecções indicados</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorModal()">✕</button>
     </div>
@@ -1204,7 +1217,7 @@
             </div>
           </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+        <div class="modal-footer-bar">
           <button type="button" class="btn btn-outline" onclick="closeContadorModal()">Cancelar</button>
           <button type="submit" class="btn btn-primary">☁️ Salvar Contador</button>
         </div>
@@ -1261,7 +1274,7 @@
 <div class="modal-backdrop" id="contadorProfileModal">
   <div class="modal" style="max-width:920px;">
     <div class="modal-header">
-      <h3 id="cntProfileTitle" style="font-size:17px;font-weight:800;">Ficha 360° do Contador</h3>
+      <h3 id="cntProfileTitle" class="modal-title">Ficha 360° do Contador</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-success btn-sm" id="btnCntProfileWhats">💬 WhatsApp</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnCntProfileVisita">📍 Registrar Visita</button>
@@ -1278,8 +1291,8 @@
   <div class="modal" style="max-width:540px;">
     <div class="modal-header">
       <div>
-        <h3 style="font-size:17px;font-weight:800;">⚙️ Critérios de Classificação (Ouro / Prata / Bronze)</h3>
-        <small style="color:var(--text-secondary);">Salvo automaticamente no Supabase e aplicado em tempo real no ranking</small>
+        <h3 class="modal-title">⚙️ Critérios de Classificação (Ouro / Prata / Bronze)</h3>
+        <small class="modal-subtitle">Salvo automaticamente no Supabase e aplicado em tempo real no ranking</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeTierConfigModal()">✕</button>
     </div>
@@ -1330,8 +1343,8 @@
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
       <div>
-        <h3 id="prospModalTitle" style="font-size:17px;font-weight:800;">🚶 Nova Visita de Prospecção</h3>
-        <small style="color:var(--text-secondary);">Lançamento rápido de campo (data preenchida automaticamente, editável)</small>
+        <h3 id="prospModalTitle" class="modal-title">🚶 Nova Visita de Prospecção</h3>
+        <small class="modal-subtitle">Lançamento rápido de campo (data preenchida automaticamente, editável)</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccaoModal()">✕</button>
     </div>
@@ -1378,7 +1391,7 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+      <div class="modal-footer-bar">
         <button type="button" class="btn btn-outline" onclick="closeProspeccaoModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary">☁️ Salvar Prospecção</button>
       </div>
@@ -1391,8 +1404,8 @@
   <div class="modal" style="max-width:560px;">
     <div class="modal-header">
       <div>
-        <h3 style="font-size:17px;font-weight:800;">🖨️ Imprimir Relatório de Leads</h3>
-        <small style="color:var(--text-secondary);">Configure os filtros desejados para gerar a planilha em A4 / PDF</small>
+        <h3 class="modal-title">🖨️ Imprimir Relatório de Leads</h3>
+        <small class="modal-subtitle">Configure os filtros desejados para gerar a planilha em A4 / PDF</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeLeadsPrintModal()">✕</button>
     </div>
@@ -1462,7 +1475,7 @@
   <div class="modal" style="max-width:880px;">
     <div class="modal-header">
       <div>
-        <h3 id="modalTitle" style="font-size:18px;font-weight:900;">Cadastrar Novo Lead</h3>
+        <h3 id="modalTitle" class="modal-title-lg">Cadastrar Novo Lead</h3>
         <small id="modalSubTitle" style="color:var(--text-secondary);">Preencha as informações do cliente e dados comerciais para o pipeline</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeLeadModal()">✕</button>
@@ -1777,7 +1790,7 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px;">
+      <div class="modal-footer-bar split">
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="lead-modal-footer-meta" id="leadStepCounterLabel">Etapa 1 de 4</span>
           <button type="button" class="btn btn-outline btn-sm" id="btnLeadPrevStep" onclick="stepLeadTab(-1)">◀ Etapa Anterior</button>
@@ -1797,7 +1810,7 @@
 <div class="modal-backdrop" id="clientProfileModal">
   <div class="modal" style="max-width:920px;">
     <div class="modal-header">
-      <h3 id="profileTitle" style="font-size:17px;font-weight:800;">Ficha 360° do Cliente</h3>
+      <h3 id="profileTitle" class="modal-title">Ficha 360° do Cliente</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-success btn-sm" id="btnProfileWhats">💬 WhatsApp</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnProfileEdit">✏️ Editar Cadastro</button>
@@ -1825,7 +1838,7 @@
     <div class="modal-header">
       <div>
         <h3>🎯 Definir Metas Comerciais</h3>
-        <small style="color:var(--text-secondary);">Metas diárias e semanais são calculadas automaticamente com base nos dias úteis</small>
+        <small class="modal-subtitle">Metas diárias e semanais são calculadas automaticamente com base nos dias úteis</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeMetaModal()">✕</button>
     </div>
@@ -1906,8 +1919,8 @@
   <div class="modal" style="max-width:980px;">
     <div class="modal-header">
       <div>
-        <h3 style="font-size:17px;font-weight:800;">📄 Ficha de Pedido BemaSoft — Preenchimento &amp; Prévia Oficial</h3>
-        <small style="color:var(--text-secondary);">Confira ou complete os campos antes de gerar o PDF em folha única A4</small>
+        <h3 class="modal-title">📄 Ficha de Pedido BemaSoft — Preenchimento &amp; Prévia Oficial</h3>
+        <small class="modal-subtitle">Confira ou complete os campos antes de gerar o PDF em folha única A4</small>
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" id="btnTogglePedidoMode" onclick="switchPedidoModalMode('preview')">👁️ Ver Prévia da Ficha</button>
@@ -2146,7 +2159,7 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+      <div class="modal-footer-bar">
         <button type="button" class="btn btn-outline" onclick="closeFichaPedidoModal()">Cancelar</button>
         <button type="button" class="btn btn-primary" onclick="switchPedidoModalMode('preview')">👁️ Visualizar Prévia da Ficha</button>
       </div>
@@ -2157,7 +2170,7 @@
       <div style="background:#525659;padding:18px;border-radius:12px;max-height:68vh;overflow-y:auto;">
         <div id="fpPreviewSheetRender" style="background:#FFFFFF;color:#000000;width:794px;max-width:100%;margin:0 auto;padding:18px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.55);border-radius:4px;"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px;">
+      <div class="modal-footer-bar split">
         <button type="button" class="btn btn-outline" onclick="switchPedidoModalMode('form')">◀ Voltar e Editar Campos</button>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-outline" onclick="closeFichaPedidoModal()">Fechar</button>
@@ -2173,7 +2186,7 @@
 
 
 <!-- Módulos JavaScript do CRM Pedro Ivo -->
-<script src="js/01-config-state.js"></script>
+<script src="js/01-config-state.js?v=20261218ui"></script>
 <script src="js/02-auth-supabase.js"></script>
 <script src="js/03-core-data.js"></script>
 <script src="js/04-contadores.js?v=20261217"></script>
