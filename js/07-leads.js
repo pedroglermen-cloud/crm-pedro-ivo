@@ -244,21 +244,116 @@ function openClientProfile(id) {
 function closeClientProfile() { document.getElementById('clientProfileModal').classList.remove('open'); }
 
 /* ==========================================================================
-   MODAL CADASTRO / EDIÇÃO DE LEAD EM 4 ABAS MODERNAS
+   MODAL CADASTRO / EDIÇÃO DE LEAD EM 4 ETAPAS (STEPPER, PRODUCT CARDS, SLIDÔMETRO)
    ========================================================================== */
+const LEAD_STEP_ICONS = { 1: '👤', 2: '💼', 3: '📅', 4: '🏆' };
+
 function switchLeadFormTab(tabNum, btnEl = null) {
   currentLeadTab = tabNum;
   [1, 2, 3, 4].forEach(n => {
-    document.getElementById('leadTab' + n).classList.toggle('active', n === tabNum);
+    const pane = document.getElementById('leadTab' + n);
+    if (pane) pane.classList.toggle('active', n === tabNum);
   });
-  const btns = document.querySelectorAll('.modal-step-btn');
-  btns.forEach((b, idx) => b.classList.toggle('active', (idx + 1) === tabNum));
-  if (btnEl) btnEl.classList.add('active');
+
+  // Atualiza visual stepper com barra de progresso em gradiente e checkmarks
+  const items = document.querySelectorAll('#leadModalStepper .lead-step-item');
+  items.forEach((item, idx) => {
+    const step = idx + 1;
+    const circle = item.querySelector('.lead-step-circle');
+    item.classList.toggle('active', step === tabNum);
+    item.classList.toggle('completed', step < tabNum);
+    if (circle) {
+      if (step < tabNum) circle.textContent = '✓';
+      else circle.textContent = LEAD_STEP_ICONS[step] || step;
+    }
+  });
+
+  const fill = document.getElementById('leadStepperFill');
+  if (fill) {
+    const pct = ((tabNum - 1) / 3) * 100;
+    fill.style.width = pct + '%';
+  }
+
+  const counter = document.getElementById('leadStepCounterLabel');
+  if (counter) counter.textContent = `Etapa ${tabNum} de 4`;
+
+  const prevBtn = document.getElementById('btnLeadPrevStep');
+  const nextBtn = document.getElementById('btnLeadNextStep');
+  if (prevBtn) prevBtn.disabled = tabNum === 1;
+  if (nextBtn) nextBtn.style.display = tabNum < 4 ? 'inline-flex' : 'none';
 }
 
 function stepLeadTab(delta) {
   const next = Math.min(4, Math.max(1, currentLeadTab + delta));
   switchLeadFormTab(next);
+}
+
+function selectLeadProductCard(produto, btnEl = null) {
+  const sel = document.getElementById('f_produto');
+  if (sel) sel.value = produto;
+  document.querySelectorAll('#leadProductCards .product-select-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.product === produto);
+  });
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function syncLeadProductCardsFromSelect() {
+  const val = document.getElementById('f_produto')?.value || 'Software';
+  document.querySelectorAll('#leadProductCards .product-select-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.product === val);
+  });
+}
+
+function updateProbSliderUI(val) {
+  const n = Math.min(100, Math.max(0, Number(val) || 0));
+  const input = document.getElementById('f_probabilidade');
+  if (input && Number(input.value) !== n) input.value = n;
+
+  const badge = document.getElementById('f_prob_badge');
+  const color = n >= 70 ? '#10B981' : (n >= 40 ? '#F59E0B' : '#EF4444');
+  if (input) {
+    input.style.background = `linear-gradient(90deg, ${color} 0%, ${color} ${n}%, var(--border-subtle) ${n}%, var(--border-subtle) 100%)`;
+  }
+  if (badge) {
+    badge.classList.remove('low', 'mid', 'high');
+    if (n >= 70) {
+      badge.classList.add('high');
+      badge.textContent = `${n}% • Alta`;
+    } else if (n >= 40) {
+      badge.classList.add('mid');
+      badge.textContent = `${n}% • Média`;
+    } else {
+      badge.classList.add('low');
+      badge.textContent = `${n}% • Baixa`;
+    }
+  }
+}
+
+function appendLeadChip(inputId, text, sep = ', ') {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const cur = el.value.trim();
+  if (!cur) {
+    el.value = text;
+  } else {
+    const parts = cur.split(sep.trim()).map(p => p.trim().toLowerCase());
+    if (!parts.includes(text.toLowerCase())) {
+      el.value = cur + sep + text;
+    }
+  }
+  el.focus();
+}
+
+function setLeadClosingStatus(status) {
+  const sel = document.getElementById('f_status');
+  if (sel) sel.value = status;
+  handleStatusChangeInModal();
+  if (status === 'Fechado' || status === 'Pós-Venda') {
+    updateProbSliderUI(100);
+    autoCalcModalCommission();
+  } else if (status === 'Cancelado') {
+    updateProbSliderUI(0);
+  }
 }
 
 function handleStatusChangeInModal() {
@@ -270,6 +365,14 @@ function handleStatusChangeInModal() {
   if (btnFp) {
     btnFp.style.display = ['Fechado', 'Pós-Venda'].includes(st) ? 'inline-flex' : 'none';
   }
+  const lossGroup = document.getElementById('lossReasonGroup');
+  if (lossGroup) {
+    lossGroup.style.display = (st === 'Cancelado') ? 'flex' : 'none';
+  }
+  // Sincroniza botões visuais da Etapa 4
+  document.querySelectorAll('#closingStatusGrid .closing-status-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.status === st);
+  });
 }
 
 function autoCalcModalCommission() {
@@ -290,9 +393,14 @@ function openLeadModal(id = null, initialTab = 1) {
   document.getElementById('f_responsavel').value = 'Pedro Ivo';
   document.getElementById('f_contador_id').value = '';
   document.getElementById('historicoSection').style.display = 'none';
+  const cnpjFb = document.getElementById('cnpjStatusFeedback');
+  if (cnpjFb) { cnpjFb.className = 'cnpj-status-feedback'; cnpjFb.textContent = ''; }
+
   document.getElementById('modalTitle').textContent = 'Cadastrar Novo Lead';
   document.getElementById('modalSubTitle').textContent = 'Preencha as etapas comerciais para manter o pipeline sempre atualizado';
   switchLeadFormTab(initialTab);
+  selectLeadProductCard('Software');
+  updateProbSliderUI(30);
 
   if (id) {
     const l = allLeads.find(x => x.id === id);
@@ -313,12 +421,15 @@ function openLeadModal(id = null, initialTab = 1) {
       document.getElementById('f_endereco').value = l.endereco || '';
 
       document.getElementById('f_produto').value = l.produto || 'Software';
+      syncLeadProductCardsFromSelect();
       document.getElementById('f_origem').value = l.origem || 'Indicação';
       document.getElementById('f_contador_id').value = l.contador_id || '';
       document.getElementById('f_status').value = l.status || 'Novo';
       document.getElementById('f_valor_sem_perm').value = l.valor_sem_perm || 0;
       document.getElementById('f_valor_com_perm').value = l.valor_com_perm || 0;
-      document.getElementById('f_probabilidade').value = l.probabilidade ?? 30;
+      const prob = l.probabilidade ?? 30;
+      document.getElementById('f_probabilidade').value = prob;
+      updateProbSliderUI(prob);
       document.getElementById('f_data_prevista_fechamento').value = l.data_prevista_fechamento || '';
       document.getElementById('f_condicoes_comerciais').value = l.condicoes_comerciais || '';
 
@@ -398,14 +509,27 @@ function formatLeadCnpjMask(val) {
 async function buscarCnpjParaLead() {
   const input = document.getElementById('f_cnpj');
   const btn = document.getElementById('btnBuscarCnpjLead');
+  const fb = document.getElementById('cnpjStatusFeedback');
   const cnpjLimpo = String(input?.value || '').replace(/\D/g, '');
+
   if (cnpjLimpo.length !== 14) {
+    if (fb) {
+      fb.className = 'cnpj-status-feedback err';
+      fb.textContent = '⚠️ Informe um CNPJ válido com 14 dígitos.';
+    }
     if (typeof notify === 'function') notify('Informe um CNPJ válido com 14 dígitos.', 'warning');
     return;
   }
 
   const origText = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.innerHTML = '⏳...'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="cnpj-spinner"></span> Buscando...';
+  }
+  if (fb) {
+    fb.className = 'cnpj-status-feedback';
+    fb.textContent = '';
+  }
 
   const setVal = (id, val) => {
     const el = document.getElementById(id);
@@ -416,7 +540,7 @@ async function buscarCnpjParaLead() {
 
   try {
     let filled = false;
-    // Fonte principal gratuita: publica.cnpj.ws
+    let fonte = 'Receita Federal';
     try {
       const resp = await fetch(`https://publica.cnpj.ws/cnpj/${cnpjLimpo}`);
       if (resp.ok) {
@@ -443,12 +567,12 @@ async function buscarCnpjParaLead() {
         }
 
         filled = true;
+        fonte = 'publica.cnpj.ws';
       }
     } catch (e1) {
       console.warn('[CNPJ Lead] publica.cnpj.ws indisponível, tentando BrasilAPI...', e1);
     }
 
-    // Fallback gratuito: BrasilAPI
     if (!filled) {
       const resp2 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
       if (!resp2.ok) throw new Error('CNPJ não encontrado nas bases públicas.');
@@ -472,10 +596,19 @@ async function buscarCnpjParaLead() {
       }
 
       filled = true;
+      fonte = 'BrasilAPI';
     }
 
+    if (fb) {
+      fb.className = 'cnpj-status-feedback ok';
+      fb.textContent = `✓ Dados preenchidos automaticamente (${fonte})`;
+    }
     if (typeof notify === 'function') notify('Dados do CNPJ preenchidos com sucesso!', 'success');
   } catch (err) {
+    if (fb) {
+      fb.className = 'cnpj-status-feedback err';
+      fb.textContent = '✕ ' + (err?.message || 'Erro ao consultar CNPJ.');
+    }
     if (typeof notify === 'function') notify('Erro ao buscar CNPJ: ' + (err?.message || err), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = origText; }
@@ -566,7 +699,6 @@ async function deleteLead(id) {
   notify('Lead excluído.', 'info');
   await loadData();
 }
-
 
 function gerarFichaPedidoSeguro(leadId) {
   try {
