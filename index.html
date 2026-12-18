@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218kan1">
+<link rel="stylesheet" href="css/styles.css?v=20261218ag1">
 </head>
 <body>
 
@@ -666,58 +666,104 @@
     <section id="view-agenda" class="view">
       <div class="page-header">
         <div>
-          <h2>Agenda</h2>
-          <p>Retornos e follow-ups programados</p>
+          <h2>Agenda Comercial</h2>
+          <p>Retornos, visitas a contadores e follow-ups programados</p>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline btn-sm" id="btnAgViewDay" onclick="setAgendaMode('day')">Diária</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
+        <div class="agenda-header-actions">
+          <div class="agenda-mode-group" role="group" aria-label="Modo de visualização">
+            <button type="button" class="btn btn-outline btn-sm" id="btnAgViewDay" onclick="setAgendaMode('day')">Diária</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openLeadModal()">+ Novo Compromisso</button>
+        </div>
+      </div>
+
+      <!-- KPIs Compactos da Agenda -->
+      <div class="kpi-grid agenda-kpis-grid" id="agendaSummaryKpis">
+        <div class="kpi-card danger">
+          <div class="kpi-head"><span class="kpi-title">Atrasados</span><span>🚨</span></div>
+          <div class="kpi-val" id="agKpiLate">0</div>
+          <div class="kpi-sub">Ação imediata necessária</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-head"><span class="kpi-title">Para Hoje</span><span>📞</span></div>
+          <div class="kpi-val" id="agKpiToday">0</div>
+          <div class="kpi-sub" id="agKpiTodaySub">Retornos e reuniões do dia</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head"><span class="kpi-title">Próximos 7 Dias</span><span>🗓️</span></div>
+          <div class="kpi-val" id="agKpiNext7">0</div>
+          <div class="kpi-sub">Visitas e follow-ups</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-head"><span class="kpi-title">Conclusão</span><span>✅</span></div>
+          <div class="kpi-val" id="agKpiTotal">0</div>
+          <div class="kpi-sub">Agendamentos ativos</div>
         </div>
       </div>
 
       <div class="agenda-toolbar">
-        <div style="display:flex;gap:8px;align-items:center;">
-          <select id="agendaStatusFilter" onchange="renderAgenda()">
-            <option value="">Todos os Status</option>
+        <div class="agenda-filters-row">
+          <select id="agendaTypeFilter" onchange="renderAgenda()" aria-label="Filtrar por tipo">
+            <option value="todos">Tipo: Todos</option>
+            <option value="lead">Leads</option>
+            <option value="contador">Contadores</option>
+            <option value="prospeccao">Prospecções</option>
+          </select>
+          <select id="agendaStatusFilter" onchange="syncAgendaChips(); renderAgenda()" aria-label="Filtrar por status">
+            <option value="">Status: Todos</option>
             <option>Novo</option><option>Negociando</option><option>Proposta</option>
             <option>Fechado</option><option>Cancelado</option><option>Pós-Venda</option>
           </select>
+          <input type="text" id="agendaLocalSearch" class="agenda-local-search" placeholder="Buscar compromisso..." oninput="renderAgenda()">
           <button type="button" class="btn btn-outline btn-sm" onclick="clearAgendaFilter()">Limpar</button>
         </div>
-        <div class="legend-pills">
-          <span class="legend-chip st-Novo" onclick="quickFilterAgendaStatus('Novo')">Novo</span>
-          <span class="legend-chip st-Negociando" onclick="quickFilterAgendaStatus('Negociando')">Negociando</span>
-          <span class="legend-chip st-Proposta" onclick="quickFilterAgendaStatus('Proposta')">Proposta</span>
-          <span class="legend-chip st-Fechado" onclick="quickFilterAgendaStatus('Fechado')">Fechado</span>
-          <span class="legend-chip st-Pós-Venda" onclick="quickFilterAgendaStatus('Pós-Venda')">Pós-Venda</span>
-          <span class="legend-chip" style="background:var(--cal-wknd-bg);color:var(--cal-wknd-fg);">Sáb / Dom</span>
-          <span class="legend-chip" style="background:var(--cal-hol-bg);color:var(--cal-hol-fg);">Feriado Nacional</span>
-          <span class="legend-chip" style="background:var(--cal-mun-bg);color:var(--cal-mun-fg);">Aniv. Mineiros / Jataí</span>
+        <div class="legend-pills" id="agendaLegendPills">
+          <button type="button" class="legend-chip st-Novo" data-st="Novo" onclick="quickFilterAgendaStatus('Novo')">Novo</button>
+          <button type="button" class="legend-chip st-Negociando" data-st="Negociando" onclick="quickFilterAgendaStatus('Negociando')">Negociando</button>
+          <button type="button" class="legend-chip st-Proposta" data-st="Proposta" onclick="quickFilterAgendaStatus('Proposta')">Proposta</button>
+          <button type="button" class="legend-chip st-Fechado" data-st="Fechado" onclick="quickFilterAgendaStatus('Fechado')">Fechado</button>
+          <button type="button" class="legend-chip st-Pós-Venda" data-st="Pós-Venda" onclick="quickFilterAgendaStatus('Pós-Venda')">Pós-Venda</button>
+          <span class="legend-chip legend-wknd">Sáb / Dom</span>
+          <span class="legend-chip legend-hol">Feriado Nacional</span>
+          <span class="legend-chip legend-mun">Aniv. Mineiros / Jataí</span>
         </div>
       </div>
 
       <div class="agenda-grid">
         <div class="card futuristic-cal-card">
           <div class="cal-header">
-            <button type="button" class="btn btn-outline btn-sm" onclick="navigateAgenda(-1)">◀ Anterior</button>
-            <h3 id="calMonthTitle" style="margin:0;"></h3>
+            <div class="cal-nav-left">
+              <button type="button" class="btn btn-outline btn-sm" onclick="navigateAgenda(-1)">◀ Anterior</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="goAgendaToday()">Hoje</button>
+            </div>
+            <h3 id="calMonthTitle" class="cal-month-title"></h3>
             <button type="button" class="btn btn-outline btn-sm" onclick="navigateAgenda(1)">Próximo ▶</button>
           </div>
           <div id="calendarContainer"></div>
         </div>
-        <div>
-          <div class="card" style="margin-bottom:14px;">
-            <div class="card-header"><h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3><span id="cntLateBadge">0</span></div>
-            <div id="agendaLateList"></div>
+        <div class="agenda-side-col">
+          <div class="card agenda-side-card is-late">
+            <div class="card-header">
+              <h3 class="ag-title-late">🚨 Compromissos Atrasados</h3>
+              <span class="ag-count-badge late" id="cntLateBadge">0</span>
+            </div>
+            <div class="agenda-list-scroll" id="agendaLateList"></div>
           </div>
-          <div class="card" style="margin-bottom:14px;">
-            <div class="card-header"><h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3><span id="cntTodayBadge">0</span></div>
-            <div id="agendaTodayList"></div>
+          <div class="card agenda-side-card is-today">
+            <div class="card-header">
+              <h3 class="ag-title-today">📞 Compromissos de Hoje</h3>
+              <span class="ag-count-badge today" id="cntTodayBadge">0</span>
+            </div>
+            <div class="agenda-list-scroll" id="agendaTodayList"></div>
           </div>
-          <div class="card">
-            <div class="card-header"><h3 style="color:var(--bema-cyan-bright);">🗓️ Próximos Compromissos</h3><span id="cntUpBadge">0</span></div>
-            <div id="agendaUpcomingList"></div>
+          <div class="card agenda-side-card is-up">
+            <div class="card-header">
+              <h3 class="ag-title-up">🗓️ Próximos Compromissos</h3>
+              <span class="ag-count-badge up" id="cntUpBadge">0</span>
+            </div>
+            <div class="agenda-list-scroll" id="agendaUpcomingList"></div>
           </div>
         </div>
       </div>
@@ -2230,7 +2276,7 @@
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
-<script src="js/09-agenda.js"></script>
+<script src="js/09-agenda.js?v=20261218ag1"></script>
 <script src="js/10-comissoes.js"></script>
 <script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js"></script>
