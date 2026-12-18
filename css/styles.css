@@ -2597,3 +2597,175 @@ body.light-theme .agenda-item.is-prospeccao {
   justify-content: flex-end;
   gap: 3px !important;
 }
+
+
+/* ==========================================================================
+   UPGRADE VISUAL & FUNCIONAL — TELA DE COMISSÕES (v20261218com1)
+   Compatível com Tema Claro e Tema Escuro • Apenas Software e Equipamentos
+   ========================================================================== */
+.com-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.com-search-input {
+  width: 220px;
+  max-width: 100%;
+}
+.com-num-right {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.com-actions-cell {
+  white-space: nowrap;
+}
+.com-parcelas-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.com-check-pill {
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.com-check-pill.is-late {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+}
+body.light-theme .com-check-pill.is-late {
+  background: #FEF2F2 !important;
+  border-color: #EF4444 !important;
+}
+.com-prev-date {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.com-late-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: #EF4444;
+  color: #FFFFFF;
+}
+.com-pay-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.com-pend-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.com-mini-progress {
+  width: 110px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.com-mini-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #00B4F0, #F59E0B);
+  transition: width 0.25s ease;
+}
+.com-mini-progress-fill.ok {
+  background: linear-gradient(90deg, #059669, #10B981);
+}
+.com-mini-progress-fill.late {
+  background: linear-gradient(90deg, #DC2626, #EF4444);
+}
+.com-sit-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.com-sit-pill.is-ok { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+.com-sit-pill.is-parcial { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+.com-sit-pill.is-pend { background: rgba(148, 163, 184, 0.18); color: var(--text-secondary); }
+.com-sit-pill.is-late { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+
+body.light-theme .com-sit-pill.is-ok { background: #D1FAE5; color: #065F46; }
+body.light-theme .com-sit-pill.is-parcial { background: #FEF3C7; color: #92400E; }
+body.light-theme .com-sit-pill.is-pend { background: #E2E8F0; color: #334155; }
+body.light-theme .com-sit-pill.is-late { background: #FEE2E2; color: #991B1B; }
+
+.com-prod-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.com-prod-card {
+  background: var(--glass-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.com-prod-card .com-mini-progress {
+  width: 100%;
+}
+.com-prod-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+.com-prod-qtd {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bema-cyan-bright);
+  background: rgba(0, 180, 240, 0.14);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.com-prod-vals {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.com-prod-vals small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+.com-prod-vals strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.com-modal-summary {
+  margin-bottom: 14px;
+  line-height: 1.65;
+}
+.com-modal-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.com-date-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.com-date-row input {
+  flex: 1;
+}
+@media (max-width: 900px) {
+  .com-prod-summary-grid,
+  .com-modal-grid {
+    grid-template-columns: 1fr;
+  }
+}
