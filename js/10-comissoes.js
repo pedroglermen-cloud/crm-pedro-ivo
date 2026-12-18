@@ -1,5 +1,5 @@
 /* ==========================================================================
-   COMISSÕES FINANCEIRAS — v20261218com1
+   COMISSÕES FINANCEIRAS — v20261218com2
    (Apenas Software e Equipamentos • Migração BD não gera comissão)
    ========================================================================== */
 function clearCommissionFilters() {
@@ -297,4 +297,226 @@ function exportCommissionsCSV() {
     return [l.nome_lead, l.empresa, l.produto_vendido || l.produto, l.data_fechamento || '', c.valorFechamento, c.totalComissao, c.pago, c.aReceber, c.situacaoLabel];
   });
   downloadCSV('controle_comissoes_crm.csv', headers, rows);
+}
+
+/* ==========================================================================
+   IMPRESSÃO / PDF DE COMISSÕES COM FILTROS COMBINÁVEIS (v20261218com2)
+   ========================================================================== */
+function openCommissionsPrintModal() {
+  const m = document.getElementById('commissionsPrintModal');
+  if (!m) return;
+  const activeSt = document.getElementById('cStatusFilter')?.value || '';
+  const activeProd = document.getElementById('cProdutoFilter')?.value || '';
+  const activeRec = document.getElementById('cRecebimentoFilter')?.value || '';
+  const activeSearch = document.getElementById('cSearchFilter')?.value || '';
+  const activeMonth = document.getElementById('cMonthFilter')?.value || '';
+
+  const elSt = document.getElementById('cp_status');
+  const elPr = document.getElementById('cp_produto');
+  const elSi = document.getElementById('cp_situacao');
+  const elBu = document.getElementById('cp_busca');
+  const elDi = document.getElementById('cp_data_ini');
+  const elDf = document.getElementById('cp_data_fim');
+
+  if (elSt) elSt.value = activeSt;
+  if (elPr) elPr.value = activeProd;
+  if (elSi) {
+    if (activeRec === 'A_RECEBER') elSi.value = 'PENDENTES';
+    else if (['ATRASADO', 'PARCIAL', 'PAGO'].includes(activeRec)) elSi.value = activeRec;
+    else elSi.value = 'TODOS';
+  }
+  if (elBu) elBu.value = activeSearch;
+  if (activeMonth && elDi && elDf && !elDi.value && !elDf.value) {
+    elDi.value = `${activeMonth}-01`;
+    const [y, mo] = activeMonth.split('-').map(Number);
+    const lastDay = new Date(y, mo, 0).getDate();
+    elDf.value = `${activeMonth}-${String(lastDay).padStart(2, '0')}`;
+  }
+
+  updateCommissionsPrintPreview();
+  m.classList.add('open');
+}
+
+function closeCommissionsPrintModal() {
+  document.getElementById('commissionsPrintModal')?.classList.remove('open');
+}
+
+function resetCommissionsPrintFilters() {
+  ['cp_data_ini', 'cp_data_fim', 'cp_produto', 'cp_status', 'cp_cidade', 'cp_busca'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const si = document.getElementById('cp_situacao');
+  if (si) si.value = 'TODOS';
+  const ord = document.getElementById('cp_ordem');
+  if (ord) ord.value = 'data_desc';
+  updateCommissionsPrintPreview();
+}
+
+function getCommissionsForPrint() {
+  const di = document.getElementById('cp_data_ini')?.value || '';
+  const df = document.getElementById('cp_data_fim')?.value || '';
+  const sit = document.getElementById('cp_situacao')?.value || 'TODOS';
+  const prodF = document.getElementById('cp_produto')?.value || '';
+  const stF = document.getElementById('cp_status')?.value || '';
+  const cidF = (document.getElementById('cp_cidade')?.value || '').trim().toLowerCase();
+  const buscaF = (document.getElementById('cp_busca')?.value || '').trim().toLowerCase();
+  const ordem = document.getElementById('cp_ordem')?.value || 'data_desc';
+
+  const filtered = allLeads.filter(l => {
+    if (!['Fechado', 'Pós-Venda'].includes(l.status)) return false;
+    const prod = l.produto_vendido || l.produto;
+    if (prod === 'Migração BD') return false;
+    if (stF && l.status !== stF) return false;
+    if (prodF && prod !== prodF) return false;
+
+    const dt = l.data_fechamento || l.data_cadastro || '';
+    if (di && dt < di) return false;
+    if (df && dt > df) return false;
+
+    if (cidF && !(l.cidade || '').toLowerCase().includes(cidF)) return false;
+    if (buscaF) {
+      const hay = `${l.empresa || ''} ${l.nome_lead || ''} ${l.cnpj || ''}`.toLowerCase();
+      if (!hay.includes(buscaF)) return false;
+    }
+
+    const c = calcCommissionBreakdown(l);
+    if (sit === 'PENDENTES' && c.aReceber <= 0) return false;
+    if (sit === 'ATRASADO' && !c.atrasado) return false;
+    if (sit === 'PAGO' && c.aReceber > 0) return false;
+    if (sit === 'PARCIAL' && !(c.pago > 0 && c.aReceber > 0)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    const ca = calcCommissionBreakdown(a);
+    const cb = calcCommissionBreakdown(b);
+    const da = a.data_fechamento || a.data_cadastro || '';
+    const db = b.data_fechamento || b.data_cadastro || '';
+    if (ordem === 'data_asc') return da.localeCompare(db);
+    if (ordem === 'pend_desc') return cb.aReceber - ca.aReceber;
+    if (ordem === 'com_desc') return cb.totalComissao - ca.totalComissao;
+    if (ordem === 'nome_asc') return (a.empresa || '').localeCompare(b.empresa || '');
+    return db.localeCompare(da);
+  });
+
+  return filtered;
+}
+
+function updateCommissionsPrintPreview() {
+  const box = document.getElementById('cp_preview_count');
+  if (!box) return;
+  const list = getCommissionsForPrint();
+  let sumCom = 0, sumPago = 0, sumPend = 0;
+  list.forEach(l => {
+    const c = calcCommissionBreakdown(l);
+    sumCom += c.totalComissao;
+    sumPago += c.pago;
+    sumPend += c.aReceber;
+  });
+  box.textContent = `${list.length} registro(s) • Comissão Total: ${fmtMoney(sumCom)} • Pago: ${fmtMoney(sumPago)} • Pendente: ${fmtMoney(sumPend)}`;
+}
+
+function executeCommissionsPrintReport() {
+  const list = getCommissionsForPrint();
+  if (!list.length) {
+    if (typeof notify === 'function') notify('Nenhum registro encontrado com esses filtros.', 'warning');
+    return;
+  }
+
+  const di = document.getElementById('cp_data_ini')?.value || '';
+  const df = document.getElementById('cp_data_fim')?.value || '';
+  const sit = document.getElementById('cp_situacao')?.value || 'TODOS';
+  const prodF = document.getElementById('cp_produto')?.value || 'Todos';
+  const stF = document.getElementById('cp_status')?.value || 'Fechado e Pós-Venda';
+  const cidF = (document.getElementById('cp_cidade')?.value || '').trim();
+
+  const sitLabels = {
+    TODOS: 'Todos',
+    PENDENTES: 'Com Parcelas Pendentes',
+    ATRASADO: 'Apenas Atrasadas',
+    PARCIAL: 'Parcial (1 Parcela Paga)',
+    PAGO: 'Totalmente Pago (OK)'
+  };
+  const periodoTxt = (di || df)
+    ? `${di ? fmtBR(di) : 'Início'} até ${df ? fmtBR(df) : 'Hoje'}`
+    : 'Todo o período';
+
+  let sumVendas = 0, sumCom = 0, sumPago = 0, sumPend = 0;
+  const rowsHtml = list.map(l => {
+    const prod = l.produto_vendido || l.produto;
+    const c = calcCommissionBreakdown(l);
+    sumVendas += c.valorFechamento;
+    sumCom += c.totalComissao;
+    sumPago += c.pago;
+    sumPend += c.aReceber;
+
+    let detParcelas = '';
+    if (prod === 'Software') {
+      detParcelas = `1ª: ${l.comissao_1a_paga ? 'PAGA' : 'PEND.'} (${fmtMoney(c.v1)}) | 2ª: ${l.comissao_2a_paga ? 'PAGA' : 'PEND.'} (${fmtMoney(c.v2)})`;
+    } else {
+      detParcelas = `3%: ${l.comissao_equip_paga ? 'PAGA' : 'PEND.'} (${fmtMoney(c.ve)})`;
+    }
+
+    return `
+      <tr>
+        <td><strong>${l.empresa || ''}</strong><br><small>${l.nome_lead || ''} ${l.cidade ? '• ' + l.cidade : ''}</small></td>
+        <td>${prod}</td>
+        <td>${fmtBR(l.data_fechamento)}</td>
+        <td>${l.status}</td>
+        <td class="num-right">${fmtMoney(c.valorFechamento)}</td>
+        <td>${detParcelas}</td>
+        <td class="num-right">${fmtMoney(c.totalComissao)}</td>
+        <td class="num-right">${fmtMoney(c.pago)}</td>
+        <td class="num-right">${fmtMoney(c.aReceber)}</td>
+        <td>${c.situacaoLabel}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const sheet = document.getElementById('printOnlySheet');
+  if (!sheet) return;
+  sheet.innerHTML = `
+    <div class="print-sheet-header">
+      <div>
+        <h1>Relatório de Comissões — CRM Pedro Ivo</h1>
+        <p>Período: <strong>${periodoTxt}</strong> • Situação: <strong>${sitLabels[sit] || sit}</strong> • Produto: <strong>${prodF}</strong> • Status: <strong>${stF}</strong>${cidF ? ` • Cidade: <strong>${cidF}</strong>` : ''}</p>
+      </div>
+      <div class="print-sheet-meta">
+        Emitido em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}<br>
+        Total de registros: <strong>${list.length}</strong>
+      </div>
+    </div>
+    <table class="print-sheet-table">
+      <thead>
+        <tr>
+          <th>Cliente / Empresa</th>
+          <th>Produto</th>
+          <th>Fechamento</th>
+          <th>Status</th>
+          <th class="num-right">Vlr. Venda</th>
+          <th>Detalhe Parcelas</th>
+          <th class="num-right">Com. Total</th>
+          <th class="num-right">Pago</th>
+          <th class="num-right">Pendente</th>
+          <th>Situação</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr class="subtotal-row">
+          <td colspan="4"><strong>TOTAIS CONSOLIDADOS (${list.length} venda(s))</strong></td>
+          <td class="num-right"><strong>${fmtMoney(sumVendas)}</strong></td>
+          <td>—</td>
+          <td class="num-right"><strong>${fmtMoney(sumCom)}</strong></td>
+          <td class="num-right"><strong>${fmtMoney(sumPago)}</strong></td>
+          <td class="num-right"><strong>${fmtMoney(sumPend)}</strong></td>
+          <td>—</td>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+
+  closeCommissionsPrintModal();
+  setTimeout(() => window.print(), 180);
 }
