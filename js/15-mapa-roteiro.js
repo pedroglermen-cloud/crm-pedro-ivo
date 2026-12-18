@@ -164,12 +164,19 @@ function getAllMapaEntities() {
 }
 
 function getTileUrlByTheme() {
+  // OpenStreetMap gratuito sem necessidade de API key
+  return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+}
+
+function applyMapaThemeFilter() {
   const isLight = document.body.classList.contains('light-theme') ||
     document.documentElement.getAttribute('data-theme') === 'light';
-  if (isLight) {
-    return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  const tilePane = document.querySelector('#crmMapaCanvas .leaflet-tile-pane');
+  if (tilePane) {
+    tilePane.style.filter = isLight
+      ? 'none'
+      : 'invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%)';
   }
-  return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 }
 
 function createPinIcon(catKey, routeOrder = null) {
@@ -206,7 +213,7 @@ function initMapaComercial() {
   if (!crmMap) {
     crmMap = L.map('crmMapaCanvas', { zoomControl: true }).setView([-17.5688, -52.5506], 12);
     crmMapTileLayer = L.tileLayer(getTileUrlByTheme(), {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(crmMap);
 
@@ -216,14 +223,16 @@ function initMapaComercial() {
       crmMapMarkersGroup = L.layerGroup();
     }
     crmMap.addLayer(crmMapMarkersGroup);
+    applyMapaThemeFilter();
     mapaInitDone = true;
   } else {
     // Atualiza o estilo de acordo com o tema atual (dark/light)
     if (crmMapTileLayer) crmMap.removeLayer(crmMapTileLayer);
     crmMapTileLayer = L.tileLayer(getTileUrlByTheme(), {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(crmMap);
+    applyMapaThemeFilter();
     setTimeout(() => crmMap.invalidateSize(), 150);
   }
 
