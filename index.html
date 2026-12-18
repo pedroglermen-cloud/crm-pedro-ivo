@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=20261218d">
 </head>
 <body>
 
@@ -1442,30 +1442,40 @@
   </div>
 </div>
 
-<!-- MODAL CADASTRO / EDIÇÃO EM 4 ABAS MODERNAS -->
+<!-- MODAL CADASTRO / EDIÇÃO DE LEAD (REDESENHADO COM VISUAL STEPPER, PRODUCT CARDS, SLIDÔMETRO & CHIPS) -->
 <div class="modal-backdrop" id="leadModal">
-  <div class="modal">
+  <div class="modal" style="max-width:880px;">
     <div class="modal-header">
       <div>
-        <h3 id="modalTitle" style="font-size:17px;font-weight:800;">Cadastrar Novo Lead</h3>
-        <small id="modalSubTitle" style="color:var(--text-secondary);">Preencha as etapas comerciais para manter o pipeline sempre atualizado</small>
+        <h3 id="modalTitle" style="font-size:18px;font-weight:900;">Cadastrar Novo Lead</h3>
+        <small id="modalSubTitle" style="color:var(--text-secondary);">Preencha as informações do cliente e dados comerciais para o pipeline</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeLeadModal()">✕</button>
     </div>
 
-    <div class="modal-stepper">
-      <button type="button" class="modal-step-btn active" onclick="switchLeadFormTab(1, this)">
-        <span class="step-num-pill">1</span> Dados do Cliente
-      </button>
-      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(2, this)">
-        <span class="step-num-pill">2</span> Negociação
-      </button>
-      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(3, this)">
-        <span class="step-num-pill">3</span> Acompanhamento
-      </button>
-      <button type="button" class="modal-step-btn" onclick="switchLeadFormTab(4, this)">
-        <span class="step-num-pill">4</span> Fechamento
-      </button>
+    <!-- VISUAL STEPPER INTERATIVO COM PROGRESS TRACK -->
+    <div class="lead-stepper-wrap">
+      <div class="lead-stepper-track">
+        <div class="lead-stepper-fill" id="leadStepperFill"></div>
+      </div>
+      <div class="lead-stepper" id="leadModalStepper">
+        <button type="button" class="lead-step-item active" onclick="switchLeadFormTab(1, this)">
+          <div class="lead-step-circle">👤</div>
+          <span class="lead-step-label">01 • Dados do Cliente</span>
+        </button>
+        <button type="button" class="lead-step-item" onclick="switchLeadFormTab(2, this)">
+          <div class="lead-step-circle">💼</div>
+          <span class="lead-step-label">02 • Negociação &amp; Proposta</span>
+        </button>
+        <button type="button" class="lead-step-item" onclick="switchLeadFormTab(3, this)">
+          <div class="lead-step-circle">📅</div>
+          <span class="lead-step-label">03 • Acompanhamento</span>
+        </button>
+        <button type="button" class="lead-step-item" onclick="switchLeadFormTab(4, this)">
+          <div class="lead-step-circle">🏆</div>
+          <span class="lead-step-label">04 • Fechamento</span>
+        </button>
+      </div>
     </div>
 
     <form id="leadForm" onsubmit="saveLead(event)">
@@ -1475,32 +1485,39 @@
       <!-- ABA 1: DADOS DO CLIENTE -->
       <div class="tab-pane active" id="leadTab1">
         <div class="form-section-card">
-          <div class="form-section-title">🏢 Identificação &amp; Contato Principal</div>
+          <div class="form-section-title">🏢 Identificação da Empresa &amp; CNPJ</div>
           <div class="form-grid">
-            <div class="form-group">
-              <label>Nome do Contato *</label>
-              <input type="text" id="f_nome_lead" required placeholder="Ex: João Silva">
-            </div>
-            <div class="form-group">
-              <label>Nome Fantasia *</label>
-              <input type="text" id="f_empresa" required placeholder="Ex: Supermercado Modelo">
+            <div class="form-group span-2">
+              <label>CNPJ <span class="cnpj-auto-badge">⚡ Enriquecimento automático</span></label>
+              <div class="cnpj-input-group">
+                <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00">
+                <button type="button" class="cnpj-btn-action" id="btnBuscarCnpjLead" onclick="buscarCnpjParaLead()" title="Buscar Razão Social, Nome Fantasia, E-mail, Endereço, Cidade e UF">
+                  🔍 BUSCAR CNPJ (Receita)
+                </button>
+              </div>
+              <div class="cnpj-status-feedback" id="cnpjStatusFeedback"></div>
             </div>
             <div class="form-group">
               <label>Razão Social</label>
               <input type="text" id="f_razao_social" placeholder="Ex: Modelo Comércio de Alimentos Ltda">
             </div>
             <div class="form-group">
-              <label>CNPJ</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input type="text" id="f_cnpj" placeholder="00.000.000/0001-00" style="flex:1;">
-                <button type="button" class="btn btn-primary btn-sm" id="btnBuscarCnpjLead" onclick="buscarCnpjParaLead()" title="Buscar Razão Social, Nome Fantasia, E-mail, Endereço, Cidade e UF" style="white-space:nowrap;height:36px;">🔍 Buscar</button>
-              </div>
+              <label>Nome Fantasia *</label>
+              <input type="text" id="f_empresa" required placeholder="Ex: Supermercado Modelo">
+            </div>
+            <div class="form-group">
+              <label>Nome do Contato *</label>
+              <input type="text" id="f_nome_lead" required placeholder="Ex: João Silva">
+            </div>
+            <div class="form-group">
+              <label>E-mail</label>
+              <input type="email" id="f_email" placeholder="contato@empresa.com.br">
             </div>
             <div class="form-group">
               <label>Telefone *</label>
               <input type="text" id="f_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
             </div>
-            <div class="form-group">
+            <div class="form-group span-2">
               <label>WhatsApp</label>
               <input type="text" id="f_whatsapp" placeholder="(64) 99999-9999" oninput="maskPhone(this)">
             </div>
@@ -1510,10 +1527,6 @@
         <div class="form-section-card" style="margin-bottom:0;">
           <div class="form-section-title">📍 Localização &amp; Segmentação</div>
           <div class="form-grid">
-            <div class="form-group">
-              <label>E-mail</label>
-              <input type="email" id="f_email" placeholder="contato@empresa.com.br">
-            </div>
             <div class="form-group">
               <label>Cidade *</label>
               <input type="text" id="f_cidade" required placeholder="Ex: Mineiros">
@@ -1526,40 +1539,67 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Etiquetas (separadas por vírgula)</label>
-              <input type="text" id="f_etiquetas" placeholder="Ex: Urgente, Supermercado, TEF">
-            </div>
-            <div class="form-group span-2">
               <label>Endereço Completo</label>
               <input type="text" id="f_endereco" placeholder="Rua, número, bairro...">
+            </div>
+            <div class="form-group span-3">
+              <label>Etiquetas / Tags (separadas por vírgula)</label>
+              <input type="text" id="f_etiquetas" placeholder="Ex: Supermercado, TEF, Urgente">
+              <div class="quick-chips-row">
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_etiquetas','Supermercado')">+ Supermercado</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_etiquetas','TEF')">+ TEF</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_etiquetas','Urgente')">+ Urgente</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_etiquetas','Indicação Contador')">+ Indicação Contador</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_etiquetas','Padaria')">+ Padaria</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ABA 2: NEGOCIAÇÃO -->
+      <!-- ABA 2: NEGOCIAÇÃO & PROPOSTA -->
       <div class="tab-pane" id="leadTab2">
-        <div class="form-section-card" style="margin-bottom:0;">
-          <div class="form-section-title">💼 Escopo Comercial &amp; Proposta</div>
+        <div class="form-section-card">
+          <div class="form-section-title">🎯 Produto de Interesse &amp; Origem</div>
+          <label style="font-size:11.5px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:8px;">Selecione a solução principal:</label>
+          <div class="product-cards-grid" id="leadProductCards">
+            <button type="button" class="product-select-card active" data-product="Software" onclick="selectLeadProductCard('Software', this)">
+              <span class="product-card-icon">💻</span>
+              <span class="product-card-label">Software</span>
+            </button>
+            <button type="button" class="product-select-card" data-product="Migração BD" onclick="selectLeadProductCard('Migração BD', this)">
+              <span class="product-card-icon">🔌</span>
+              <span class="product-card-label">Migração BD</span>
+            </button>
+            <button type="button" class="product-select-card" data-product="Equipamentos" onclick="selectLeadProductCard('Equipamentos', this)">
+              <span class="product-card-icon">🛒</span>
+              <span class="product-card-label">Equipamentos</span>
+            </button>
+          </div>
+          <!-- Select oculto sincronizado para preservar compatibilidade com o CRM -->
+          <select id="f_produto" style="display:none;" onchange="syncLeadProductCardsFromSelect()">
+            <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
+          </select>
+
           <div class="form-grid">
-            <div class="form-group">
-              <label>Produto de Interesse</label>
-              <select id="f_produto">
-                <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
-              </select>
-            </div>
             <div class="form-group">
               <label>Origem do Lead</label>
               <select id="f_origem">
                 <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option><option>Prospecção</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group span-2">
               <label>Contador Indicador (Opcional)</label>
               <select id="f_contador_id" class="contador-select-dinamico">
                 <option value="">Nenhum / Direto</option>
               </select>
             </div>
+          </div>
+        </div>
+
+        <div class="form-section-card" style="margin-bottom:0;">
+          <div class="form-section-title">💰 Valores, Probabilidade &amp; Escopo</div>
+          <div class="form-grid">
             <div class="form-group">
               <label>Etapa do Funil</label>
               <select id="f_status" onchange="handleStatusChangeInModal()">
@@ -1575,17 +1615,26 @@
               <label>Valor da Proposta / Com Perm. (R$)</label>
               <input type="number" step="0.01" id="f_valor_com_perm" value="0">
             </div>
-            <div class="form-group">
-              <label>Probabilidade Fechamento (%)</label>
-              <input type="number" id="f_probabilidade" min="0" max="100" value="30">
+            <div class="form-group span-2">
+              <label>Probabilidade de Fechamento</label>
+              <div class="prob-slider-box">
+                <input type="range" id="f_probabilidade" class="prob-range" min="0" max="100" step="5" value="30" oninput="updateProbSliderUI(this.value)">
+                <span class="prob-badge low" id="f_prob_badge">30% • Baixa</span>
+              </div>
             </div>
             <div class="form-group">
               <label>Data Prevista Fechamento</label>
               <input type="date" id="f_data_prevista_fechamento">
             </div>
-            <div class="form-group">
-              <label>Condições Comerciais</label>
-              <input type="text" id="f_condicoes_comerciais" placeholder="Ex: Isenção de adesão, 3 PDVs, TEF...">
+            <div class="form-group span-3">
+              <label>Condições Comerciais &amp; Escopo</label>
+              <input type="text" id="f_condicoes_comerciais" placeholder="Ex: Isenção de adesão, 3 PDVs, TEF dedicado...">
+              <div class="quick-chips-row">
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_condicoes_comerciais','Isenção Adesão')">+ Isenção Adesão</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_condicoes_comerciais','3 PDVs')">+ 3 PDVs</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_condicoes_comerciais','TEF Dedicado')">+ TEF Dedicado</button>
+                <button type="button" class="quick-chip" onclick="appendLeadChip('f_condicoes_comerciais','Suporte Sábado')">+ Suporte Sábado</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1662,6 +1711,20 @@
       <div class="tab-pane" id="leadTab4">
         <div class="form-section-card" style="margin-bottom:0;">
           <div class="form-section-title">🏆 Conclusão da Venda &amp; Comissionamento</div>
+
+          <label style="font-size:11.5px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:8px;">Resultado final da oportunidade:</label>
+          <div class="closing-status-grid" id="closingStatusGrid">
+            <button type="button" class="closing-status-btn win" data-status="Fechado" onclick="setLeadClosingStatus('Fechado')">
+              ✅ Venda Ganha (Fechado)
+            </button>
+            <button type="button" class="closing-status-btn post" data-status="Pós-Venda" onclick="setLeadClosingStatus('Pós-Venda')">
+              🚀 Pós-Venda Ativo
+            </button>
+            <button type="button" class="closing-status-btn lost" data-status="Cancelado" onclick="setLeadClosingStatus('Cancelado')">
+              ❌ Perdido / Cancelado
+            </button>
+          </div>
+
           <div class="form-grid">
             <div class="form-group">
               <label>Data da Venda / Fechamento</label>
@@ -1691,18 +1754,19 @@
                 <input type="checkbox" id="f_arquivado"> Arquivar Lead (ocultar da lista ativa)
               </label>
             </div>
-            <div class="form-group span-3" id="lossReasonGroup">
-              <label>Motivo da Perda / Cancelamento (quando aplicável)</label>
+            <div class="form-group span-3" id="lossReasonGroup" style="display:none;">
+              <label style="color:var(--danger);">Motivo da Perda / Cancelamento *</label>
               <input type="text" id="f_motivo_perda" placeholder="Ex: Preço, Concorrência, Sem orçamento no momento, Adiou projeto...">
             </div>
           </div>
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--border-subtle);">
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="stepLeadTab(-1)">◀ Etapa Anterior</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="stepLeadTab(1)">Próxima Etapa ▶</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="lead-modal-footer-meta" id="leadStepCounterLabel">Etapa 1 de 4</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnLeadPrevStep" onclick="stepLeadTab(-1)">◀ Etapa Anterior</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnLeadNextStep" onclick="stepLeadTab(1)">Próxima Etapa ▶</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-success" id="btnModalFichaPedido" style="display:none;" onclick="openFichaPedidoFromModal(event)">📄 Gerar Ficha de Pedido</button>
@@ -2100,7 +2164,7 @@
 <script src="js/04-contadores.js?v=20261217"></script>
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
-<script src="js/07-leads.js?v=20261217c"></script>
+<script src="js/07-leads.js?v=20261218d"></script>
 <script src="js/08-kanban.js"></script>
 <script src="js/09-agenda.js"></script>
 <script src="js/10-comissoes.js"></script>
