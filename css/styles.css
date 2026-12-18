@@ -1442,24 +1442,30 @@ body.light-theme .urgency-pill.danger { background: #FEE2E2; color: #991B1B; }
 /* ==========================================================================
    FICHA 360° LATERALIZADA (DRAWER) — MESMO PADRÃO VISUAL ATUAL
    ========================================================================== */
-.modal-backdrop.drawer-mode {
-  justify-content: flex-end;
-  align-items: stretch;
-  padding: 0;
+#clientProfileModal.open,
+.modal-backdrop.drawer-mode.open {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
+#clientProfileModal .modal,
 .modal-backdrop.drawer-mode .modal {
-  width: min(760px, 95vw);
-  max-width: 760px;
-  height: 100vh;
-  max-height: 100vh;
-  border-radius: 18px 0 0 18px;
-  border-right: none;
-  border-top: none;
-  border-bottom: none;
-  animation: slideInDrawerRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  width: min(920px, 95vw);
+  max-width: 920px;
+  max-height: 90vh;
+  height: auto;
+  border-radius: 18px;
+  animation: openFichaCentered 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   padding: 22px 24px 28px;
 }
-@keyframes slideInDrawerRight {
-  from { transform: translateX(48px); opacity: 0.4; }
-  to { transform: translateX(0); opacity: 1; }
+@keyframes openFichaCentered {
+  from {
+    transform: translateY(18px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
