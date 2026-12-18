@@ -150,14 +150,3 @@ function getHolidaysForYear(year) {
   return map;
 }
 
-// Garante tema claro como padrão na inicialização (se não houver preferência salva)
-(function initDefaultTheme() {
-  const savedTheme = localStorage.getItem('bema_crm_theme') || 'light';
-  if (savedTheme === 'light') {
-    document.body.classList.add('light-theme');
-  } else {
-    document.body.classList.remove('light-theme');
-  }
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.innerHTML = savedTheme === 'light' ? '🌙 Tema Escuro' : '☀️ Tema Claro';
-})();
