@@ -727,24 +727,69 @@
       <div class="page-header">
         <div>
           <h2>Central de Metas &amp; Telemetria Comercial</h2>
-          <p>Monitoramento em tempo real de atingimento, ritmo diário e projeção algorítmica de fechamento</p>
+          <p>Metas diária, semanal e mensal em dias úteis, prospecções, produtos, cidades, origens e exportação PDF</p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input type="month" id="metaMonthSelect" onchange="renderMetas()" style="padding:8px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+          <button type="button" class="btn btn-navy" onclick="exportMetasPDF()">📄 Exportar PDF</button>
           <button type="button" class="btn btn-primary" onclick="openMetaConfigModal()">🎯 Configurar Metas</button>
         </div>
       </div>
 
       <div class="metas-hero-banner" id="metasHeroBanner"></div>
       <div class="kpi-grid" id="metasKpis"></div>
-      <div class="metas-cyber-grid" id="metasCardsGrid"></div>
+
+      <div class="metas-cyber-grid" id="metasRitmoGrid" style="margin-bottom:18px;"></div>
+      <div class="metas-cyber-grid" id="metasCardsGrid" style="margin-bottom:18px;"></div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>⚡ Radar de Performance: Meta vs. Realizado vs. Projeção</h3>
+            <span>Análise comparativa dos indicadores do mês (%)</span>
+          </div>
+          <div class="chart-box-tall" style="min-height:240px;"><canvas id="chartMetasRadar"></canvas></div>
+        </div>
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>📈 Histórico de Atingimento (Últimos 6 Meses)</h3>
+            <span>Meta de faturamento vs. realizado (R$)</span>
+          </div>
+          <div class="chart-box-tall" style="min-height:240px;"><canvas id="chartMetasHistorico"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>🏙️ Comparação entre Cidades</h3>
+            <span>Prospecções, leads e vendas por praça</span>
+          </div>
+          <div class="chart-box-tall" style="min-height:230px;"><canvas id="chartMetasCidades"></canvas></div>
+        </div>
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>🚀 Comparação entre Origens de Leads</h3>
+            <span>Volume de leads vs. vendas fechadas</span>
+          </div>
+          <div class="chart-box-tall" style="min-height:230px;"><canvas id="chartMetasOrigens"></canvas></div>
+        </div>
+      </div>
 
       <div class="card futuristic-chart-card">
-        <div class="card-header">
-          <h3>⚡ Radar de Performance: Meta vs. Realizado vs. Projeção</h3>
-          <span>Análise comparativa dos indicadores comerciais do mês</span>
+        <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3>🏆 Ranking de Desempenho</h3>
+            <span>Alterne a dimensão para comparar resultados</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm metas-rank-tab-btn" onclick="setMetasRankTab('cidades', this)">Cidades</button>
+            <button type="button" class="btn btn-outline btn-sm metas-rank-tab-btn" onclick="setMetasRankTab('origens', this)">Origens</button>
+            <button type="button" class="btn btn-outline btn-sm metas-rank-tab-btn" onclick="setMetasRankTab('contadores', this)">Contadores</button>
+            <button type="button" class="btn btn-outline btn-sm metas-rank-tab-btn" onclick="setMetasRankTab('meses', this)">Meses (6m)</button>
+          </div>
         </div>
-        <div class="chart-box-tall" style="min-height:240px;"><canvas id="chartMetasRadar"></canvas></div>
+        <div class="table-wrap" style="border:none;" id="metasRankingTableWrap"></div>
       </div>
     </section>
 
@@ -1619,36 +1664,79 @@
   </div>
 </div>
 
-<!-- MODAL DEFINIR METAS -->
+<!-- MODAL DEFINIR METAS (ATUALIZADO) -->
 <div class="modal-backdrop" id="metaModal">
-  <div class="modal" style="max-width:480px;">
+  <div class="modal" style="max-width:620px;">
     <div class="modal-header">
-      <h3>🎯 Definir Metas Comerciais</h3>
+      <div>
+        <h3>🎯 Definir Metas Comerciais</h3>
+        <small style="color:var(--text-secondary);">Metas diárias e semanais são calculadas automaticamente com base nos dias úteis</small>
+      </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeMetaModal()">✕</button>
     </div>
     <form onsubmit="saveMetaConfig(event)">
-      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-        <div class="form-group span-2">
-          <label>Mês de Referência</label>
-          <input type="month" id="m_mes" required>
-        </div>
-        <div class="form-group">
-          <label>Meta Faturamento (R$)</label>
-          <input type="number" step="0.01" id="m_fat" required value="30000">
-        </div>
-        <div class="form-group">
-          <label>Meta de Vendas (Qtd)</label>
-          <input type="number" id="m_vendas" required value="10">
-        </div>
-        <div class="form-group">
-          <label>Meta Novos Leads (Qtd)</label>
-          <input type="number" id="m_leads" required value="30">
-        </div>
-        <div class="form-group">
-          <label>Meta Propostas (Qtd)</label>
-          <input type="number" id="m_propostas" required value="15">
+      <div class="form-section-card" style="margin-bottom:12px;">
+        <div class="form-section-title">📊 Metas Principais do Mês</div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group span-2">
+            <label>Mês de Referência</label>
+            <input type="month" id="m_mes" required>
+          </div>
+          <div class="form-group">
+            <label>Meta Faturamento (R$)</label>
+            <input type="number" step="0.01" id="m_fat" required value="30000">
+          </div>
+          <div class="form-group">
+            <label>Meta de Vendas (Qtd)</label>
+            <input type="number" id="m_vendas" required value="10">
+          </div>
+          <div class="form-group">
+            <label>Meta Prospecções em Campo (Qtd)</label>
+            <input type="number" id="m_prospeccoes" required value="40">
+          </div>
+          <div class="form-group">
+            <label>Meta Novos Leads (Qtd)</label>
+            <input type="number" id="m_leads" required value="30">
+          </div>
+          <div class="form-group">
+            <label>Meta Propostas (Qtd)</label>
+            <input type="number" id="m_propostas" required value="15">
+          </div>
+          <div class="form-group">
+            <label>Meta Comissão Estimada (R$)</label>
+            <input type="number" step="0.01" id="m_comissao" required value="4500">
+          </div>
         </div>
       </div>
+
+      <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">📦 Mix por Produto &amp; Rede Contábil</div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="form-group">
+            <label>Meta Software (R$)</label>
+            <input type="number" step="0.01" id="m_software" required value="18000">
+          </div>
+          <div class="form-group">
+            <label>Meta Migração BD (R$)</label>
+            <input type="number" step="0.01" id="m_migracao" required value="4000">
+          </div>
+          <div class="form-group">
+            <label>Meta Equipamentos (R$)</label>
+            <input type="number" step="0.01" id="m_equipamentos" required value="8000">
+          </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:8px;">
+          <div class="form-group">
+            <label>Visitas a Contadores (Qtd)</label>
+            <input type="number" id="m_visitas_contadores" required value="8">
+          </div>
+          <div class="form-group">
+            <label>Indicações Recebidas (Qtd)</label>
+            <input type="number" id="m_indicacoes" required value="10">
+          </div>
+        </div>
+      </div>
+
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button type="button" class="btn btn-outline" onclick="closeMetaModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary">💾 Salvar Metas</button>
@@ -1940,7 +2028,7 @@
 <script src="js/08-kanban.js"></script>
 <script src="js/09-agenda.js"></script>
 <script src="js/10-comissoes.js"></script>
-<script src="js/11-metas.js"></script>
+<script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js"></script>
 <script src="js/13-charts-backup.js"></script>
 <script src="js/14-print-pedido.js?v=20261217c"></script>
