@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218ag1">
+<link rel="stylesheet" href="css/styles.css?v=20261218ag2">
 </head>
 <body>
 
@@ -675,7 +675,7 @@
             <button type="button" class="btn btn-outline btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openLeadModal()">+ Novo Compromisso</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAgendaEventModal()">+ Novo Compromisso</button>
         </div>
       </div>
 
@@ -2263,6 +2263,95 @@
   </div>
 </div>
 
+<!-- MODAL NOVO COMPROMISSO / AGENDAMENTO -->
+<div class="modal-backdrop" id="agendaEventModal" style="z-index: 3200;">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div>
+        <h3 id="agEventModalTitle" class="modal-title">📅 Novo Compromisso / Agendamento</h3>
+        <small class="modal-subtitle">Preencha manualmente ou busque dados de um Lead, Contador ou Prospecção</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAgendaEventModal()">✕</button>
+    </div>
+
+    <form id="agendaEventForm" onsubmit="saveAgendaEvent(event)">
+      <div class="form-section-card" style="margin-bottom:12px;">
+        <div class="form-section-title">🔗 Origem do Compromisso</div>
+        <div class="form-grid" style="grid-template-columns: 1fr 1.6fr;">
+          <div class="form-group">
+            <label>Vincular a</label>
+            <select id="ag_link_type" onchange="handleAgendaLinkTypeChange()">
+              <option value="manual">✍️ Manual (Avulso)</option>
+              <option value="lead">👥 Lead</option>
+              <option value="contador">🧮 Contador</option>
+              <option value="prospeccao">🚶 Prospecção</option>
+            </select>
+          </div>
+          <div class="form-group" id="ag_search_wrap" style="display:none;">
+            <label id="ag_search_label">Buscar registro</label>
+            <input type="text" id="ag_link_search" placeholder="Digite para filtrar..." oninput="populateAgendaLinkSelect()">
+          </div>
+        </div>
+        <div class="form-group" id="ag_select_wrap" style="display:none;margin-top:8px;">
+          <label id="ag_select_label">Selecionar</label>
+          <select id="ag_link_id" onchange="applyAgendaLinkedRecord()">
+            <option value="">-- Selecione --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">🗓️ Detalhes do Agendamento</div>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="form-group">
+            <label>Data *</label>
+            <input type="date" id="ag_date" required>
+          </div>
+          <div class="form-group">
+            <label>Horário (Opcional)</label>
+            <input type="time" id="ag_time">
+          </div>
+          <div class="form-group span-2">
+            <label>Título / Empresa / Contato *</label>
+            <input type="text" id="ag_title" required placeholder="Ex: Visita Padaria Central ou Retorno João">
+          </div>
+          <div class="form-group">
+            <label>Tipo de Ação</label>
+            <select id="ag_action">
+              <option value="Retorno">📞 Retorno / Ligação</option>
+              <option value="WhatsApp">💬 WhatsApp</option>
+              <option value="Visita Presencial">🚗 Visita Presencial</option>
+              <option value="Reunião / Demo">💻 Reunião / Demo</option>
+              <option value="Outro">📌 Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cidade</label>
+            <input type="text" id="ag_city" placeholder="Ex: Mineiros">
+          </div>
+          <div class="form-group">
+            <label>Telefone / WhatsApp</label>
+            <input type="text" id="ag_phone" placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+          </div>
+          <div class="form-group">
+            <label>Contato (Pessoa)</label>
+            <input type="text" id="ag_subtitle" placeholder="Ex: Carlos Mendes">
+          </div>
+          <div class="form-group span-2">
+            <label>Observações</label>
+            <textarea id="ag_notes" rows="2" placeholder="Pauta da conversa, endereço, lembrete..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" class="btn btn-outline" onclick="closeAgendaEventModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">💾 Salvar Agendamento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
 <div class="print-only-sheet" id="printOnlySheet"></div>
 
@@ -2276,7 +2365,7 @@
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
-<script src="js/09-agenda.js?v=20261218ag1"></script>
+<script src="js/09-agenda.js?v=20261218ag2"></script>
 <script src="js/10-comissoes.js"></script>
 <script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js"></script>
