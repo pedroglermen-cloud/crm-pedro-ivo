@@ -87,7 +87,11 @@ function applyTheme(theme) {
   const isLight = theme === 'light';
   document.body.classList.toggle('light-theme', isLight);
   const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.innerHTML = isLight ? '🌙 Tema Escuro' : '☀️ Tema Claro';
+  if (btn) {
+    btn.innerHTML = isLight ? '🌙' : '☀️';
+    btn.title = isLight ? 'Alternar para Tema Escuro' : 'Alternar para Tema Claro';
+    btn.setAttribute('aria-label', btn.title);
+  }
   localStorage.setItem('bema_crm_theme', isLight ? 'light' : 'dark');
   if (allLeads.length) {
     renderDashboard();
@@ -150,3 +154,27 @@ function getHolidaysForYear(year) {
   return map;
 }
 
+
+
+function toggleTopNewDropdown(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('topNewDropdownMenu');
+  if (!menu) return;
+  const isOpen = menu.classList.toggle('open');
+  const btn = document.getElementById('topNewDropdownBtn');
+  if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function closeTopNewDropdown() {
+  const menu = document.getElementById('topNewDropdownMenu');
+  if (menu) menu.classList.remove('open');
+  const btn = document.getElementById('topNewDropdownBtn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.top-new-dropdown');
+  if (wrap && !wrap.contains(e.target)) {
+    closeTopNewDropdown();
+  }
+});
