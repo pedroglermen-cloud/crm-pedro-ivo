@@ -778,7 +778,7 @@
         </div>
         <div class="com-header-actions">
           <button type="button" class="btn btn-outline" onclick="exportCommissionsCSV()">📥 Exportar Comissões (CSV)</button>
-          <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">📄 Imprimir / PDF</button>
+          <button type="button" class="btn btn-navy" onclick="openCommissionsPrintModal()">📄 Imprimir / PDF</button>
         </div>
       </div>
 
@@ -1921,6 +1921,89 @@
   </div>
 </div>
 
+<!-- MODAL DE FILTROS PARA IMPRESSÃO DE RELATÓRIO DE COMISSÕES -->
+<div class="modal-backdrop" id="commissionsPrintModal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">🖨️ Imprimir Relatório de Comissões</h3>
+        <small class="modal-subtitle">Combine os filtros desejados para gerar a planilha em A4 / PDF</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeCommissionsPrintModal()">✕</button>
+    </div>
+
+    <div class="form-section-card">
+      <div class="form-section-title">🎯 Filtros Combináveis do Relatório</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group">
+          <label>Data Fechamento (Inicial)</label>
+          <input type="date" id="cp_data_ini" oninput="updateCommissionsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Data Fechamento (Final)</label>
+          <input type="date" id="cp_data_fim" oninput="updateCommissionsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Situação das Parcelas</label>
+          <select id="cp_situacao" onchange="updateCommissionsPrintPreview()">
+            <option value="TODOS">Todos</option>
+            <option value="PENDENTES">Com Parcelas Pendentes</option>
+            <option value="ATRASADO">Apenas Atrasadas</option>
+            <option value="PARCIAL">Parcial (1 Parcela Paga)</option>
+            <option value="PAGO">Totalmente Pago (OK)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Produto Comissionável</label>
+          <select id="cp_produto" onchange="updateCommissionsPrintPreview()">
+            <option value="">Todos (Software &amp; Equipamentos)</option>
+            <option value="Software">Software</option>
+            <option value="Equipamentos">Equipamentos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status do Lead</label>
+          <select id="cp_status" onchange="updateCommissionsPrintPreview()">
+            <option value="">Fechado e Pós-Venda</option>
+            <option value="Fechado">Apenas Fechado</option>
+            <option value="Pós-Venda">Apenas Pós-Venda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ordenar Relatório Por</label>
+          <select id="cp_ordem" onchange="updateCommissionsPrintPreview()">
+            <option value="data_desc">Data de Fechamento (Mais recente)</option>
+            <option value="data_asc">Data de Fechamento (Mais antiga)</option>
+            <option value="pend_desc">Maior Valor Pendente</option>
+            <option value="com_desc">Maior Comissão Total</option>
+            <option value="nome_asc">Empresa (A–Z)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cidade (Opcional)</label>
+          <input type="text" id="cp_cidade" placeholder="Ex: Mineiros, Jataí..." oninput="updateCommissionsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Cliente / Empresa (Opcional)</label>
+          <input type="text" id="cp_busca" placeholder="Buscar nome ou CNPJ..." oninput="updateCommissionsPrintPreview()">
+        </div>
+      </div>
+    </div>
+
+    <div id="cp_preview_count" style="padding:10px 14px;border-radius:10px;background:rgba(0,180,240,0.12);border:1px solid var(--border-strong);font-size:12.5px;font-weight:700;color:var(--bema-cyan-bright);margin-bottom:16px;">
+      Calculando registros...
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetCommissionsPrintFilters()">Limpar Filtros</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeCommissionsPrintModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="executeCommissionsPrintReport()">🖨️ Gerar Planilha e Imprimir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL DEFINIR METAS (ATUALIZADO) -->
 <div class="modal-backdrop" id="metaModal">
   <div class="modal" style="max-width:620px;">
@@ -2330,7 +2413,7 @@
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
 <script src="js/09-agenda.js?v=20261218ag3"></script>
-<script src="js/10-comissoes.js?v=20261218com1"></script>
+<script src="js/10-comissoes.js?v=20261218com2"></script>
 <script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js"></script>
 <script src="js/13-charts-backup.js"></script>
@@ -2341,6 +2424,12 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {
     const profileModal = document.getElementById('clientProfileModal');
     const agModal = document.getElementById('agendaEventModal');
+    const cpModal = document.getElementById('commissionsPrintModal');
+    if (cpModal && (cpModal.classList.contains('open') || cpModal.style.display === 'flex')) {
+      if (typeof closeCommissionsPrintModal === 'function') closeCommissionsPrintModal();
+      else { cpModal.classList.remove('open'); cpModal.style.display = 'none'; }
+      return;
+    }
     if (agModal && (agModal.classList.contains('open') || agModal.style.display === 'flex')) {
       if (typeof closeAgendaEventModal === 'function') closeAgendaEventModal();
       else { agModal.classList.remove('open'); agModal.style.display = 'none'; }
