@@ -1688,3 +1688,53 @@ body.light-theme .mapa-pill.pill-negociacao:has(input:checked) { background: #FE
 body.light-theme .mapa-pill.pill-convertido:has(input:checked) { background: #D1FAE5; border-color: #10B981; color: #047857; }
 body.light-theme .mapa-pill.pill-contador:has(input:checked) { background: #DBEAFE; border-color: #3B82F6; color: #1D4ED8; }
 body.light-theme .mapa-pill.pill-prospeccao:has(input:checked) { background: #EDE9FE; border-color: #8B5CF6; color: #6D28D9; }
+
+/* ==========================================================================
+   POLIMENTO MÓDULO CONTADORES (PÓDIO, CONVERSÃO, STEPPER PROGRESS)
+   ========================================================================== */
+.cnt-podium-card {
+  padding: 12px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.cnt-podium-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow-cyan);
+}
+.cnt-conv-track {
+  width: 84px;
+  height: 6px;
+  background: var(--bg-input);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+  border: 1px solid var(--border-subtle);
+}
+.cnt-conv-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00B4F0, #10B981);
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+.cnt-stepper-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+.cnt-stepper-track {
+  height: 3px;
+  background: var(--border-subtle);
+  border-radius: 99px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.cnt-stepper-fill {
+  height: 100%;
+  width: 33.33%;
+  background: linear-gradient(90deg, #10B981, #00B4F0);
+  transition: width 0.28s ease;
+}
+.modal-step-btn.completed {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--success);
+}
