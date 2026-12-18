@@ -10,6 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -153,6 +158,9 @@
     </div>
     <div class="nav-item" title="Relatórios Gerenciais" onclick="switchView('relatorios', this)">
       <span class="nav-icon">📈</span><span class="nav-label">Relatórios Gerenciais</span>
+    </div>
+    <div class="nav-item" title="Mapa & Roteiro" onclick="switchView('mapa', this)">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Mapa &amp; Roteiro</span>
     </div>
     <div class="nav-item" title="Nuvem & Diagnóstico" onclick="switchView('config', this)">
       <span class="nav-icon">⚙️</span><span class="nav-label">Nuvem &amp; Diagnóstico</span>
@@ -986,6 +994,74 @@
               <tbody id="reportContadoresBody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9.5 MAPA COMERCIAL INTELIGENTE & ROTEIRO DO DIA -->
+    <section id="view-mapa" class="view">
+      <div class="page-header">
+        <div>
+          <h2>🗺️ Mapa Comercial Inteligente &amp; Roteiro do Dia</h2>
+          <p>Visualize clientes, retornos, prospecções e contadores no mapa e monte a melhor rota em Mineiros, Jataí ou outra praça</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="usarMinhaLocalizacaoMapa()">📍 Meu GPS</button>
+          <button type="button" class="btn btn-navy" onclick="geocodificarPendentes()">🛰️ Atualizar Coordenadas</button>
+          <button type="button" class="btn btn-success" onclick="abrirRotaGoogleMaps()">🧭 Abrir Rota no Maps</button>
+        </div>
+      </div>
+
+      <div id="mapaGeoStatus" style="font-size:12px;color:var(--bema-cyan-bright);margin-bottom:8px;font-weight:700;"></div>
+      <div class="kpi-grid" id="mapaKpisBox" style="margin-bottom:14px;"></div>
+
+      <div class="filters-bar" style="margin-bottom:14px;flex-wrap:wrap;">
+        <select id="mapaCidadeFilter" onchange="renderMapaComercial()" style="min-width:170px;">
+          <option value="">Todas as Cidades</option>
+          <option value="Mineiros">Mineiros</option>
+          <option value="Jataí">Jataí</option>
+        </select>
+        <select id="mapaRaioFilter" onchange="renderMapaComercial()">
+          <option value="0">Raio GPS: Todos</option>
+          <option value="1">Perto: até 1 km</option>
+          <option value="3">Perto: até 3 km</option>
+          <option value="5">Perto: até 5 km</option>
+          <option value="15">Perto: até 15 km</option>
+        </select>
+        <label class="check-pill"><input type="checkbox" id="mapaCat_RETORNO" checked onchange="renderMapaComercial()"> 🔴 Retornos</label>
+        <label class="check-pill"><input type="checkbox" id="mapaCat_NEGOCIACAO" checked onchange="renderMapaComercial()"> 🟡 Negociação</label>
+        <label class="check-pill"><input type="checkbox" id="mapaCat_CONVERTIDO" checked onchange="renderMapaComercial()"> 🟢 Convertidos</label>
+        <label class="check-pill"><input type="checkbox" id="mapaCat_CONTADOR" checked onchange="renderMapaComercial()"> 🔵 Contadores</label>
+        <label class="check-pill"><input type="checkbox" id="mapaCat_PROSPECCAO" checked onchange="renderMapaComercial()"> 📍 Visitados</label>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 2.2fr 1fr; gap:14px; align-items:start;">
+        <div class="card" style="padding:10px;">
+          <div id="crmMapaCanvas" style="width:100%;height:540px;border-radius:10px;overflow:hidden;z-index:1;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <h3>🚗 Roteiro do Dia</h3>
+            <span id="roteiroDistanciaTotal" style="font-size:11px;color:var(--bema-cyan-bright);font-weight:800;"></span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <select id="roteiroCriterio" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);font-size:12px;">
+              <option value="proximo">Mais perto primeiro</option>
+              <option value="prioridade">Maior prioridade</option>
+              <option value="valor">Maior valor</option>
+            </select>
+            <select id="roteiroLimite" style="width:85px;padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);font-size:12px;">
+              <option value="5">5 vis.</option>
+              <option value="8" selected>8 vis.</option>
+              <option value="12">12 vis.</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="gerarRoteiroDoDia()">⚡ Gerar Roteiro</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="limparRoteiroDoDia()">Limpar</button>
+          </div>
+          <div id="roteiroListaContainer" style="max-height:390px;overflow-y:auto;"></div>
+          <button type="button" class="btn btn-success btn-sm" style="width:100%;margin-top:10px;" onclick="abrirRotaGoogleMaps()">🧭 Enviar Sequência ao Google Maps</button>
         </div>
       </div>
     </section>
@@ -2032,5 +2108,6 @@
 <script src="js/12-relatorios.js"></script>
 <script src="js/13-charts-backup.js"></script>
 <script src="js/14-print-pedido.js?v=20261217c"></script>
+<script src="js/15-mapa-roteiro.js?v=20261218"></script>
 </body>
 </html>
