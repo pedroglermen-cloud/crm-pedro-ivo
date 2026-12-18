@@ -1,6 +1,26 @@
 /* ==========================================================================
    GESTÃO DE LEADS & FICHA COMPLETA DO CLIENTE
    ========================================================================== */
+let activeLeadsQuickFilter = 'todos';
+
+function setLeadsQuickFilter(qf, btnEl = null) {
+  activeLeadsQuickFilter = qf || 'todos';
+  document.querySelectorAll('#leadsQuickPills .quick-filter-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.qf === activeLeadsQuickFilter);
+  });
+  if (btnEl) btnEl.classList.add('active');
+  renderLeadsTable();
+}
+
+function toggleLeadsAdvancedFilters() {
+  const bar = document.getElementById('leadsAdvancedFilters');
+  const btn = document.getElementById('btnToggleLeadsAdvFilters');
+  if (!bar) return;
+  const isHidden = bar.style.display === 'none';
+  bar.style.display = isHidden ? 'flex' : 'none';
+  if (btn) btn.textContent = isHidden ? '▲ Ocultar filtros' : '⚙️ Mais filtros';
+}
+
 function getFilteredLeads(globalOverride = null) {
   const g = globalOverride !== null ? globalOverride : document.getElementById('globalSearch').value;
   const cid = document.getElementById('fCidade').value.trim().toLowerCase();
@@ -12,6 +32,7 @@ function getFilteredLeads(globalOverride = null) {
   const df = document.getElementById('fDataFim').value;
   const sort = document.getElementById('fSort').value;
   const showArch = document.getElementById('fShowArchived').checked;
+  const hoje = todayStr();
 
   let list = allLeads.filter(l => {
     if (!showArch && l.arquivado) return false;
@@ -23,6 +44,21 @@ function getFilteredLeads(globalOverride = null) {
     if (cntId && String(l.contador_id || '') !== String(cntId)) return false;
     if (di && (l.data_cadastro || '') < di) return false;
     if (df && (l.data_cadastro || '') > df) return false;
+
+    const isOpen = !['Fechado', 'Cancelado', 'Pós-Venda'].includes(l.status);
+    if (activeLeadsQuickFilter === 'atrasados') {
+      if (!(isOpen && l.proximo_contato && l.proximo_contato < hoje)) return false;
+    } else if (activeLeadsQuickFilter === 'hoje') {
+      if (!(isOpen && l.proximo_contato === hoje)) return false;
+    } else if (activeLeadsQuickFilter === 'parados') {
+      if (!(isOpen && calcDaysWithoutContact(l.ultimo_contato) > 7)) return false;
+    } else if (activeLeadsQuickFilter === 'proposta') {
+      if (l.status !== 'Proposta') return false;
+    } else if (activeLeadsQuickFilter === 'quentes') {
+      if (!(isOpen && Number(l.probabilidade ?? 0) >= 70)) return false;
+    } else if (activeLeadsQuickFilter === 'contador') {
+      if (!(l.origem === 'Contador' || l.contador_id)) return false;
+    }
     return true;
   });
 
@@ -33,6 +69,10 @@ function getFilteredLeads(globalOverride = null) {
 }
 
 function clearLeadsFilters() {
+  activeLeadsQuickFilter = 'todos';
+  document.querySelectorAll('#leadsQuickPills .quick-filter-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.qf === 'todos');
+  });
   document.getElementById('globalSearch').value = '';
   document.getElementById('fCidade').value = '';
   document.getElementById('fStatus').value = '';
@@ -47,23 +87,36 @@ function clearLeadsFilters() {
 }
 
 function renderLeadsTable(globalOverride = null) {
+  const hoje = todayStr();
+  const ativosBase = allLeads.filter(l => !l.arquivado);
+  const openBase = ativosBase.filter(l => !['Fechado', 'Cancelado', 'Pós-Venda'].includes(l.status));
+
+  // Atualiza contadores dos chips rápidos
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('qfCountTodos', ativosBase.length);
+  setTxt('qfCountAtrasados', openBase.filter(l => l.proximo_contato && l.proximo_contato < hoje).length);
+  setTxt('qfCountHoje', openBase.filter(l => l.proximo_contato === hoje).length);
+  setTxt('qfCountParados', openBase.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).length);
+  setTxt('qfCountProposta', ativosBase.filter(l => l.status === 'Proposta').length);
+  setTxt('qfCountQuentes', openBase.filter(l => Number(l.probabilidade ?? 0) >= 70).length);
+  setTxt('qfCountContador', ativosBase.filter(l => l.origem === 'Contador' || l.contador_id).length);
+
   const list = getFilteredLeads(globalOverride);
   const tbody = document.getElementById('leadsTableBody');
   const tfoot = document.getElementById('leadsTableFoot');
-  const hoje = todayStr();
 
-  const ativosBase = allLeads.filter(l => !l.arquivado);
-  const emNeg = ativosBase.filter(l => ['Novo','Negociando','Proposta'].includes(l.status));
-  const fechBase = ativosBase.filter(l => ['Fechado','Pós-Venda'].includes(l.status));
+  const quentesCount = openBase.filter(l => Number(l.probabilidade ?? 0) >= 70).length;
+  const hojeCount = openBase.filter(l => l.proximo_contato === hoje).length;
+  const paradosCount = openBase.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).length;
   const valCarteira = list.reduce((s, l) => s + Number(l.valor_fechamento || l.valor_com_perm || l.valor_sem_perm || 0), 0);
 
   const summaryEl = document.getElementById('leadsSummaryKpis');
   if (summaryEl) {
     summaryEl.innerHTML = `
-      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Carteira Ativa</span><span>👥</span></div><div class="kpi-val">${ativosBase.length}</div><div class="kpi-sub">${list.length} exibido(s) no filtro atual</div></div>
-      <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Em Negociação / Prop.</span><span>🤝</span></div><div class="kpi-val">${emNeg.length}</div><div class="kpi-sub">Oportunidades em andamento</div></div>
-      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Clientes Fechados</span><span>🏆</span></div><div class="kpi-val">${fechBase.length}</div><div class="kpi-sub">Fechado &amp; Pós-Venda</div></div>
-      <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Valor na Lista Atual</span><span>💎</span></div><div class="kpi-val">${fmtMoney(valCarteira)}</div><div class="kpi-sub">Soma das propostas/fechamentos</div></div>
+      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Total em Pipeline (Filtro)</span><span>💎</span></div><div class="kpi-val">${fmtMoney(valCarteira)}</div><div class="kpi-sub">${list.length} oportunidade(s) exibida(s)</div></div>
+      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Leads Quentes (&ge;70%)</span><span>🔥</span></div><div class="kpi-val">${quentesCount}</div><div class="kpi-sub">Alta probabilidade de fechamento</div></div>
+      <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Follow-ups de Hoje</span><span>📞</span></div><div class="kpi-val">${hojeCount}</div><div class="kpi-sub">Agendados para contato hoje</div></div>
+      <div class="kpi-card danger cyber-glow"><div class="kpi-head"><span class="kpi-title">Sem Contato (&gt;7d)</span><span>⏳</span></div><div class="kpi-val">${paradosCount}</div><div class="kpi-sub">Atenção para resgate imediato</div></div>
     `;
   }
   const countEl = document.getElementById('leadsCountIndicator');
@@ -74,23 +127,28 @@ function renderLeadsTable(globalOverride = null) {
     const val = Number(l.valor_fechamento || l.valor_com_perm || l.valor_sem_perm || 0);
     sumVal += val;
     const daysNoContact = calcDaysWithoutContact(l.ultimo_contato);
-    const isOpen = !['Fechado','Cancelado'].includes(l.status);
+    const isOpen = !['Fechado','Cancelado','Pós-Venda'].includes(l.status);
     const late = isOpen && l.proximo_contato && l.proximo_contato < hoje;
     const isToday = isOpen && l.proximo_contato === hoje;
     const tags = (l.etiquetas || '').split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tag-pill">${t}</span>`).join('');
     const cntName = getContadorNameById(l.contador_id);
     const prob = Math.min(100, Math.max(0, Number(l.probabilidade ?? 30)));
+    const probColor = prob >= 70 ? '#10B981' : (prob >= 40 ? '#F59E0B' : '#EF4444');
     const initials = getInitials(l.empresa || l.nome_lead);
+
+    let scBadge = `<span class="urgency-pill ok">${daysNoContact}d</span>`;
+    if (isOpen && daysNoContact > 7) scBadge = `<span class="urgency-pill danger">⚠️ ${daysNoContact}d</span>`;
+    else if (isOpen && daysNoContact >= 3) scBadge = `<span class="urgency-pill warn">${daysNoContact}d</span>`;
 
     return `
       <tr class="lead-row-${l.status}" style="cursor:pointer;${l.arquivado ? 'opacity:0.65;' : ''}" onclick="openClientProfile(${l.id})">
-        <td><strong>${fmtBR(l.data_cadastro)}</strong></td>
         <td>
           <div class="lead-client-cell">
             <div class="lead-avatar">${initials}</div>
             <div>
               <strong>${l.empresa}</strong> ${l.arquivado ? '<span class="tag-pill">Arquivado</span>' : ''}<br>
-              <small style="color:var(--text-secondary)">👤 ${l.nome_lead} • ${l.telefone}</small><br>${tags}
+              <small style="color:var(--text-secondary)">👤 ${l.nome_lead} • ${l.telefone} • <span style="opacity:0.8;">${fmtBR(l.data_cadastro)}</span></small>
+              ${tags ? `<br>${tags}` : ''}
             </div>
           </div>
         </td>
@@ -102,11 +160,10 @@ function renderLeadsTable(globalOverride = null) {
         </td>
         <td><span class="badge st-${l.status}">${l.status}</span></td>
         <td style="white-space:nowrap;">
-          <div class="prob-mini-bar"><div class="prob-mini-fill" style="width:${prob}%;"></div></div>
-          <strong>${prob}%</strong>
+          <div class="prob-ring" style="--p:${prob};--c:${probColor};"><span>${prob}%</span></div>
         </td>
-        <td>${isOpen && daysNoContact > 7 ? `<span style="color:#FCA5A5;font-weight:800;">${daysNoContact}d ⚠️</span>` : `${daysNoContact}d`}</td>
-        <td>${late ? `<span style="color:#FCA5A5;font-weight:800;">${fmtBR(l.proximo_contato)}</span>` : (isToday ? `<span style="color:#FDE68A;font-weight:800;">HOJE</span>` : fmtBR(l.proximo_contato))}</td>
+        <td>${scBadge}</td>
+        <td>${late ? `<span class="urgency-pill danger">${fmtBR(l.proximo_contato)}</span>` : (isToday ? `<span class="urgency-pill warn">HOJE</span>` : fmtBR(l.proximo_contato))}</td>
         <td><strong>${fmtMoney(val)}</strong></td>
         <td style="white-space:nowrap;" onclick="event.stopPropagation()">
           <button type="button" class="btn btn-success btn-sm" title="WhatsApp" onclick="openWhatsApp('${l.whatsapp || l.telefone}','${l.nome_lead}')">💬</button>
@@ -116,11 +173,11 @@ function renderLeadsTable(globalOverride = null) {
         </td>
       </tr>
     `;
-  }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhum lead encontrado.</td></tr>';
+  }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhum lead encontrado.</td></tr>';
 
   tfoot.innerHTML = list.length ? `
     <tr>
-      <td colspan="8">TOTAL (${list.length} registros exibidos)</td>
+      <td colspan="7">TOTAL (${list.length} registros exibidos)</td>
       <td>${fmtMoney(sumVal)}</td>
       <td></td>
     </tr>
