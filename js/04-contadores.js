@@ -1,7 +1,12 @@
 /* ==========================================================================
    MÓDULO DE CONTADORES, VISITAS, INDICAÇÕES, RANKING, TIER & FICHA 360°
-   Suporte a critérios configuráveis (Ouro / Prata / Bronze) no Supabase
-   com fallback automático para localStorage.
+   Versão Gestão Completa:
+   - Critérios configuráveis (Ouro / Prata / Bronze) no Supabase + localStorage
+   - Dias sem visita (alerta 30d/60d) + Pipeline aberto + Progresso de Tier
+   - CRUD completo de visitas (criar, editar, excluir)
+   - Filtro de busca instantâneo para vincular leads/prospecções existentes
+   - Atalho direto para Mapa & Roteiro
+   - Exportação CSV enriquecida
    ========================================================================== */
 
 const DEFAULT_TIER_CONFIG = {
@@ -88,6 +93,35 @@ function safeEscape(str) {
     .replace(/'/g, '&#39;');
 }
 
+function calcDaysSince(dateStr) {
+  if (!dateStr) return null;
+  const clean = String(dateStr).slice(0, 10);
+  const parts = clean.split('-');
+  if (parts.length !== 3) return null;
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffMs = today - d;
+  return Math.max(0, Math.floor(diffMs / 86400000));
+}
+
+function getVisitUrgencyInfo(days) {
+  if (days === null || days === undefined) {
+    return { label: 'Sem visita', cls: 'danger', text: 'Nunca visitado' };
+  }
+  if (days >= 60) {
+    return { label: `${days}d sem visita`, cls: 'danger', text: `Crítico (${days}d)` };
+  }
+  if (days >= 30) {
+    return { label: `${days}d sem visita`, cls: 'warn', text: `Atenção (${days}d)` };
+  }
+  if (days === 0) {
+    return { label: 'Hoje', cls: 'ok', text: 'Visitado hoje' };
+  }
+  return { label: `Há ${days}d`, cls: 'ok', text: `Em dia (${days}d)` };
+}
+
 function evaluateTierRule(metrics, rule) {
   const okVendas = metrics.vendasFechadas >= Number(rule.minVendas || 0);
   const okFat = metrics.faturamento >= Number(rule.minFaturamento || 0);
@@ -96,7 +130,6 @@ function evaluateTierRule(metrics, rule) {
   if (rule.modo === 'todos') {
     return okVendas && okFat && okInd;
   }
-  // modo 'qualquer': precisa atingir pelo menos um critério > 0
   const checks = [];
   if (Number(rule.minVendas) > 0) checks.push(okVendas);
   if (Number(rule.minFaturamento) > 0) checks.push(okFat);
@@ -104,34 +137,62 @@ function evaluateTierRule(metrics, rule) {
   return checks.length > 0 && checks.some(Boolean);
 }
 
+function getNextTierProgress(metrics) {
+  const cfg = contadorTierConfig || DEFAULT_TIER_CONFIG;
+  const current = getContadorTier(metrics);
+  if (current.key === 'Ouro') {
+    return { isMax: true, target: 'Ouro', pct: 100, summary: 'Nível máximo atingido!' };
+  }
+  const rule = current.key === 'Bronze' ? cfg.prata : cfg.ouro;
+  const target = current.key === 'Bronze' ? 'Prata' : 'Ouro';
+
+  const missingParts = [];
+  const pcts = [];
+
+  if (Number(rule.minVendas) > 0) {
+    const diff = Math.max(0, Number(rule.minVendas) - metrics.vendasFechadas);
+    pcts.push(Math.min(100, (metrics.vendasFechadas / Number(rule.minVendas)) * 100));
+    if (diff > 0) missingParts.push(`${diff} venda(s)`);
+  }
+  if (Number(rule.minFaturamento) > 0) {
+    const diff = Math.max(0, Number(rule.minFaturamento) - metrics.faturamento);
+    pcts.push(Math.min(100, (metrics.faturamento / Number(rule.minFaturamento)) * 100));
+    if (diff > 0) missingParts.push(fmtMoney(diff));
+  }
+  if (Number(rule.minIndicacoes) > 0) {
+    const diff = Math.max(0, Number(rule.minIndicacoes) - metrics.totalIndicacoes);
+    pcts.push(Math.min(100, (metrics.totalIndicacoes / Number(rule.minIndicacoes)) * 100));
+    if (diff > 0) missingParts.push(`${diff} indicação(ões)`);
+  }
+
+  const pct = pcts.length
+    ? (rule.modo === 'todos'
+        ? pcts.reduce((a, b) => a + b, 0) / pcts.length
+        : Math.max(...pcts))
+    : 0;
+
+  const connector = rule.modo === 'todos' ? ' e ' : ' ou ';
+  const summary = missingParts.length
+    ? `Faltam ${missingParts.join(connector)} para ${target}`
+    : `Próximo de ${target}`;
+
+  return { isMax: false, target, pct: Math.round(pct), summary };
+}
+
 function getContadorTier(metrics) {
   const cfg = contadorTierConfig || DEFAULT_TIER_CONFIG;
   if (evaluateTierRule(metrics, cfg.ouro)) {
-    return {
-      key: 'Ouro',
-      label: 'Ouro',
-      icon: '🥇',
-      badgeStyle: 'background:rgba(245,158,11,0.18);color:#F59E0B;border:1px solid rgba(245,158,11,0.45);'
-    };
+    return { key: 'Ouro', label: 'Ouro', icon: '🥇', cls: 'cnt-tier-ouro' };
   }
   if (evaluateTierRule(metrics, cfg.prata)) {
-    return {
-      key: 'Prata',
-      label: 'Prata',
-      icon: '🥈',
-      badgeStyle: 'background:rgba(148,163,184,0.2);color:#CBD5E1;border:1px solid rgba(148,163,184,0.45);'
-    };
+    return { key: 'Prata', label: 'Prata', icon: '🥈', cls: 'cnt-tier-prata' };
   }
-  return {
-    key: 'Bronze',
-    label: 'Bronze',
-    icon: '🥉',
-    badgeStyle: 'background:rgba(180,83,9,0.2);color:#D97706;border:1px solid rgba(180,83,9,0.45);'
-  };
+  return { key: 'Bronze', label: 'Bronze', icon: '🥉', cls: 'cnt-tier-bronze' };
 }
 
 function getContadorMetrics(contadorId) {
   const cid = Number(contadorId);
+  const contador = allContadores.find(c => Number(c.id) === cid);
   const leadsCnt = allLeads.filter(l => Number(l.contador_id) === cid);
   const prospCnt = allProspeccoes.filter(p => Number(p.contador_id) === cid);
   const prospPendentes = prospCnt.filter(p => !p.convertido_lead_id);
@@ -140,12 +201,20 @@ function getContadorMetrics(contadorId) {
   const cancelCnt = leadsCnt.filter(l => l.status === 'Cancelado');
   const leadsPendentes = leadsCnt.filter(l => ['Novo', 'Negociando', 'Proposta'].includes(l.status));
 
-  // Total único de indicações: prospecções ainda não convertidas + leads vinculados
   const totalIndicacoes = prospPendentes.length + leadsCnt.length;
   const naoConvertidas = prospPendentes.length + leadsPendentes.length;
   const vendasFechadas = fechCnt.length;
   const faturamento = fechCnt.reduce((s, l) => s + (Number(l.valor_fechamento) || 0), 0);
+  const pipelineAberto = leadsPendentes.reduce((s, l) => {
+    const val = Number(l.valor_com_perm) || Number(l.valor_sem_perm) || 0;
+    return s + val;
+  }, 0);
   const taxaConversao = totalIndicacoes > 0 ? (vendasFechadas / totalIndicacoes) * 100 : 0;
+
+  const lastVisitDate = contador && contador.visitas && contador.visitas.length
+    ? contador.visitas[0].data_visita
+    : (contador ? contador.ultimo_contato : null);
+  const diasSemVisita = calcDaysSince(lastVisitDate);
 
   const base = {
     leadsCnt,
@@ -158,13 +227,20 @@ function getContadorMetrics(contadorId) {
     naoConvertidas,
     vendasFechadas,
     faturamento,
-    taxaConversao
+    pipelineAberto,
+    taxaConversao,
+    lastVisitDate,
+    diasSemVisita
   };
-  return { ...base, tier: getContadorTier(base) };
+  return {
+    ...base,
+    tier: getContadorTier(base),
+    nextTier: getNextTierProgress(base)
+  };
 }
 
 function renderTierBadge(tier) {
-  return `<span class="badge" style="${tier.badgeStyle}font-weight:800;white-space:nowrap;">${tier.icon} ${tier.label}</span>`;
+  return `<span class="badge cnt-tier-badge ${tier.cls}">${tier.icon} ${tier.label}</span>`;
 }
 
 async function loadContadoresData() {
@@ -249,7 +325,6 @@ function renderContadoresTable() {
     metrics: getContadorMetrics(c.id)
   }));
 
-  // Ranking global por vendas efetivadas (desempate por faturamento e taxa de conversão)
   const rankingVendas = [...enrichedAll].sort((a, b) => {
     if (b.metrics.vendasFechadas !== a.metrics.vendasFechadas) return b.metrics.vendasFechadas - a.metrics.vendasFechadas;
     if (b.metrics.faturamento !== a.metrics.faturamento) return b.metrics.faturamento - a.metrics.faturamento;
@@ -281,13 +356,14 @@ function renderContadoresTable() {
         return (b.metrics.taxaConversao - a.metrics.taxaConversao) || (b.metrics.vendasFechadas - a.metrics.vendasFechadas);
       case 'pend_desc':
         return b.metrics.naoConvertidas - a.metrics.naoConvertidas;
+      case 'visita_asc':
+        return (b.metrics.diasSemVisita ?? 9999) - (a.metrics.diasSemVisita ?? 9999);
       case 'nome_asc':
       default:
         return String(a.escritorio || '').localeCompare(String(b.escritorio || ''));
     }
   });
 
-  // KPIs gerais
   const totalLeadsIndicados = allLeads.filter(l => l.contador_id).length;
   const totalProspPendentes = allProspeccoes.filter(p => p.contador_id && !p.convertido_lead_id).length;
   const totalIndicacoesUnicas = totalLeadsIndicados + totalProspPendentes;
@@ -301,33 +377,39 @@ function renderContadoresTable() {
     kpiEl.innerHTML = `
       <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Escritórios Parceiros</span><span>🧮</span></div><div class="kpi-val">${allContadores.length}</div><div class="kpi-sub">Base contábil cadastrada</div></div>
       <div class="kpi-card purple cyber-glow"><div class="kpi-head"><span class="kpi-title">Não Convertidas</span><span>⏳</span></div><div class="kpi-val">${totalNaoConvertidas}</div><div class="kpi-sub">Prospecções e leads em aberto</div></div>
-      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas / Conversão</span><span>🏆</span></div><div class="kpi-val">${vendasIndicadas.length} <small style="font-size:14px;color:var(--text-secondary);">(${convGeral.toFixed(1)}%)</small></div><div class="kpi-sub">Taxa global de parceiros</div></div>
+      <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Vendas / Conversão</span><span>🏆</span></div><div class="kpi-val">${vendasIndicadas.length} <small class="kpi-val-sub">(${convGeral.toFixed(1)}%)</small></div><div class="kpi-sub">Taxa global de parceiros</div></div>
       <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Receita Gerada</span><span>💰</span></div><div class="kpi-val">${fmtMoney(fatIndicado)}</div><div class="kpi-sub">Faturamento vindo de parceiros</div></div>
     `;
   }
 
-  // Ranking Top 3 por Vendas Efetivadas
   const rankingEl = document.getElementById('contadoresRankingBox');
   if (rankingEl) {
     const top3 = rankingVendas.slice(0, 3);
     if (!top3.length) {
-      rankingEl.innerHTML = '<small style="color:var(--text-secondary);">Cadastre contadores e vincule indicações para visualizar o ranking.</small>';
+      rankingEl.innerHTML = '<small class="text-sec">Cadastre contadores e vincule indicações para visualizar o ranking.</small>';
     } else {
       const medals = ['🥇 1º', '🥈 2º', '🥉 3º'];
-      rankingEl.innerHTML = `<div class="grid-3" style="margin-bottom:0;">` + top3.map((c, idx) => `
-        <div class="card" style="padding:12px 14px;cursor:pointer;border:1px solid var(--border-strong);" onclick="openContadorProfile(${c.id})">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="font-size:12px;color:var(--bema-cyan-bright);">${medals[idx]} Lugar</strong>
-            ${renderTierBadge(c.metrics.tier)}
+      rankingEl.innerHTML = `<div class="grid-3 cnt-podium-grid">` + top3.map((c, idx) => {
+        const urg = getVisitUrgencyInfo(c.metrics.diasSemVisita);
+        return `
+          <div class="card cnt-podium-card" onclick="openContadorProfile(${c.id})">
+            <div class="cnt-podium-top">
+              <strong class="cnt-podium-rank">${medals[idx]} Lugar</strong>
+              ${renderTierBadge(c.metrics.tier)}
+            </div>
+            <div class="cnt-podium-name">${safeEscape(c.escritorio)}</div>
+            <div class="cnt-podium-owner">👤 ${safeEscape(c.contador_nome)}</div>
+            <div class="cnt-podium-stats">
+              <span><strong>${c.metrics.vendasFechadas}</strong> venda(s) • ${c.metrics.taxaConversao.toFixed(0)}%</span>
+              <strong class="text-success">${fmtMoney(c.metrics.faturamento)}</strong>
+            </div>
+            <div class="cnt-podium-meta">
+              <span class="urgency-pill ${urg.cls}">${urg.label}</span>
+              <small class="text-sec">${safeEscape(c.metrics.nextTier.summary)}</small>
+            </div>
           </div>
-          <div style="font-size:14px;font-weight:800;margin-bottom:2px;">${safeEscape(c.escritorio)}</div>
-          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">👤 ${safeEscape(c.contador_nome)}</div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;">
-            <span><strong>${c.metrics.vendasFechadas}</strong> venda(s) • ${c.metrics.taxaConversao.toFixed(0)}%</span>
-            <strong style="color:var(--success);">${fmtMoney(c.metrics.faturamento)}</strong>
-          </div>
-        </div>
-      `).join('') + `</div>`;
+        `;
+      }).join('') + `</div>`;
     }
   }
 
@@ -340,7 +422,8 @@ function renderContadoresTable() {
   tbody.innerHTML = filtered.length ? filtered.map(c => {
     const m = c.metrics;
     const pos = rankMap[c.id];
-    const ultimaVisita = c.visitas.length ? fmtBR(c.visitas[0].data_visita) : (c.ultimo_contato ? fmtBR(c.ultimo_contato) : 'Sem visita');
+    const ultimaVisita = m.lastVisitDate ? fmtBR(m.lastVisitDate) : 'Sem visita';
+    const urg = getVisitUrgencyInfo(m.diasSemVisita);
 
     const badgeClass = c.nivel_parceria === 'Estratégico' ? 'st-Fechado'
       : c.nivel_parceria === 'Ativo' ? 'st-Novo'
@@ -351,42 +434,65 @@ function renderContadoresTable() {
       : c.nivel_parceria === 'Em Prospecção' ? 'cnt-row-prosp' : '';
 
     return `
-      <tr class="${rowClass}" style="cursor:pointer;" onclick="openContadorProfile(${c.id})">
+      <tr class="${rowClass} cnt-clickable-row" onclick="openContadorProfile(${c.id})">
         <td>
           <div class="lead-client-cell">
             <div class="lead-avatar">${getInitials(c.escritorio)}</div>
             <div>
               <strong>#${pos} ${safeEscape(c.escritorio)}</strong><br>
-              <small style="color:var(--text-secondary)">👤 ${safeEscape(c.contador_nome)} ${c.crc ? '• CRC: ' + safeEscape(c.crc) : ''}</small>
+              <small class="text-sec">👤 ${safeEscape(c.contador_nome)} ${c.crc ? '• CRC: ' + safeEscape(c.crc) : ''}</small>
             </div>
           </div>
         </td>
-        <td><strong>${safeEscape(c.telefone || '—')}</strong><br><small style="color:var(--text-secondary)">📍 ${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}</small></td>
-        <td>${renderTierBadge(m.tier)}<br><span class="badge ${badgeClass}" style="margin-top:4px;font-size:10px;">${safeEscape(c.nivel_parceria)}</span></td>
-        <td><strong>${ultimaVisita}</strong><br><small style="color:var(--text-secondary)">${c.visitas.length} visita(s)</small></td>
+        <td><strong>${safeEscape(c.telefone || '—')}</strong><br><small class="text-sec">📍 ${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}</small></td>
+        <td>${renderTierBadge(m.tier)}<br><span class="badge ${badgeClass} cnt-parceria-badge">${safeEscape(c.nivel_parceria)}</span></td>
         <td>
-          <span class="tag-pill">${m.totalIndicacoes} Total</span>
-          <span class="tag-pill" style="background:rgba(245,158,11,0.16);color:#F59E0B;">${m.naoConvertidas} Pendente(s)</span>
+          <strong>${ultimaVisita}</strong><br>
+          <span class="urgency-pill ${urg.cls}" title="${urg.text}">${urg.label}</span>
         </td>
         <td>
-          <strong style="color:var(--bema-cyan-bright);">${m.taxaConversao.toFixed(1)}%</strong>
-          <div style="width:80px;height:6px;background:var(--bg-input);border-radius:99px;overflow:hidden;margin-top:4px;">
-            <div style="width:${Math.min(100, m.taxaConversao)}%;height:100%;background:var(--success);"></div>
+          <span class="tag-pill">${m.totalIndicacoes} Total</span>
+          <span class="tag-pill cnt-pend-pill">${m.naoConvertidas} Pendente(s)</span>
+        </td>
+        <td>
+          <strong class="text-cyan">${m.taxaConversao.toFixed(1)}%</strong>
+          <div class="cnt-conv-track">
+            <div class="cnt-conv-fill" style="width:${Math.min(100, m.taxaConversao)}%;"></div>
           </div>
         </td>
         <td>
-          <strong style="color:var(--success);">${m.vendasFechadas} venda(s)</strong><br>
-          <small style="color:var(--text-secondary)">${fmtMoney(m.faturamento)}</small>
+          <strong class="text-success">${m.vendasFechadas} venda(s)</strong><br>
+          <small class="text-sec">${fmtMoney(m.faturamento)}</small>
         </td>
-        <td style="white-space:nowrap;" onclick="event.stopPropagation()">
+        <td class="cnt-actions-cell" onclick="event.stopPropagation()">
           <button type="button" class="btn btn-primary btn-sm" title="Abrir Ficha 360°" onclick="openContadorProfile(${c.id})">👁️ 360°</button>
           <button type="button" class="btn btn-outline btn-sm" title="Registrar Visita" onclick="openContadorModal(${c.id}, 2)">📍 Visita</button>
+          <button type="button" class="btn btn-outline btn-sm" title="Ver no Mapa & Roteiro" onclick="verContadorNoMapa(${c.id})">🗺️</button>
           <button type="button" class="btn btn-success btn-sm" title="WhatsApp" onclick="openWhatsApp('${safeEscape(c.whatsapp || c.telefone)}','${safeEscape(c.contador_nome)}')">💬</button>
           <button type="button" class="btn btn-danger btn-sm" title="Excluir" onclick="deleteContador(${c.id})">🗑️</button>
         </td>
       </tr>
     `;
-  }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:20px;">Nenhum contador cadastrado.</td></tr>';
+  }).join('') : '<tr><td colspan="8" class="cnt-empty-cell">Nenhum contador cadastrado.</td></tr>';
+}
+
+function verContadorNoMapa(contadorId) {
+  const c = allContadores.find(x => Number(x.id) === Number(contadorId));
+  if (!c) return;
+  if (typeof switchViewByName === 'function') {
+    switchViewByName('mapa');
+  }
+  const citySel = document.getElementById('mapaCidadeFilter');
+  if (citySel && c.cidade) {
+    const matchOpt = Array.from(citySel.options).find(o => o.value.toLowerCase() === c.cidade.toLowerCase());
+    if (matchOpt) citySel.value = matchOpt.value;
+  }
+  const chkCnt = document.getElementById('mapaCat_CONTADOR');
+  if (chkCnt) chkCnt.checked = true;
+  if (typeof renderMapaComercial === 'function') {
+    setTimeout(() => renderMapaComercial(), 120);
+  }
+  notify(`Mapa focado em contadores${c.cidade ? ' — ' + c.cidade : ''}.`, 'info');
 }
 
 /* ================= MODAL DE CONFIGURAÇÃO DE CRITÉRIOS (OURO/PRATA/BRONZE) ================= */
@@ -441,20 +547,22 @@ function openContadorProfile(id) {
   const c = allContadores.find(x => Number(x.id) === Number(id));
   if (!c) return;
   const m = getContadorMetrics(c.id);
+  const urg = getVisitUrgencyInfo(m.diasSemVisita);
 
   document.getElementById('cntProfileTitle').innerHTML = `🧮 ${safeEscape(c.escritorio)} — ${renderTierBadge(m.tier)}`;
   document.getElementById('btnCntProfileWhats').onclick = () => openWhatsApp(c.whatsapp || c.telefone, c.contador_nome);
   document.getElementById('btnCntProfileVisita').onclick = () => { closeContadorProfile(); openContadorModal(c.id, 2); };
   document.getElementById('btnCntProfileEdit').onclick = () => { closeContadorProfile(); openContadorModal(c.id, 1); };
+  const btnMap = document.getElementById('btnCntProfileMapa');
+  if (btnMap) btnMap.onclick = () => { closeContadorProfile(); verContadorNoMapa(c.id); };
 
-  // Linha do tempo unificada de relacionamento
   const timelineEvents = [];
   (c.visitas || []).forEach(v => {
     timelineEvents.push({
       data: v.data_visita || '',
       icone: '📍',
       titulo: `${safeEscape(v.tipo)} (Relacionamento)`,
-      desc: safeEscape(v.resumo) + (v.proxima_acao ? `<br><small style="color:var(--text-secondary);">➡️ Próx.: <strong>${safeEscape(v.proxima_acao)}</strong></small>` : ''),
+      desc: safeEscape(v.resumo) + (v.proxima_acao ? `<br><small class="text-sec">➡️ Próx.: <strong>${safeEscape(v.proxima_acao)}</strong></small>` : ''),
       cor: 'var(--bema-cyan-bright)'
     });
   });
@@ -463,7 +571,7 @@ function openContadorProfile(id) {
       data: p.data_visita || '',
       icone: '🚶',
       titulo: `Prospecção Indicada: ${safeEscape(p.nome_empresa)}`,
-      desc: `${safeEscape(p.contato || '')} • ${p.convertido_lead_id ? '<strong style="color:var(--success);">Virou Lead</strong>' : '<strong style="color:#F59E0B;">Aguardando conversão</strong>'}`,
+      desc: `${safeEscape(p.contato || '')} • ${p.convertido_lead_id ? '<strong class="text-success">Virou Lead</strong>' : '<strong class="text-warn">Aguardando conversão</strong>'}`,
       cor: '#F59E0B'
     });
   });
@@ -480,7 +588,7 @@ function openContadorProfile(id) {
         data: l.data_fechamento,
         icone: '🏆',
         titulo: `Venda Fechada: ${safeEscape(l.empresa)}`,
-        desc: `Valor fechado: <strong style="color:var(--success);">${fmtMoney(l.valor_fechamento || 0)}</strong>`,
+        desc: `Valor fechado: <strong class="text-success">${fmtMoney(l.valor_fechamento || 0)}</strong>`,
         cor: 'var(--success)'
       });
     }
@@ -489,39 +597,55 @@ function openContadorProfile(id) {
   timelineEvents.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
 
   document.getElementById('cntProfileBody').innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:16px;">
+    <div class="cnt-profile-kpis">
       <div class="kpi-card green">
-        <div class="kpi-head"><span class="kpi-title">Vendas Efetivadas</span><span style="background:rgba(16,185,129,0.12);padding:5px 8px;border-radius:99px;">🏆</span></div>
+        <div class="kpi-head"><span class="kpi-title">Vendas Efetivadas</span><span class="cnt-kpi-ico green">🏆</span></div>
         <div class="kpi-val">${m.vendasFechadas}</div>
         <div class="kpi-sub">${fmtMoney(m.faturamento)}</div>
       </div>
 
       <div class="kpi-card cyber-glow">
-        <div class="kpi-head"><span class="kpi-title">Taxa de Conversão</span><span style="background:rgba(59,130,246,0.12);padding:5px 8px;border-radius:99px;">🎯</span></div>
-        <div class="kpi-val">${m.taxaConversao.toFixed(1)}%</div>
-        <div class="kpi-sub" style="margin-bottom:6px;">${m.vendasFechadas} de ${m.totalIndicacoes} indicação(ões)</div>
-        <div style="width:100%;height:6px;background:var(--bg-input);border-radius:99px;overflow:hidden;">
-          <div style="width:${Math.min(100, m.taxaConversao)}%;height:100%;background:var(--bema-cyan-bright);"></div>
-        </div>
+        <div class="kpi-head"><span class="kpi-title">Pipeline Aberto</span><span class="cnt-kpi-ico cyan">💼</span></div>
+        <div class="kpi-val">${fmtMoney(m.pipelineAberto)}</div>
+        <div class="kpi-sub">${m.leadsPendentes.length} lead(s) em negociação</div>
       </div>
 
       <div class="kpi-card amber">
-        <div class="kpi-head"><span class="kpi-title">Não Convertidas</span><span style="background:rgba(245,158,11,0.14);padding:5px 8px;border-radius:99px;">⏳</span></div>
-        <div class="kpi-val">${m.naoConvertidas}</div>
-        <div class="kpi-sub">${m.prospPendentes.length} prosp. • ${m.leadsPendentes.length} leads</div>
+        <div class="kpi-head"><span class="kpi-title">Conversão</span><span class="cnt-kpi-ico amber">🎯</span></div>
+        <div class="kpi-val">${m.taxaConversao.toFixed(1)}%</div>
+        <div class="kpi-sub">${m.vendasFechadas} de ${m.totalIndicacoes} indicação(ões)</div>
+        <div class="cnt-conv-track cnt-conv-track-full">
+          <div class="cnt-conv-fill" style="width:${Math.min(100, m.taxaConversao)}%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card purple">
+        <div class="kpi-head"><span class="kpi-title">Relacionamento</span><span class="cnt-kpi-ico purple">📍</span></div>
+        <div class="kpi-val cnt-kpi-val-sm">${m.lastVisitDate ? fmtBR(m.lastVisitDate) : '—'}</div>
+        <div class="kpi-sub"><span class="urgency-pill ${urg.cls}">${urg.label}</span></div>
       </div>
     </div>
 
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <div class="cnt-tier-progress-box">
+      <div class="cnt-tier-progress-head">
+        <span><strong>Progresso de Classificação:</strong> ${m.tier.icon} ${m.tier.label}</span>
+        <span>${safeEscape(m.nextTier.summary)} (${m.nextTier.pct}%)</span>
+      </div>
+      <div class="cnt-conv-track cnt-conv-track-full">
+        <div class="cnt-conv-fill" style="width:${Math.min(100, m.nextTier.pct)}%;"></div>
+      </div>
+    </div>
+
+    <div class="cnt-profile-quickbar">
       <button type="button" class="btn btn-navy btn-sm" onclick="closeContadorProfile(); openProspeccaoModalWithContador(${c.id})">🚶 + Nova Prospecção</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="closeContadorProfile(); openLeadModalWithContador(${c.id})">👥 + Novo Lead</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorProfile(); openContadorModal(${c.id}, 3)">🔗 Gerenciar Vínculos</button>
     </div>
 
-    <div class="grid-2" style="margin-bottom:16px;">
-      <div class="form-section-card" style="margin-bottom:0;">
+    <div class="grid-2 cnt-profile-grid">
+      <div class="form-section-card cnt-no-mb">
         <div class="form-section-title">🏢 Dados do Escritório</div>
-        <div style="display:grid;gap:6px;font-size:12.5px;">
+        <div class="cnt-info-list">
           <div><strong>Contador:</strong> ${safeEscape(c.contador_nome || '—')}</div>
           <div><strong>CRC:</strong> ${safeEscape(c.crc || 'Não informado')}</div>
           <div><strong>Telefone / WhatsApp:</strong> ${safeEscape(c.telefone || '—')} ${c.whatsapp ? ' / ' + safeEscape(c.whatsapp) : ''}</div>
@@ -534,38 +658,38 @@ function openContadorProfile(id) {
         </div>
       </div>
 
-      <div class="form-section-card" style="margin-bottom:0;display:flex;flex-direction:column;">
+      <div class="form-section-card cnt-no-mb">
         <div class="form-section-title">⏳ Indicações Pendentes (${m.naoConvertidas})</div>
-        <div style="flex:1;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;justify-content:${(!m.leadsPendentes.length && !m.prospPendentes.length) ? 'center' : 'flex-start'};align-items:${(!m.leadsPendentes.length && !m.prospPendentes.length) ? 'center' : 'stretch'};">
+        <div class="cnt-scroll-box">
           ${m.leadsPendentes.map(l => `
-            <div class="agenda-item" style="padding:8px 10px;">
-              <div><strong>${safeEscape(l.empresa)}</strong><br><small style="color:var(--text-secondary)">Lead • <span class="badge st-${l.status}">${l.status}</span></small></div>
+            <div class="agenda-item cnt-agenda-compact">
+              <div><strong>${safeEscape(l.empresa)}</strong><br><small class="text-sec">Lead • <span class="badge st-${l.status}">${l.status}</span></small></div>
               <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorProfile(); openClientProfile(${l.id})">Abrir</button>
             </div>
           `).join('')}
           ${m.prospPendentes.map(p => `
-            <div class="agenda-item" style="padding:8px 10px;">
-              <div><strong>${safeEscape(p.nome_empresa)}</strong><br><small style="color:var(--text-secondary)">Prospecção • ${fmtBR(p.data_visita)}</small></div>
+            <div class="agenda-item cnt-agenda-compact">
+              <div><strong>${safeEscape(p.nome_empresa)}</strong><br><small class="text-sec">Prospecção • ${fmtBR(p.data_visita)}</small></div>
               <span class="badge st-Negociando">Pendente</span>
             </div>
           `).join('')}
-          ${(!m.leadsPendentes.length && !m.prospPendentes.length) ? '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;"><div style="font-size:28px;opacity:0.45;margin-bottom:6px;">📋</div><small>Nenhuma indicação pendente no momento.</small></div>' : ''}
+          ${(!m.leadsPendentes.length && !m.prospPendentes.length) ? '<div class="cnt-empty-state"><div class="cnt-empty-ico">📋</div><small>Nenhuma indicação pendente no momento.</small></div>' : ''}
         </div>
       </div>
     </div>
 
-    <div class="form-section-card" style="margin-bottom:0;">
+    <div class="form-section-card cnt-no-mb">
       <div class="form-section-title">🕒 Histórico Completo de Relacionamento (${timelineEvents.length})</div>
-      <div style="max-height:260px;overflow-y:auto;">
+      <div class="cnt-scroll-box">
         ${timelineEvents.length ? `<div class="timeline-list">` + timelineEvents.map(ev => `
-          <div class="timeline-node" style="border:none;border-bottom:1px solid var(--border-subtle);border-radius:0;box-shadow:none;padding:10px 6px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
-              <strong style="color:${ev.cor};font-size:12.5px;">${ev.icone} ${ev.titulo}</strong>
-              <small style="color:var(--text-secondary);">${ev.data ? fmtBR(ev.data) : '—'}</small>
+          <div class="timeline-node cnt-timeline-item">
+            <div class="cnt-timeline-head">
+              <strong style="color:${ev.cor};">${ev.icone} ${ev.titulo}</strong>
+              <small class="text-sec">${ev.data ? fmtBR(ev.data) : '—'}</small>
             </div>
-            <div style="font-size:12px;">${ev.desc}</div>
+            <div class="cnt-timeline-desc">${ev.desc}</div>
           </div>
-        `).join('') + `</div>` : '<small style="color:var(--text-secondary)">Nenhum evento registrado para este contador ainda.</small>'}
+        `).join('') + `</div>` : '<small class="text-sec">Nenhum evento registrado para este contador ainda.</small>'}
       </div>
     </div>
   `;
@@ -596,7 +720,8 @@ function openContadorModal(id = null, initialTab = 1) {
   document.getElementById('cntModalTitle').textContent = '🧮 Cadastrar Contador Parceiro';
   document.getElementById('cntVisitaLockMsg').style.display = 'block';
   document.getElementById('cntVisitaContent').style.display = 'none';
-  document.getElementById('cntIndicacoesList').innerHTML = '<small style="color:var(--text-secondary)">Salve o contador para visualizar indicações vinculadas.</small>';
+  document.getElementById('cntIndicacoesList').innerHTML = '<small class="text-sec">Salve o contador para visualizar indicações vinculadas.</small>';
+  cancelEditContadorVisita();
 
   if (id) {
     const c = allContadores.find(x => Number(x.id) === Number(id));
@@ -629,6 +754,7 @@ function openContadorModal(id = null, initialTab = 1) {
 }
 
 function closeContadorModal() {
+  cancelEditContadorVisita();
   document.getElementById('contadorModal').classList.remove('open');
 }
 
@@ -666,47 +792,133 @@ async function saveContador(e) {
   updateTopMetrics();
 }
 
+/* ================= CRUD DE VISITAS DO CONTADOR ================= */
 function renderContadorVisitasList(contador) {
   const list = contador.visitas || [];
   document.getElementById('cntVisitasTimeline').innerHTML = list.length
     ? `<div class="timeline-list">` + list.map(v => `
         <div class="timeline-node">
-          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-            <strong style="color:var(--bema-cyan-bright);font-size:12px;">${safeEscape(v.tipo)}</strong>
-            <small style="color:var(--text-secondary);">${fmtBR(v.data_visita)}</small>
+          <div class="cnt-timeline-head">
+            <strong class="text-cyan">${safeEscape(v.tipo)}</strong>
+            <div class="cnt-visita-actions">
+              <small class="text-sec">${fmtBR(v.data_visita)}</small>
+              <button type="button" class="btn btn-outline btn-sm" title="Editar visita" onclick="editContadorVisita(${contador.id}, ${v.id})">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" title="Excluir visita" onclick="deleteContadorVisita(${contador.id}, ${v.id})">🗑️</button>
+            </div>
           </div>
-          <div style="font-size:12.5px;">${safeEscape(v.resumo)}</div>
-          ${v.proxima_acao ? `<small style="color:var(--text-secondary);">➡️ Próx.: <strong>${safeEscape(v.proxima_acao)}</strong></small>` : ''}
+          <div class="cnt-timeline-desc">${safeEscape(v.resumo)}</div>
+          ${v.proxima_acao ? `<small class="text-sec">➡️ Próx.: <strong>${safeEscape(v.proxima_acao)}</strong></small>` : ''}
         </div>
       `).join('') + `</div>`
-    : '<small style="color:var(--text-secondary)">Nenhuma visita registrada para este escritório ainda.</small>';
+    : '<small class="text-sec">Nenhuma visita registrada para este escritório ainda.</small>';
+}
+
+function editContadorVisita(contadorId, visitaId) {
+  const c = allContadores.find(x => Number(x.id) === Number(contadorId));
+  if (!c) return;
+  const v = (c.visitas || []).find(item => Number(item.id) === Number(visitaId));
+  if (!v) return;
+
+  const editIdEl = document.getElementById('cv_edit_id');
+  if (editIdEl) editIdEl.value = String(v.id);
+  document.getElementById('cv_data').value = v.data_visita || todayStr();
+  document.getElementById('cv_tipo').value = v.tipo || 'Visita Presencial';
+  document.getElementById('cv_prox').value = v.proxima_acao || '';
+  document.getElementById('cv_resumo').value = v.resumo || '';
+
+  const btnSave = document.getElementById('btnSaveCntVisita');
+  if (btnSave) btnSave.textContent = '💾 Atualizar Visita';
+  const btnCancel = document.getElementById('btnCancelEditCntVisita');
+  if (btnCancel) btnCancel.style.display = 'inline-flex';
+}
+
+function cancelEditContadorVisita() {
+  const editIdEl = document.getElementById('cv_edit_id');
+  if (editIdEl) editIdEl.value = '';
+  const dataEl = document.getElementById('cv_data');
+  if (dataEl) dataEl.value = todayStr();
+  const proxEl = document.getElementById('cv_prox');
+  if (proxEl) proxEl.value = '';
+  const resEl = document.getElementById('cv_resumo');
+  if (resEl) resEl.value = '';
+  const btnSave = document.getElementById('btnSaveCntVisita');
+  if (btnSave) btnSave.textContent = '+ Registrar Visita';
+  const btnCancel = document.getElementById('btnCancelEditCntVisita');
+  if (btnCancel) btnCancel.style.display = 'none';
 }
 
 async function addContadorVisita() {
   const contadorId = Number(document.getElementById('contadorId').value);
+  const editId = Number(document.getElementById('cv_edit_id')?.value || 0);
   const resumo = document.getElementById('cv_resumo').value.trim();
   const dataVisita = document.getElementById('cv_data').value || todayStr();
   if (!contadorId || !resumo) return notify('Preencha o resumo da visita.', 'warning');
 
-  const { error } = await sbClient.from('contadores_visitas').insert({
-    contador_id: contadorId,
-    user_id: currentUser.id,
+  const payload = {
     data_visita: dataVisita,
     tipo: document.getElementById('cv_tipo').value,
     resumo,
     proxima_acao: document.getElementById('cv_prox').value.trim() || null
-  });
+  };
 
-  if (error) return notify('Erro ao salvar visita: ' + error.message, 'error');
+  if (editId > 0) {
+    const { error } = await sbClient.from('contadores_visitas').update(payload).eq('id', editId);
+    if (error) return notify('Erro ao atualizar visita: ' + error.message, 'error');
+    notify('Visita atualizada com sucesso!', 'success');
+  } else {
+    const { error } = await sbClient.from('contadores_visitas').insert({
+      contador_id: contadorId,
+      user_id: currentUser.id,
+      ...payload
+    });
+    if (error) return notify('Erro ao salvar visita: ' + error.message, 'error');
+    notify('Visita registrada no histórico do contador!', 'success');
+  }
 
-  await sbClient.from('contadores').update({ ultimo_contato: dataVisita }).eq('id', contadorId);
-  document.getElementById('cv_resumo').value = '';
-  document.getElementById('cv_prox').value = '';
-  notify('Visita registrada no histórico do contador!', 'success');
-
+  await syncContadorUltimoContato(contadorId);
+  cancelEditContadorVisita();
   await loadContadoresData();
   const updated = allContadores.find(x => Number(x.id) === contadorId);
   if (updated) renderContadorVisitasList(updated);
+}
+
+async function deleteContadorVisita(contadorId, visitaId) {
+  if (!confirm('Deseja excluir este registro de visita?')) return;
+  const { error } = await sbClient.from('contadores_visitas').delete().eq('id', Number(visitaId));
+  if (error) return notify('Erro ao excluir visita: ' + error.message, 'error');
+
+  notify('Visita excluída.', 'info');
+  await loadContadoresData();
+  await syncContadorUltimoContato(Number(contadorId));
+  await loadContadoresData();
+  const updated = allContadores.find(x => Number(x.id) === Number(contadorId));
+  if (updated) renderContadorVisitasList(updated);
+}
+
+async function syncContadorUltimoContato(contadorId) {
+  const { data } = await sbClient
+    .from('contadores_visitas')
+    .select('data_visita')
+    .eq('contador_id', Number(contadorId))
+    .order('data_visita', { ascending: false })
+    .limit(1);
+  const latest = data && data.length ? data[0].data_visita : null;
+  await sbClient.from('contadores').update({ ultimo_contato: latest }).eq('id', Number(contadorId));
+}
+
+/* ================= INDICAÇÕES VINCULADAS (COM BUSCA NOS SELECTS) ================= */
+function filterSelectOptions(inputEl, selectId) {
+  const q = (inputEl.value || '').trim().toLowerCase();
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  Array.from(sel.options).forEach((opt, idx) => {
+    if (idx === 0) {
+      opt.hidden = false;
+      return;
+    }
+    const match = !q || opt.textContent.toLowerCase().includes(q);
+    opt.hidden = !match;
+  });
 }
 
 function renderContadorIndicacoes(contadorId) {
@@ -722,18 +934,19 @@ function renderContadorIndicacoes(contadorId) {
     .sort((a, b) => (a.nome_empresa || '').localeCompare(b.nome_empresa || ''));
 
   document.getElementById('cntIndicacoesList').innerHTML = `
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+    <div class="cnt-ind-topbar">
       <button type="button" class="btn btn-navy btn-sm" onclick="closeContadorModal(); openProspeccaoModalWithContador(${contadorId})">🚶 + Nova Prospecção deste Contador</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="closeContadorModal(); openLeadModalWithContador(${contadorId})">👥 + Novo Lead deste Contador</button>
     </div>
 
     <div class="form-section-card">
       <div class="form-section-title">🔗 Vincular Lead ou Prospecção Já Cadastrada a Este Contador</div>
-      <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+      <div class="cnt-link-grid">
         <div class="form-group">
           <label>Selecionar Lead Existente</label>
-          <div style="display:flex;gap:6px;">
-            <select id="linkExistingLeadSelect" style="flex:1;min-width:0;">
+          <input type="text" placeholder="🔍 Filtrar lead por nome ou empresa..." oninput="filterSelectOptions(this, 'linkExistingLeadSelect')">
+          <div class="cnt-link-row">
+            <select id="linkExistingLeadSelect">
               <option value="">-- Escolha um Lead já cadastrado (${leadsDisponiveis.length}) --</option>
               ${leadsDisponiveis.map(l => {
                 const atualCnt = getContadorNameById(l.contador_id);
@@ -745,8 +958,9 @@ function renderContadorIndicacoes(contadorId) {
         </div>
         <div class="form-group">
           <label>Selecionar Prospecção Existente</label>
-          <div style="display:flex;gap:6px;">
-            <select id="linkExistingProspSelect" style="flex:1;min-width:0;">
+          <input type="text" placeholder="🔍 Filtrar prospecção por empresa ou contato..." oninput="filterSelectOptions(this, 'linkExistingProspSelect')">
+          <div class="cnt-link-row">
+            <select id="linkExistingProspSelect">
               <option value="">-- Escolha uma Prospecção já cadastrada (${prospDisponiveis.length}) --</option>
               ${prospDisponiveis.map(p => {
                 const atualCnt = getContadorNameById(p.contador_id);
@@ -765,30 +979,30 @@ function renderContadorIndicacoes(contadorId) {
         <div class="agenda-item">
           <div>
             <strong>${safeEscape(l.empresa)}</strong> (${safeEscape(l.nome_lead)}) • <span class="badge st-${l.status}">${l.status}</span><br>
-            <small style="color:var(--text-secondary)">${safeEscape(l.produto_vendido || l.produto)} • ${fmtMoney(l.valor_fechamento || l.valor_com_perm)}</small>
+            <small class="text-sec">${safeEscape(l.produto_vendido || l.produto)} • ${fmtMoney(l.valor_fechamento || l.valor_com_perm)}</small>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div class="cnt-visita-actions">
             <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorModal(); openClientProfile(${l.id})">Abrir Ficha</button>
             <button type="button" class="btn btn-danger btn-sm" title="Desvincular deste contador" onclick="desvincularRegistroContador('lead', ${l.id}, ${contadorId})">Desvincular</button>
           </div>
         </div>
-      `).join('') : '<small style="color:var(--text-secondary)">Nenhum lead vinculado a este contador.</small>'}
+      `).join('') : '<small class="text-sec">Nenhum lead vinculado a este contador.</small>'}
     </div>
 
-    <div class="form-section-card" style="margin-bottom:0;">
+    <div class="form-section-card cnt-no-mb">
       <div class="form-section-title">🚶 PROSPECÇÕES INDICADAS (${prospInd.length})</div>
       ${prospInd.length ? prospInd.map(p => `
         <div class="agenda-item">
           <div>
             <strong>${safeEscape(p.nome_empresa)}</strong> (${safeEscape(p.contato)}) • <small>${fmtBR(p.data_visita)}</small><br>
-            <small style="color:var(--text-secondary)">${safeEscape(p.cidade)} • ${safeEscape(p.observacao || '')}</small>
+            <small class="text-sec">${safeEscape(p.cidade)} • ${safeEscape(p.observacao || '')}</small>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div class="cnt-visita-actions">
             <span class="badge ${p.convertido_lead_id ? 'st-Fechado' : 'st-Negociando'}">${p.convertido_lead_id ? 'Virou Lead' : 'Em Prospecção'}</span>
             <button type="button" class="btn btn-danger btn-sm" title="Desvincular deste contador" onclick="desvincularRegistroContador('prospeccao', ${p.id}, ${contadorId})">Desvincular</button>
           </div>
         </div>
-      `).join('') : '<small style="color:var(--text-secondary)">Nenhuma prospecção vinculada a este contador.</small>'}
+      `).join('') : '<small class="text-sec">Nenhuma prospecção vinculada a este contador.</small>'}
     </div>
   `;
 }
@@ -847,7 +1061,7 @@ function openProspeccaoModalWithContador(contadorId) {
 
 async function deleteContador(id) {
   if (!confirm('Deseja excluir este contador? Os leads indicados por ele não serão apagados.')) return;
-  const { error } = await sbClient.from('contadores').delete().eq('id', id);
+  const { error } = await sbClient.from('contadores').delete().eq('id', Number(id));
   if (error) return notify('Erro ao excluir contador: ' + error.message, 'error');
   notify('Contador excluído.', 'info');
   await loadContadoresData();
@@ -857,17 +1071,18 @@ async function deleteContador(id) {
 function exportContadoresCSV() {
   const headers = [
     'Escritorio','Contador','CRC','Telefone','WhatsApp','Email','Cidade','UF',
-    'Sistema_Contabil','Nivel_Parceria','Classificacao_Tier','Total_Visitas',
-    'Total_Indicacoes','Nao_Convertidas','Vendas_Fechadas','Taxa_Conversao_Pct','Faturamento_Gerado'
+    'Sistema_Contabil','Nivel_Parceria','Classificacao_Tier','Total_Visitas','Dias_Sem_Visita',
+    'Total_Indicacoes','Nao_Convertidas','Pipeline_Aberto','Vendas_Fechadas','Taxa_Conversao_Pct','Faturamento_Gerado'
   ];
   const rows = allContadores.map(c => {
     const m = getContadorMetrics(c.id);
     return [
       c.escritorio, c.contador_nome, c.crc || '', c.telefone || '', c.whatsapp || '',
       c.email || '', c.cidade || '', c.estado || '', c.sistema_contabil || '',
-      c.nivel_parceria || '', m.tier.key, c.visitas.length,
-      m.totalIndicacoes, m.naoConvertidas, m.vendasFechadas,
-      m.taxaConversao.toFixed(1), m.faturamento.toFixed(2)
+      c.nivel_parceria || '', m.tier.key, (c.visitas || []).length,
+      m.diasSemVisita === null ? 'N/A' : m.diasSemVisita,
+      m.totalIndicacoes, m.naoConvertidas, m.pipelineAberto.toFixed(2),
+      m.vendasFechadas, m.taxaConversao.toFixed(1), m.faturamento.toFixed(2)
     ];
   });
   downloadCSV('contadores_parceiros_crm.csv', headers, rows);
