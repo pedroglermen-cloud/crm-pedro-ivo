@@ -438,38 +438,38 @@
   tfoot td { background: var(--bg-table-head); font-weight: 800; border-top: 2px solid var(--border-strong); }
 
   /* LINHAS DE LEADS */
-  tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.24) !important; }
+  tr.lead-row-Novo td { background-color: rgba(0, 180, 240, 0.08) !important; }
   tr.lead-row-Novo td:first-child { border-left: 4px solid #00B4F0; }
-  tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.25) !important; }
+  tr.lead-row-Negociando td { background-color: rgba(245, 158, 11, 0.08) !important; }
   tr.lead-row-Negociando td:first-child { border-left: 4px solid #F59E0B; }
-  tr.lead-row-Proposta td { background-color: rgba(139, 92, 246, 0.26) !important; }
+  tr.lead-row-Proposta td { background-color: rgba(139, 92, 246, 0.09) !important; }
   tr.lead-row-Proposta td:first-child { border-left: 4px solid #8B5CF6; }
-  tr.lead-row-Fechado td { background-color: rgba(16, 185, 129, 0.26) !important; }
+  tr.lead-row-Fechado td { background-color: rgba(16, 185, 129, 0.09) !important; }
   tr.lead-row-Fechado td:first-child { border-left: 4px solid #10B981; }
-  tr.lead-row-Cancelado td { background-color: rgba(239, 68, 68, 0.25) !important; }
+  tr.lead-row-Cancelado td { background-color: rgba(239, 68, 68, 0.08) !important; }
   tr.lead-row-Cancelado td:first-child { border-left: 4px solid #EF4444; }
-  tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.26) !important; }
+  tr.lead-row-Pós-Venda td { background-color: rgba(20, 184, 166, 0.09) !important; }
   tr.lead-row-Pós-Venda td:first-child { border-left: 4px solid #14B8A6; }
 
   /* LINHAS DE PROSPECÇÃO */
-  tr.prosp-row-pendente td { background-color: rgba(0, 180, 240, 0.14) !important; }
+  tr.prosp-row-pendente td { background-color: rgba(0, 180, 240, 0.06) !important; }
   tr.prosp-row-pendente td:first-child { border-left: 4px solid #00B4F0; }
-  tr.prosp-row-convertida td { background-color: rgba(16, 185, 129, 0.18) !important; }
+  tr.prosp-row-convertida td { background-color: rgba(16, 185, 129, 0.07) !important; }
   tr.prosp-row-convertida td:first-child { border-left: 4px solid #10B981; }
 
   /* LINHAS DE CONTADORES */
-  tr.cnt-row-estrategico td { background-color: rgba(16, 185, 129, 0.20) !important; }
+  tr.cnt-row-estrategico td { background-color: rgba(16, 185, 129, 0.07) !important; }
   tr.cnt-row-estrategico td:first-child { border-left: 4px solid #10B981; }
-  tr.cnt-row-ativo td { background-color: rgba(0, 180, 240, 0.16) !important; }
+  tr.cnt-row-ativo td { background-color: rgba(0, 180, 240, 0.06) !important; }
   tr.cnt-row-ativo td:first-child { border-left: 4px solid #00B4F0; }
-  tr.cnt-row-prosp td { background-color: rgba(245, 158, 11, 0.18) !important; }
+  tr.cnt-row-prosp td { background-color: rgba(245, 158, 11, 0.06) !important; }
   tr.cnt-row-prosp td:first-child { border-left: 4px solid #F59E0B; }
 
   body.light-theme tr.prosp-row-pendente td,
-  body.light-theme tr.cnt-row-ativo td { background-color: #E0F2FE !important; color: #0F172A; }
+  body.light-theme tr.cnt-row-ativo td { background-color: #F0F9FF !important; color: #0F172A; }
   body.light-theme tr.prosp-row-convertida td,
-  body.light-theme tr.cnt-row-estrategico td { background-color: #D1FAE5 !important; color: #0F172A; }
-  body.light-theme tr.cnt-row-prosp td { background-color: #FEF3C7 !important; color: #0F172A; }
+  body.light-theme tr.cnt-row-estrategico td { background-color: #ECFDF5 !important; color: #0F172A; }
+  body.light-theme tr.cnt-row-prosp td { background-color: #FFFBEB !important; color: #0F172A; }
 
   .lead-avatar {
     width: 36px; height: 36px; border-radius: 10px;
@@ -985,16 +985,16 @@
   .reg-check-chip input { accent-color: var(--bema-cyan); cursor: pointer; }
 
   /* TONALIDADES DAS LINHAS DE COMISSÕES */
-  tr.com-row-cinza td { background-color: rgba(148, 163, 184, 0.16) !important; }
+  tr.com-row-cinza td { background-color: rgba(148, 163, 184, 0.06) !important; }
   tr.com-row-cinza td:first-child { border-left: 4px solid #94A3B8; }
-  tr.com-row-verde td { background-color: rgba(16, 185, 129, 0.25) !important; }
+  tr.com-row-verde td { background-color: rgba(16, 185, 129, 0.08) !important; }
   tr.com-row-verde td:first-child { border-left: 4px solid #10B981; }
-  tr.com-row-amarelo td { background-color: rgba(217, 119, 6, 0.26) !important; }
+  tr.com-row-amarelo td { background-color: rgba(217, 119, 6, 0.08) !important; }
   tr.com-row-amarelo td:first-child { border-left: 4px solid #D97706; }
 
-  body.light-theme tr.com-row-cinza td { background-color: #E2E8F0 !important; }
-  body.light-theme tr.com-row-verde td { background-color: #A7F3D0 !important; }
-  body.light-theme tr.com-row-amarelo td { background-color: #FDE68A !important; }
+  body.light-theme tr.com-row-cinza td { background-color: #F8FAFC !important; }
+  body.light-theme tr.com-row-verde td { background-color: #ECFDF5 !important; }
+  body.light-theme tr.com-row-amarelo td { background-color: #FFFBEB !important; }
 
   :focus-visible {
     outline: 2.5px solid #38BDF8 !important;
@@ -1022,12 +1022,12 @@
   body.light-theme .st-Cancelado { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
   body.light-theme .st-Pós-Venda { background: #CCFBF1; color: #115E59; border-color: #0D9488; }
 
-  body.light-theme tr.lead-row-Novo td { background-color: #BAE6FD !important; color: #0F172A; }
-  body.light-theme tr.lead-row-Negociando td { background-color: #FDE68A !important; color: #0F172A; }
-  body.light-theme tr.lead-row-Proposta td { background-color: #DDD6FE !important; color: #0F172A; }
-  body.light-theme tr.lead-row-Fechado td { background-color: #A7F3D0 !important; color: #0F172A; }
-  body.light-theme tr.lead-row-Cancelado td { background-color: #FECACA !important; color: #0F172A; }
-  body.light-theme tr.lead-row-Pós-Venda td { background-color: #99F6E4 !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Novo td { background-color: #F0F9FF !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Negociando td { background-color: #FFFBEB !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Proposta td { background-color: #F5F3FF !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Fechado td { background-color: #ECFDF5 !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Cancelado td { background-color: #FEF2F2 !important; color: #0F172A; }
+  body.light-theme tr.lead-row-Pós-Venda td { background-color: #F0FDFA !important; color: #0F172A; }
   body.light-theme tr.com-row-cinza td,
   body.light-theme tr.com-row-verde td,
   body.light-theme tr.com-row-amarelo td { color: #0F172A !important; }
@@ -1437,3 +1437,29 @@ body.light-theme .qf-count { background: rgba(15,23,42,0.08); }
 body.light-theme .urgency-pill.ok { background: #D1FAE5; color: #065F46; }
 body.light-theme .urgency-pill.warn { background: #FEF3C7; color: #92400E; }
 body.light-theme .urgency-pill.danger { background: #FEE2E2; color: #991B1B; }
+
+
+/* ==========================================================================
+   FICHA 360° LATERALIZADA (DRAWER) — MESMO PADRÃO VISUAL ATUAL
+   ========================================================================== */
+.modal-backdrop.drawer-mode {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+}
+.modal-backdrop.drawer-mode .modal {
+  width: min(760px, 95vw);
+  max-width: 760px;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 18px 0 0 18px;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+  animation: slideInDrawerRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 22px 24px 28px;
+}
+@keyframes slideInDrawerRight {
+  from { transform: translateX(48px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
