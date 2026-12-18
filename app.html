@@ -116,6 +116,9 @@
     border: 1.5px solid rgba(56, 189, 248, 0.24); border-radius: 12px;
     padding: 11px 13px; font-size: 14.5px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
+  input[type="text"], input[type="search"], textarea {
+    text-transform: uppercase;
+  }
   input:focus, textarea:focus, select:focus {
     border-color: var(--cyan-bright);
     box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.2);
@@ -641,7 +644,7 @@ function toggleVoiceDictation() {
   voiceRecognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript;
     const obs = document.getElementById('v_obs');
-    obs.value = (obs.value ? obs.value + ' ' : '') + transcript;
+    obs.value = ((obs.value ? obs.value + ' ' : '') + transcript).toUpperCase();
   };
   voiceRecognition.onerror = () => {
     showToast('Não foi possível captar o áudio.', 'warn');
@@ -1025,7 +1028,7 @@ async function saveQuickVisit(e) {
   const btn = document.getElementById('btnSaveVisit');
   btn.disabled = true;
 
-  const cidade = document.getElementById('v_cidade').value.trim();
+  const cidade = document.getElementById('v_cidade').value.trim().toUpperCase();
   localStorage.setItem(KEYS.LAST_CITY, cidade);
   document.getElementById('accLastCity').textContent = cidade;
 
@@ -1036,17 +1039,17 @@ async function saveQuickVisit(e) {
   const record = {
     user_id: user.id,
     data_visita: document.getElementById('v_data').value || todayStr(),
-    nome_empresa: document.getElementById('v_empresa').value.trim(),
-    contato: document.getElementById('v_contato').value.trim(),
+    nome_empresa: document.getElementById('v_empresa').value.trim().toUpperCase(),
+    contato: document.getElementById('v_contato').value.trim().toUpperCase(),
     telefone: document.getElementById('v_telefone').value.trim(),
     cidade: cidade,
     contador_id: Number(document.getElementById('v_contador_id').value) || null,
-    endereco: document.getElementById('v_endereco').value.trim() || null,
-    observacao: document.getElementById('v_obs').value.trim() || null,
+    endereco: document.getElementById('v_endereco').value.trim().toUpperCase() || null,
+    observacao: document.getElementById('v_obs').value.trim().toUpperCase() || null,
     // Novos campos 4, 5, 6, 7 + extras
     resultado_visita: document.getElementById('v_resultado').value,
     interesse: document.getElementById('v_interesse').value,
-    proxima_acao: document.getElementById('v_proxima_acao').value.trim() || null,
+    proxima_acao: document.getElementById('v_proxima_acao').value.trim().toUpperCase() || null,
     retorno_data: document.getElementById('v_retorno_data').value || null,
     retorno_hora: document.getElementById('v_retorno_hora').value || null,
     segmento: document.getElementById('v_segmento').value || null,
@@ -1352,6 +1355,21 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+/* ====== FORÇAR MAIÚSCULAS EM TEMPO REAL ====== */
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+  const type = (el.type || '').toLowerCase();
+  if (el.tagName === 'INPUT' && ['email', 'password', 'date', 'time', 'tel', 'number', 'hidden', 'checkbox', 'radio'].includes(type)) return;
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  const upper = el.value.toUpperCase();
+  if (el.value !== upper) {
+    el.value = upper;
+    try { el.setSelectionRange(start, end); } catch (_) {}
+  }
+});
 
 window.addEventListener('DOMContentLoaded', bootApp);
 </script>
