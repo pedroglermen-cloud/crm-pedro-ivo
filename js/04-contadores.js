@@ -579,11 +579,14 @@ function closeContadorProfile() {
 
 /* ================= MODAL DE CADASTRO / EDIÇÃO DE CONTADOR ================= */
 function switchContadorTab(tabNum) {
+  const fill = document.getElementById('cntStepperFill');
+  if (fill) fill.style.width = tabNum === 1 ? '33.33%' : tabNum === 2 ? '66.66%' : '100%';
   ['cntTab1', 'cntTab2', 'cntTab3'].forEach((id, idx) => {
     document.getElementById(id).classList.toggle('active', (idx + 1) === tabNum);
   });
   document.querySelectorAll('#contadorModal .modal-step-btn').forEach((btn, idx) => {
     btn.classList.toggle('active', (idx + 1) === tabNum);
+    btn.classList.toggle('completed', (idx + 1) < tabNum);
   });
 }
 
