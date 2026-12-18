@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218cnt">
+<link rel="stylesheet" href="css/styles.css?v=20261218cnt2">
 </head>
 <body>
 
@@ -501,6 +501,7 @@
             <option value="fat_desc">Ordenar: Maior Faturamento</option>
             <option value="conv_desc">Ordenar: Maior Conversão (%)</option>
             <option value="pend_desc">Ordenar: Mais Pendentes</option>
+            <option value="visita_asc">Ordenar: Visitados Recentemente</option>
             <option value="nome_asc">Ordenar: Nome (A-Z)</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" onclick="clearContadoresFilters()">Limpar Filtros</button>
@@ -1140,16 +1141,19 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="closeContadorModal()">✕</button>
     </div>
 
-    <div class="modal-stepper" style="grid-template-columns: repeat(3, 1fr);">
-      <button type="button" class="modal-step-btn active" onclick="switchContadorTab(1)">
-        <span class="step-num-pill">1</span> Dados do Escritório
-      </button>
-      <button type="button" class="modal-step-btn" onclick="switchContadorTab(2)">
-        <span class="step-num-pill">2</span> Histórico de Visitas
-      </button>
-      <button type="button" class="modal-step-btn" onclick="switchContadorTab(3)">
-        <span class="step-num-pill">3</span> Indicações Vinculadas
-      </button>
+    <div class="cnt-stepper-wrap">
+      <div class="modal-stepper" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="modal-step-btn active" onclick="switchContadorTab(1)">
+          <span class="step-num-pill">1</span> Dados do Escritório
+        </button>
+        <button type="button" class="modal-step-btn" onclick="switchContadorTab(2)">
+          <span class="step-num-pill">2</span> Histórico de Visitas
+        </button>
+        <button type="button" class="modal-step-btn" onclick="switchContadorTab(3)">
+          <span class="step-num-pill">3</span> Indicações Vinculadas
+        </button>
+      </div>
+      <div class="cnt-stepper-track"><div class="cnt-stepper-fill" id="cntStepperFill"></div></div>
     </div>
 
     <!-- ABA 1: DADOS DO CONTADOR -->
@@ -1232,6 +1236,7 @@
       <div id="cntVisitaContent" style="display:none;">
         <div class="form-section-card">
           <div class="form-section-title">📍 Registrar Nova Visita / Contato ao Escritório</div>
+          <input type="hidden" id="cv_edit_id">
           <div class="form-grid">
             <div class="form-group">
               <label>Data da Visita *</label>
@@ -1255,8 +1260,9 @@
               <input type="text" id="cv_resumo" placeholder="O que foi conversado, necessidades fiscais, possíveis indicações...">
             </div>
           </div>
-          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
-            <button type="button" class="btn btn-success btn-sm" onclick="addContadorVisita()">+ Registrar Visita</button>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnCancelEditCntVisita" style="display:none;" onclick="cancelEditContadorVisita()">Cancelar Edição</button>
+            <button type="button" class="btn btn-success btn-sm" id="btnSaveCntVisita" onclick="addContadorVisita()">+ Registrar Visita</button>
           </div>
         </div>
         <div id="cntVisitasTimeline" style="max-height:240px;overflow-y:auto;"></div>
@@ -1276,6 +1282,7 @@
     <div class="modal-header">
       <h3 id="cntProfileTitle" class="modal-title">Ficha 360° do Contador</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnCntProfileMapa">🗺️ Mapa</button>
         <button type="button" class="btn btn-success btn-sm" id="btnCntProfileWhats">💬 WhatsApp</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnCntProfileVisita">📍 Registrar Visita</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnCntProfileEdit">✏️ Editar Cadastro</button>
@@ -2189,7 +2196,7 @@
 <script src="js/01-config-state.js?v=20261218ui"></script>
 <script src="js/02-auth-supabase.js"></script>
 <script src="js/03-core-data.js"></script>
-<script src="js/04-contadores.js?v=20261218cnt"></script>
+<script src="js/04-contadores.js?v=20261218cnt2"></script>
 <script src="js/05-prospeccoes.js"></script>
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
