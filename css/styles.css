@@ -3252,3 +3252,52 @@ body.light-theme .cfg-status-pill.err { background: #FEE2E2; color: #991B1B; }
     grid-template-columns: 1fr;
   }
 }
+/* ==========================================================================
+   UPGRADE ABA PROSPECÇÕES (v20261221prosp2)
+   Cole ao final de css/styles.css
+   ========================================================================== */
+.prosp-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.prosp-addr-sub {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.prosp-whats-inline {
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.light-theme .prosp-whats-inline {
+  background: #D1FAE5;
+  color: #065F46;
+}
+.prosp-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.prosp-pwa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(0, 180, 240, 0.12);
+  color: var(--bema-cyan-bright);
+  border: 1px solid var(--border-strong);
+}
+body.light-theme tr.prosp-row-pendente td:first-child { border-left: 4px solid #00B4F0; }
+body.light-theme tr.prosp-row-convertida td:first-child { border-left: 4px solid #10B981; }
