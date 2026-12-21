@@ -2769,3 +2769,138 @@ body.light-theme .com-sit-pill.is-late { background: #FEE2E2; color: #991B1B; }
     grid-template-columns: 1fr;
   }
 }
+/* ==========================================================================
+   UPGRADE EXECUTIVO — DASHBOARD COMERCIAL (v20261221dash)
+   Cole este bloco ao final de css/styles.css
+   ========================================================================== */
+
+.dash-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-tier.is-collapsed .dash-tier-body {
+  display: none;
+}
+
+.dash-tier-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dash-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+}
+
+.dash-rank-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dash-rank-head strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.dash-rank-head small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.dash-rank-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.dash-rank-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #00B4F0, #10B981);
+  transition: width 0.35s ease;
+}
+
+.dash-rank-val {
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.dash-print-levels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dash-print-level-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dash-print-level-pill:hover {
+  border-color: var(--bema-cyan);
+  background: rgba(0, 180, 240, 0.08);
+}
+
+.dash-print-level-pill input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--bema-cyan);
+}
+
+.dash-print-level-pill strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.dash-print-level-pill small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  .dash-print-levels-grid {
+    grid-template-columns: 1fr;
+  }
+}
