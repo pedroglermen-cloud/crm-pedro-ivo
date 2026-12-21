@@ -1087,3 +1087,242 @@ function exportContadoresCSV() {
   });
   downloadCSV('contadores_parceiros_crm.csv', headers, rows);
 }
+/* ================= IMPRESSÃO INTELIGENTE DE CONTADORES ================= */
+function getFilteredContadoresForPrint() {
+  const q = (document.getElementById('ccp_busca')?.value || '').trim().toLowerCase();
+  const qDigits = typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(q) : q.replace(/\D/g, '');
+  const cidade = (document.getElementById('ccp_cidade')?.value || '').trim().toLowerCase();
+  const tier = document.getElementById('ccp_tier')?.value || '';
+  const nivel = document.getElementById('ccp_nivel')?.value || '';
+  const visita = document.getElementById('ccp_visita')?.value || '';
+  const minInd = Number(document.getElementById('ccp_min_ind')?.value || 0);
+  const ordem = document.getElementById('ccp_ordem')?.value || 'vendas_desc';
+
+  const enriched = (Array.isArray(allContadores) ? allContadores : []).map(c => ({
+    ...c,
+    metrics: getContadorMetrics(c.id)
+  }));
+
+  const filtered = enriched.filter(c => {
+    const m = c.metrics;
+    if (cidade && !String(c.cidade || '').toLowerCase().includes(cidade)) return false;
+    if (tier && m.tier.key !== tier) return false;
+    if (nivel && c.nivel_parceria !== nivel) return false;
+    if (minInd > 0 && m.totalIndicacoes < minInd) return false;
+
+    if (visita === 'sem_visita' && m.diasSemVisita !== null) return false;
+    if (visita === 'critico' && (m.diasSemVisita === null || m.diasSemVisita < 60)) return false;
+    if (visita === 'atencao' && (m.diasSemVisita === null || m.diasSemVisita < 30)) return false;
+
+    if (q) {
+      const textMatch = [c.escritorio, c.contador_nome, c.crc, c.cidade, c.sistema_contabil, c.observacoes]
+        .some(v => String(v || '').toLowerCase().includes(q));
+      const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function'
+        ? normalizeSearchDigits(c.telefone).includes(qDigits)
+        : String(c.telefone || '').replace(/\D/g, '').includes(qDigits));
+      if (!textMatch && !phoneMatch) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    switch (ordem) {
+      case 'fat_desc': return b.metrics.faturamento - a.metrics.faturamento;
+      case 'conv_desc': return (b.metrics.taxaConversao - a.metrics.taxaConversao) || (b.metrics.vendasFechadas - a.metrics.vendasFechadas);
+      case 'pend_desc': return b.metrics.naoConvertidas - a.metrics.naoConvertidas;
+      case 'visita_asc': return (b.metrics.diasSemVisita ?? 9999) - (a.metrics.diasSemVisita ?? 9999);
+      case 'nome_asc': return String(a.escritorio || '').localeCompare(String(b.escritorio || ''));
+      case 'vendas_desc':
+      default:
+        return (b.metrics.vendasFechadas - a.metrics.vendasFechadas) || (b.metrics.faturamento - a.metrics.faturamento);
+    }
+  });
+
+  return filtered;
+}
+
+function updateContadoresPrintPreview() {
+  const box = document.getElementById('cp_cnt_preview_count');
+  if (!box) return;
+  const list = getFilteredContadoresForPrint();
+  const totalVendas = list.reduce((s, c) => s + c.metrics.vendasFechadas, 0);
+  const totalFat = list.reduce((s, c) => s + c.metrics.faturamento, 0);
+  const totalPend = list.reduce((s, c) => s + c.metrics.naoConvertidas, 0);
+  box.textContent = `${list.length} escritório(s) • ${totalVendas} venda(s) • ${totalPend} pendente(s) • Receita: ${fmtMoney(totalFat)}`;
+}
+
+function openContadoresPrintModal() {
+  const modal = document.getElementById('contadoresPrintModal');
+  if (!modal) return triggerDefaultPrint();
+  const buscaMain = document.getElementById('cntBusca')?.value || '';
+  const cidadeMain = document.getElementById('cntCidade')?.value || '';
+  const tierMain = document.getElementById('cntTierFilter')?.value || '';
+  const nivelMain = document.getElementById('cntNivel')?.value || '';
+  if (document.getElementById('ccp_busca')) document.getElementById('ccp_busca').value = buscaMain;
+  if (document.getElementById('ccp_cidade')) document.getElementById('ccp_cidade').value = cidadeMain;
+  if (document.getElementById('ccp_tier')) document.getElementById('ccp_tier').value = tierMain;
+  if (document.getElementById('ccp_nivel')) document.getElementById('ccp_nivel').value = nivelMain;
+  updateContadoresPrintPreview();
+  modal.classList.add('open');
+}
+
+function closeContadoresPrintModal() {
+  document.getElementById('contadoresPrintModal')?.classList.remove('open');
+}
+
+function resetContadoresPrintFilters() {
+  ['ccp_busca', 'ccp_cidade'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['ccp_tier', 'ccp_nivel', 'ccp_visita'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  if (document.getElementById('ccp_ordem')) document.getElementById('ccp_ordem').value = 'vendas_desc';
+  if (document.getElementById('ccp_min_ind')) document.getElementById('ccp_min_ind').value = '0';
+  if (document.getElementById('ccp_layout')) document.getElementById('ccp_layout').value = 'tabela';
+  ['ccp_kpis', 'ccp_top3', 'ccp_obs'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
+  updateContadoresPrintPreview();
+}
+
+function executeContadoresPrintReport() {
+  const sheet = document.getElementById('printOnlySheet');
+  if (!sheet) return window.print();
+
+  const list = getFilteredContadoresForPrint();
+  const layout = document.getElementById('ccp_layout')?.value || 'tabela';
+  const showKpis = !!document.getElementById('ccp_kpis')?.checked;
+  const showTop3 = !!document.getElementById('ccp_top3')?.checked;
+  const showObs = !!document.getElementById('ccp_obs')?.checked;
+
+  const totalInd = list.reduce((s, c) => s + c.metrics.totalIndicacoes, 0);
+  const totalPend = list.reduce((s, c) => s + c.metrics.naoConvertidas, 0);
+  const totalVendas = list.reduce((s, c) => s + c.metrics.vendasFechadas, 0);
+  const totalFat = list.reduce((s, c) => s + c.metrics.faturamento, 0);
+  const convMedia = totalInd > 0 ? (totalVendas / totalInd) * 100 : 0;
+
+  const activeFilters = [
+    document.getElementById('ccp_cidade')?.value && `Cidade: ${document.getElementById('ccp_cidade').value}`,
+    document.getElementById('ccp_tier')?.value && `Tier: ${document.getElementById('ccp_tier').value}`,
+    document.getElementById('ccp_nivel')?.value && `Parceria: ${document.getElementById('ccp_nivel').value}`,
+    document.getElementById('ccp_visita')?.value && `Visita: ${document.getElementById('ccp_visita').value}`,
+    Number(document.getElementById('ccp_min_ind')?.value || 0) > 0 && `Mín. ${document.getElementById('ccp_min_ind').value} indicações`
+  ].filter(Boolean);
+
+  const hojeBR = new Date().toLocaleDateString('pt-BR');
+
+  const kpisHtml = showKpis ? `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;font-size:9pt;">
+      <div style="border:1px solid #94A3B8;padding:6px 8px;background:#F8FAFC;"><strong>Escritórios:</strong> ${list.length}</div>
+      <div style="border:1px solid #94A3B8;padding:6px 8px;background:#F8FAFC;"><strong>Indicações / Pend.:</strong> ${totalInd} / ${totalPend}</div>
+      <div style="border:1px solid #94A3B8;padding:6px 8px;background:#F8FAFC;"><strong>Vendas (Conv.):</strong> ${totalVendas} (${convMedia.toFixed(1)}%)</div>
+      <div style="border:1px solid #94A3B8;padding:6px 8px;background:#F8FAFC;"><strong>Receita Gerada:</strong> ${fmtMoney(totalFat)}</div>
+    </div>
+  ` : '';
+
+  const top3Html = (showTop3 && list.length) ? `
+    <div class="print-sheet-section-title">Top 3 no Recorte Selecionado</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;font-size:8.5pt;">
+      ${list.slice(0, 3).map((c, i) => `
+        <div style="border:1px solid #94A3B8;padding:6px 8px;background:#FFFFFF;">
+          <strong>#${i + 1} ${safeEscape(c.escritorio)}</strong> (${safeEscape(c.metrics.tier.key)})<br>
+          ${safeEscape(c.contador_nome)} • ${c.metrics.vendasFechadas} venda(s) • ${fmtMoney(c.metrics.faturamento)}
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  let bodyHtml = '';
+  if (layout === 'cards') {
+    bodyHtml = `
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        ${list.map((c, idx) => {
+          const m = c.metrics;
+          const urg = getVisitUrgencyInfo(m.diasSemVisita);
+          return `
+            <div style="border:1px solid #64748B;padding:8px 10px;font-size:8.5pt;background:#FFFFFF;break-inside:avoid;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;">
+                <span>#${idx + 1} ${safeEscape(c.escritorio)}</span>
+                <span>${m.tier.icon} ${safeEscape(m.tier.key)}</span>
+              </div>
+              <div style="color:#334155;margin:2px 0;">${safeEscape(c.contador_nome)} • ${safeEscape(c.telefone || '—')} • ${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}</div>
+              <div style="margin-top:4px;">
+                Indicações: <strong>${m.totalIndicacoes}</strong> (${m.naoConvertidas} pend.) •
+                Vendas: <strong>${m.vendasFechadas}</strong> (${m.taxaConversao.toFixed(1)}%) •
+                Receita: <strong>${fmtMoney(m.faturamento)}</strong>
+              </div>
+              ${showObs ? `<div style="margin-top:4px;color:#475569;">Visita: ${m.lastVisitDate ? fmtBR(m.lastVisitDate) : 'Sem visita'} (${urg.label})${c.observacoes ? ' • ' + safeEscape(c.observacoes) : ''}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <table class="print-sheet-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Escritório / Contador</th>
+            <th>Telefone / Cidade</th>
+            <th>Tier / Parceria</th>
+            <th class="num-right">Ind. (Pend.)</th>
+            <th class="num-right">Conv.</th>
+            <th class="num-right">Vendas</th>
+            <th class="num-right">Receita</th>
+            ${showObs ? '<th>Última Visita / Obs.</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((c, idx) => {
+            const m = c.metrics;
+            const urg = getVisitUrgencyInfo(m.diasSemVisita);
+            return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${safeEscape(c.escritorio)}</strong><br><span style="color:#475569;">${safeEscape(c.contador_nome)}${c.crc ? ' • CRC ' + safeEscape(c.crc) : ''}</span></td>
+                <td>${safeEscape(c.telefone || '—')}<br><span style="color:#475569;">${safeEscape(c.cidade || '—')}/${safeEscape(c.estado || '')}</span></td>
+                <td>${m.tier.icon} ${safeEscape(m.tier.key)}<br><span style="color:#475569;">${safeEscape(c.nivel_parceria || '—')}</span></td>
+                <td class="num-right">${m.totalIndicacoes} (${m.naoConvertidas})</td>
+                <td class="num-right">${m.taxaConversao.toFixed(1)}%</td>
+                <td class="num-right">${m.vendasFechadas}</td>
+                <td class="num-right">${fmtMoney(m.faturamento)}</td>
+                ${showObs ? `<td>${m.lastVisitDate ? fmtBR(m.lastVisitDate) : 'Sem visita'} (${urg.label})${c.observacoes ? '<br><span style="color:#475569;">' + safeEscape(c.observacoes) + '</span>' : ''}</td>` : ''}
+              </tr>
+            `;
+          }).join('') : `<tr><td colspan="${showObs ? 9 : 8}" style="text-align:center;padding:12px;">Nenhum contador encontrado para os filtros selecionados.</td></tr>`}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">TOTAL (${list.length} escritório(s))</td>
+            <td class="num-right">${totalInd} (${totalPend})</td>
+            <td class="num-right">${convMedia.toFixed(1)}%</td>
+            <td class="num-right">${totalVendas}</td>
+            <td class="num-right">${fmtMoney(totalFat)}</td>
+            ${showObs ? '<td>—</td>' : ''}
+          </tr>
+        </tfoot>
+      </table>
+    `;
+  }
+
+  sheet.innerHTML = `
+    <div class="print-sheet-header">
+      <div>
+        <h1>CONTADORES PARCEIROS — RELATÓRIO GERENCIAL</h1>
+        <p>${activeFilters.length ? 'Filtros: ' + safeEscape(activeFilters.join(' • ')) : 'Filtros: Todos os escritórios cadastrados'}</p>
+      </div>
+      <div class="print-sheet-meta">
+        <strong>BemaSoft Automação Comercial</strong><br>
+        Emitido em ${hojeBR}
+      </div>
+    </div>
+    ${kpisHtml}
+    ${top3Html}
+    ${bodyHtml}
+  `;
+
+  closeContadoresPrintModal();
+  setTimeout(() => window.print(), 120);
+}
+
+window.openContadoresPrintModal = openContadoresPrintModal;
+window.closeContadoresPrintModal = closeContadoresPrintModal;
+window.resetContadoresPrintFilters = resetContadoresPrintFilters;
+window.updateContadoresPrintPreview = updateContadoresPrintPreview;
+window.executeContadoresPrintReport = executeContadoresPrintReport;
