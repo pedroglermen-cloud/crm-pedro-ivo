@@ -1619,18 +1619,27 @@
 
 <!-- MODAL DE CADASTRO / EDIÇÃO DE VISITA DE PROSPECÇÃO -->
 <div class="modal-backdrop" id="prospeccaoModal">
-  <div class="modal" style="max-width:680px;">
+  <div class="modal" style="max-width:740px;">
     <div class="modal-header">
       <div>
         <h3 id="prospModalTitle" class="modal-title">🚶 Nova Visita de Prospecção</h3>
         <small class="modal-subtitle">Lançamento rápido de campo (data preenchida automaticamente, editável)</small>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccaoModal()">✕</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn btn-success btn-sm" id="btnProspModalWhats" onclick="openProspModalWhatsApp()">💬 WhatsApp</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccaoModal()">✕</button>
+      </div>
     </div>
 
     <form id="prospeccaoForm" onsubmit="saveProspeccao(event)">
       <input type="hidden" id="prospId">
-      <div class="form-section-card" style="margin-bottom:0;">
+      <input type="hidden" id="p_interesse" value="Morno">
+      <input type="hidden" id="p_pdvs" value="">
+      <input type="hidden" id="p_retorno_data" value="">
+
+      <div id="prospDupAlert" class="prosp-dup-alert" style="display:none;"></div>
+
+      <div class="form-section-card">
         <div class="form-section-title">📍 Dados Básicos da Prospecção</div>
         <div class="form-grid">
           <div class="form-group">
@@ -1643,11 +1652,11 @@
           </div>
           <div class="form-group">
             <label>Nome da Empresa *</label>
-            <input type="text" id="p_nome_empresa" required placeholder="Ex: Padaria Central">
+            <input type="text" id="p_nome_empresa" required placeholder="Ex: Padaria Central" oninput="checkProspLiveDuplicate()">
           </div>
           <div class="form-group">
             <label>Telefone *</label>
-            <input type="text" id="p_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+            <input type="text" id="p_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this); checkProspLiveDuplicate()">
           </div>
           <div class="form-group">
             <label>Cidade *</label>
@@ -1663,10 +1672,83 @@
             <label>Endereço</label>
             <input type="text" id="p_endereco" placeholder="Rua, número, bairro...">
           </div>
-          <div class="form-group span-3">
-            <label>Observação</label>
-            <textarea id="p_observacao" rows="3" placeholder="Anotações da visita, sistema atual, interesse demonstrado..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section-card">
+        <div class="form-section-title">🎯 Desfecho &amp; Qualificação BemaSoft</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Resultado da Visita</label>
+            <select id="p_resultado">
+              <option value="Falou com decisor">Falou com decisor</option>
+              <option value="Ausente / Retornar">Ausente / Retornar</option>
+              <option value="Deixou material">Deixou material</option>
+              <option value="Pediu proposta">Pediu proposta</option>
+              <option value="Sem interesse">Sem interesse</option>
+              <option value="Já é cliente">Já é cliente</option>
+            </select>
           </div>
+          <div class="form-group">
+            <label>Segmento</label>
+            <input type="text" id="p_segmento" list="prospSegmentDatalist" placeholder="Ex: Supermercado">
+            <datalist id="prospSegmentDatalist">
+              <option value="Supermercado"></option>
+              <option value="Padaria"></option>
+              <option value="Açougue"></option>
+              <option value="Loja / Varejo"></option>
+              <option value="Auto Peças"></option>
+              <option value="Restaurante"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Sistema Atual / Dor</label>
+            <select id="p_dor">
+              <option value="">Não informado</option>
+              <option value="Sem sistema / Manual">Sem sistema / Manual</option>
+              <option value="Concorrente">Concorrente</option>
+              <option value="Sem TEF">Sem TEF</option>
+              <option value="Fiscal / NFC-e">Fiscal / NFC-e</option>
+            </select>
+          </div>
+
+          <div class="form-group span-2">
+            <label>Temperatura / Interesse</label>
+            <div class="prosp-chip-group" id="pInteresseChips">
+              <button type="button" class="prosp-choice-chip" data-val="Quente" onclick="selectProspInteresse('Quente', this)">🔥 Quente</button>
+              <button type="button" class="prosp-choice-chip active" data-val="Morno" onclick="selectProspInteresse('Morno', this)">🌤️ Morno</button>
+              <button type="button" class="prosp-choice-chip" data-val="Frio" onclick="selectProspInteresse('Frio', this)">❄️ Frio</button>
+              <button type="button" class="prosp-choice-chip" data-val="Nenhum" onclick="selectProspInteresse('Nenhum', this)">⛔ Nenhum</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Porte (PDVs)</label>
+            <div class="prosp-chip-group" id="pPdvsChips">
+              <button type="button" class="prosp-choice-chip" data-val="1-2" onclick="selectProspPdvs('1-2', this)">1–2</button>
+              <button type="button" class="prosp-choice-chip" data-val="3-5" onclick="selectProspPdvs('3-5', this)">3–5</button>
+              <button type="button" class="prosp-choice-chip" data-val="6+" onclick="selectProspPdvs('6+', this)">6+</button>
+            </div>
+          </div>
+
+          <div class="form-group span-3">
+            <label>Próximo Retorno (Atalhos + Data)</label>
+            <div class="prosp-retorno-bar">
+              <button type="button" class="quick-chip" onclick="setProspRetornoDays(1)">+1d</button>
+              <button type="button" class="quick-chip" onclick="setProspRetornoDays(3)">+3d</button>
+              <button type="button" class="quick-chip" onclick="setProspRetornoDays(7)">+7d</button>
+              <button type="button" class="quick-chip" onclick="setProspRetornoDays(15)">+15d</button>
+              <input type="date" id="p_retorno_input" onchange="document.getElementById('p_retorno_data').value = this.value">
+              <button type="button" class="btn btn-outline btn-sm" onclick="setProspRetornoDays(0)">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">📝 Observação Livre</div>
+        <div class="form-group">
+          <textarea id="p_observacao" rows="3" placeholder="Anotações da visita, detalhes do caixa, próximos passos..."></textarea>
         </div>
       </div>
 
