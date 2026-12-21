@@ -1619,19 +1619,21 @@
 
 <!-- MODAL DE CADASTRO / EDIÇÃO DE VISITA DE PROSPECÇÃO -->
 <div class="modal-backdrop" id="prospeccaoModal">
-  <div class="modal" style="max-width:680px;">
+  <div class="modal" style="max-width:720px;">
     <div class="modal-header">
       <div>
         <h3 id="prospModalTitle" class="modal-title">🚶 Nova Visita de Prospecção</h3>
-        <small class="modal-subtitle">Lançamento rápido de campo (data preenchida automaticamente, editável)</small>
+        <small id="prospModalSubtitle" class="modal-subtitle">Registro rápido de campo com data automática, detecção de duplicidade e conversão direta</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccaoModal()">✕</button>
     </div>
 
+    <div class="prosp-dup-banner" id="prospDupWarning"></div>
+
     <form id="prospeccaoForm" onsubmit="saveProspeccao(event)">
       <input type="hidden" id="prospId">
       <div class="form-section-card" style="margin-bottom:0;">
-        <div class="form-section-title">📍 Dados Básicos da Prospecção</div>
+        <div class="form-section-title">📍 Dados da Visita &amp; Contato</div>
         <div class="form-grid">
           <div class="form-group">
             <label>Data da Visita *</label>
@@ -1643,11 +1645,11 @@
           </div>
           <div class="form-group">
             <label>Nome da Empresa *</label>
-            <input type="text" id="p_nome_empresa" required placeholder="Ex: Padaria Central">
+            <input type="text" id="p_nome_empresa" required placeholder="Ex: Padaria Central" oninput="updateProspDupBanner()">
           </div>
           <div class="form-group">
             <label>Telefone *</label>
-            <input type="text" id="p_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+            <input type="text" id="p_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this); updateProspDupBanner()">
           </div>
           <div class="form-group">
             <label>Cidade *</label>
@@ -1666,6 +1668,12 @@
           <div class="form-group span-3">
             <label>Observação</label>
             <textarea id="p_observacao" rows="3" placeholder="Anotações da visita, sistema atual, interesse demonstrado..."></textarea>
+            <div class="prosp-quick-obs-row">
+              <button type="button" class="quick-chip" onclick="fillProspQuickObs('Interesse em PDV/NFC-e')">+ PDV/NFC-e</button>
+              <button type="button" class="quick-chip" onclick="fillProspQuickObs('Pediu proposta')">+ Pediu proposta</button>
+              <button type="button" class="quick-chip" onclick="fillProspQuickObs('Falar com sócio')">+ Falar com sócio</button>
+              <button type="button" class="quick-chip" onclick="fillProspQuickObs('Retornar na próxima semana')">+ Retornar semana que vem</button>
+            </div>
           </div>
         </div>
       </div>
