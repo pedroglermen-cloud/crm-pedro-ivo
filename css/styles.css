@@ -3734,3 +3734,56 @@ body.light-theme .prosp-choice-chip.active {
   width: auto;
   padding: 6px 9px;
 }
+/* ==========================================================================
+   REFINO PROSPECÇÕES, FICHA 360º (MODELO CONTADOR) & CADASTRO DE VISITA
+   ========================================================================== */
+.prosp-dup-banner {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FCD34D;
+}
+body.light-theme .prosp-dup-banner {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+}
+
+.prosp-quick-obs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.p360-modal-shell {
+  max-width: 920px !important;
+  width: 95vw !important;
+  padding: 22px 24px !important;
+}
+.p360-body-wrap {
+  max-height: 78vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.p360-notes-box {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+.p360-lead-inline-info {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
