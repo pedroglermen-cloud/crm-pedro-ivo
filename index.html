@@ -1678,17 +1678,14 @@
     </form>
   </div>
 </div>
-<div class="modal-backdrop" id="prospeccao360Modal" onclick="if(event.target===this)closeProspeccao360Modal()">
-  <div class="modal p360-modal" style="max-width:760px;">
-    <div class="modal-header">
-      <div>
-        <h3 id="p360Title" class="modal-title">📋 Ficha 360º da Prospecção</h3>
-        <small id="p360Subtitle" class="modal-subtitle">Visão completa da visita de campo</small>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccao360Modal()">✕</button>
+
+  <div class="modal-backdrop" id="prospeccao360Modal" onclick="if(event.target===this)closeProspeccao360Modal()">
+  <div class="modal p360-modal-shell">
+    <div class="modal-header p360-modal-header">
+      <h3 id="p360HeaderTitle" class="modal-title">Ficha 360º — PROSPECÇÃO</h3>
+      <div id="p360HeaderActions" class="p360-header-actions"></div>
     </div>
-    <div id="p360Body" class="p360-body"></div>
-    <div id="p360Footer" class="modal-footer-bar" style="justify-content:space-between;"></div>
+    <div id="p360Body" class="p360-body-wrap"></div>
   </div>
 </div>
   
