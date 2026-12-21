@@ -18,60 +18,89 @@
     --bg-deep: #030712;
     --bg-surface: #0A1324;
     --bg-card: #0F1C34;
+    --bg-card-grad: linear-gradient(165deg, rgba(15, 28, 52, 0.96) 0%, rgba(8, 16, 32, 0.98) 100%);
     --bg-input: #060D1A;
+    --bg-header: rgba(6, 13, 26, 0.92);
+    --bg-nav: rgba(6, 13, 26, 0.96);
     --border-subtle: rgba(148, 163, 184, 0.16);
     --border-cyan: rgba(56, 189, 248, 0.42);
     --cyan: #00B4F0;
     --cyan-bright: #38BDF8;
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
+    --label-color: #CBD5E1;
     --success: #10B981;
     --warning: #F59E0B;
     --danger: #EF4444;
     --hot: #F97316;
+    --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  [data-theme="light"] {
+    --bg-deep: #F1F5F9;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-grad: linear-gradient(165deg, #FFFFFF 0%, #F8FAFC 100%);
+    --bg-input: #F8FAFC;
+    --bg-header: rgba(255, 255, 255, 0.94);
+    --bg-nav: rgba(255, 255, 255, 0.96);
+    --border-subtle: rgba(15, 23, 42, 0.12);
+    --border-cyan: rgba(2, 132, 199, 0.35);
+    --cyan: #0284C7;
+    --cyan-bright: #0369A1;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --label-color: #334155;
+    --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.08);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
   body {
     background-color: var(--bg-deep);
     background-image:
-      radial-gradient(circle at 15% 10%, rgba(0, 180, 240, 0.14) 0%, transparent 45%),
-      radial-gradient(circle at 85% 90%, rgba(29, 78, 216, 0.16) 0%, transparent 50%);
+      radial-gradient(circle at 15% 10%, rgba(0, 180, 240, 0.12) 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(29, 78, 216, 0.12) 0%, transparent 50%);
     color: var(--text-primary);
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
     padding-bottom: 84px;
+    transition: background-color 0.2s, color 0.2s;
   }
 
   .app-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(6, 13, 26, 0.92); backdrop-filter: blur(14px);
+    background: var(--bg-header); backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border-cyan);
-    padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .logo-badge {
-    width: 38px; height: 38px; border-radius: 11px;
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
     background: linear-gradient(135deg, #00C6FF, #1D4ED8);
     display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 900; color: #FFF;
-    box-shadow: 0 0 18px rgba(0, 180, 240, 0.45);
+    font-size: 17px; font-weight: 900; color: #FFF;
+    box-shadow: 0 0 16px rgba(0, 180, 240, 0.4);
   }
-  .brand-txt h1 { font-size: 15px; font-weight: 900; letter-spacing: -0.2px; }
-  .brand-txt span { font-size: 11px; color: var(--cyan-bright); font-weight: 700; display: block; }
+  .brand-txt h1 { font-size: 14.5px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap; }
+  .brand-txt span { font-size: 10.5px; color: var(--cyan-bright); font-weight: 700; display: block; }
 
-  .status-pills { display: flex; align-items: center; gap: 6px; }
-  .net-pill {
-    padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-    display: flex; align-items: center; gap: 5px;
+  .status-pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .theme-btn {
+    padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: 800;
+    background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary);
+    cursor: pointer; line-height: 1;
   }
-  .net-pill.online { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
-  .net-pill.offline { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .net-pill {
+    padding: 5px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .net-pill.online { background: rgba(16, 185, 129, 0.16); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .net-pill.offline { background: rgba(245, 158, 11, 0.16); color: #D97706; border: 1px solid rgba(245, 158, 11, 0.4); }
   .sync-pill {
-    padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-    background: rgba(245, 158, 11, 0.2); color: #FDE68A; border: 1px solid #F59E0B;
+    padding: 5px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+    background: rgba(245, 158, 11, 0.2); color: #D97706; border: 1px solid #F59E0B;
     cursor: pointer; display: none;
   }
 
@@ -82,16 +111,16 @@
   }
   .kpi-mini {
     background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 13px;
-    padding: 9px 6px; text-align: center;
+    padding: 9px 6px; text-align: center; box-shadow: var(--shadow-card);
   }
   .kpi-mini small { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; }
   .kpi-mini strong { font-size: 17px; font-weight: 900; color: var(--cyan-bright); display: block; margin-top: 2px; }
 
   .card {
-    background: linear-gradient(165deg, rgba(15, 28, 52, 0.96) 0%, rgba(8, 16, 32, 0.98) 100%);
+    background: var(--bg-card-grad);
     border: 1px solid var(--border-cyan);
     border-radius: 20px; padding: 17px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-card);
   }
   .card-title {
     font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
@@ -102,57 +131,57 @@
     font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
     color: var(--cyan-bright); margin: 14px 0 9px; padding-top: 12px;
     border-top: 1px dashed rgba(56, 189, 248, 0.28);
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
+
+  .collapsible-toggle {
+    width: 100%; background: var(--bg-input); border: 1px dashed var(--border-cyan);
+    color: var(--cyan-bright); border-radius: 11px; padding: 9px 12px;
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; margin: 10px 0 12px;
+  }
+  .collapsible-panel { display: none; margin-bottom: 8px; }
+  .collapsible-panel.open { display: block; }
 
   .form-group { margin-bottom: 12px; }
   .form-row-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
   .form-row-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   label {
-    display: block; font-size: 11.5px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px;
+    display: block; font-size: 11.5px; font-weight: 700; color: var(--label-color); margin-bottom: 5px;
   }
   input, textarea, select {
     width: 100%; background: var(--bg-input); color: var(--text-primary);
     border: 1.5px solid rgba(56, 189, 248, 0.24); border-radius: 12px;
-    padding: 11px 13px; font-size: 14.5px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    padding: 11px 13px; font-size: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
-  input[type="text"], input[type="search"], textarea {
-    text-transform: uppercase;
-  }
+  input.upper, textarea.upper { text-transform: uppercase; }
   input:focus, textarea:focus, select:focus {
     border-color: var(--cyan-bright);
     box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.2);
   }
-  textarea { resize: vertical; min-height: 76px; font-size: 14px; }
+  textarea { resize: vertical; min-height: 76px; font-size: 13.5px; }
 
-  .chip-grid {
-    display: flex; flex-wrap: wrap; gap: 6px;
-  }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip-btn {
     padding: 8px 11px; border-radius: 10px;
-    background: var(--bg-input); border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: var(--bg-input); border: 1.5px solid rgba(148, 163, 184, 0.24);
     color: var(--text-secondary); font-size: 12px; font-weight: 700;
     cursor: pointer; transition: all 0.15s; user-select: none;
   }
   .chip-btn.active {
-    background: rgba(0, 180, 240, 0.2); border-color: var(--cyan-bright); color: #FFF;
-    box-shadow: 0 0 12px rgba(0, 180, 240, 0.28);
+    background: rgba(0, 180, 240, 0.2); border-color: var(--cyan-bright); color: var(--text-primary);
+    box-shadow: 0 0 12px rgba(0, 180, 240, 0.22);
   }
-  .chip-btn.hot.active { background: rgba(249, 115, 22, 0.25); border-color: #FB923C; color: #FFEDD5; }
-  .chip-btn.warm.active { background: rgba(245, 158, 11, 0.25); border-color: #FBBF24; color: #FEF3C7; }
-  .chip-btn.cold.active { background: rgba(56, 189, 248, 0.25); border-color: #38BDF8; color: #E0F2FE; }
-  .chip-btn.none.active { background: rgba(239, 68, 68, 0.22); border-color: #F87171; color: #FEE2E2; }
+  .chip-btn.hot.active { background: rgba(249, 115, 22, 0.25); border-color: #FB923C; color: #F97316; }
+  .chip-btn.warm.active { background: rgba(245, 158, 11, 0.25); border-color: #FBBF24; color: #D97706; }
+  .chip-btn.cold.active { background: rgba(56, 189, 248, 0.25); border-color: #38BDF8; color: #0284C7; }
+  .chip-btn.none.active { background: rgba(239, 68, 68, 0.22); border-color: #F87171; color: #DC2626; }
 
-  .temp-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-  }
-  .temp-grid .chip-btn {
-    text-align: center; padding: 9px 4px; font-size: 11.5px;
-  }
+  .temp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .temp-grid .chip-btn { text-align: center; padding: 9px 4px; font-size: 11.5px; }
 
-  .date-shortcuts {
-    display: flex; gap: 6px; margin-bottom: 7px; flex-wrap: wrap;
-  }
+  .date-shortcuts { display: flex; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
   .date-chip {
     padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 800;
     background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
@@ -161,29 +190,27 @@
   .date-chip:active { background: var(--cyan); color: #FFF; }
 
   .addr-wrap { display: flex; gap: 8px; }
-  .btn-gps, .btn-voice {
-    flex-shrink: 0; padding: 0 13px; border-radius: 12px;
+  .btn-gps, .btn-voice, .btn-cnpj {
+    flex-shrink: 0; padding: 0 12px; border-radius: 12px;
     background: rgba(0, 180, 240, 0.14); border: 1.5px solid var(--border-cyan);
-    color: var(--cyan-bright); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    color: var(--cyan-bright); font-size: 12px; font-weight: 800; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 4px;
   }
-  .btn-gps:active, .btn-voice:active { background: var(--cyan); color: #FFF; }
+  .btn-gps:active, .btn-voice:active, .btn-cnpj:active { background: var(--cyan); color: #FFF; }
   .btn-voice.listening {
-    background: rgba(239, 68, 68, 0.25); border-color: #EF4444; color: #FCA5A5;
+    background: rgba(239, 68, 68, 0.25); border-color: #EF4444; color: #DC2626;
     animation: pulse 1.2s infinite;
   }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
-  .obs-head {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;
-  }
+  .obs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
   .obs-head label { margin-bottom: 0; }
 
   .btn-save {
     width: 100%; height: 52px; margin-top: 8px; border-radius: 14px; border: none;
     background: linear-gradient(135deg, #00C6FF 0%, #0284C7 50%, #1D4ED8 100%);
     color: #FFF; font-size: 15px; font-weight: 900; letter-spacing: 0.5px;
-    cursor: pointer; box-shadow: 0 10px 28px rgba(0, 180, 240, 0.42);
+    cursor: pointer; box-shadow: 0 10px 28px rgba(0, 180, 240, 0.35);
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
   .btn-save:active { transform: scale(0.98); }
@@ -200,47 +227,48 @@
     cursor: pointer;
   }
   .filter-pill.active {
-    background: rgba(0, 180, 240, 0.22); border-color: var(--cyan-bright); color: #FFF;
+    background: rgba(0, 180, 240, 0.22); border-color: var(--cyan-bright); color: var(--text-primary);
   }
 
   .visit-item {
     background: var(--bg-card); border: 1px solid var(--border-subtle);
     border-left: 4px solid var(--cyan); border-radius: 14px;
-    padding: 13px 14px; margin-bottom: 10px;
+    padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow-card);
   }
   .visit-item.pending-sync { border-left-color: var(--warning); }
   .visit-item.converted { border-left-color: var(--success); }
   .visit-item.hot-lead { border-left-color: var(--hot); }
   .visit-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
-  .visit-top h4 { font-size: 14.5px; font-weight: 800; }
+  .visit-top h4 { font-size: 14.5px; font-weight: 800; word-break: break-word; }
   .badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
   .badge {
     padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap;
   }
-  .badge.ok { background: rgba(16, 185, 129, 0.18); color: #34D399; }
-  .badge.queue { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
-  .badge.lead { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
-  .badge.hot { background: rgba(249, 115, 22, 0.22); color: #FDBA74; }
-  .badge.warm { background: rgba(245, 158, 11, 0.22); color: #FDE68A; }
-  .badge.cold { background: rgba(56, 189, 248, 0.2); color: #BAE6FD; }
-  .badge.none { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
-  .badge.ret-late { background: rgba(239, 68, 68, 0.25); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
-  .badge.ret-today { background: rgba(245, 158, 11, 0.25); color: #FDE68A; border: 1px solid rgba(245,158,11,0.45); }
-  .badge.tag { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; }
+  .badge.ok { background: rgba(16, 185, 129, 0.18); color: #10B981; }
+  .badge.queue { background: rgba(245, 158, 11, 0.2); color: #D97706; }
+  .badge.lead { background: rgba(56, 189, 248, 0.2); color: var(--cyan-bright); }
+  .badge.hot { background: rgba(249, 115, 22, 0.22); color: #F97316; }
+  .badge.warm { background: rgba(245, 158, 11, 0.22); color: #D97706; }
+  .badge.cold { background: rgba(56, 189, 248, 0.2); color: #0284C7; }
+  .badge.none { background: rgba(239, 68, 68, 0.2); color: #DC2626; }
+  .badge.ret-late { background: rgba(239, 68, 68, 0.22); color: #DC2626; border: 1px solid rgba(239,68,68,0.45); }
+  .badge.ret-today { background: rgba(245, 158, 11, 0.22); color: #D97706; border: 1px solid rgba(245,158,11,0.45); }
+  .badge.tag { background: rgba(148, 163, 184, 0.16); color: var(--label-color); }
 
-  .visit-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .visit-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; word-break: break-word; }
   .visit-actions { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
   .btn-mini {
     padding: 7px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
     border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-primary);
     cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
   }
-  .btn-mini.whats { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #34D399; }
-  .btn-mini.edit { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #7DD3FC; }
+  .btn-mini.whats { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #10B981; }
+  .btn-mini.edit { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--cyan-bright); }
+  .btn-mini.convert { background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.45); color: #8B5CF6; }
 
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-    background: rgba(6, 13, 26, 0.96); backdrop-filter: blur(16px);
+    background: var(--bg-nav); backdrop-filter: blur(16px);
     border-top: 1px solid var(--border-cyan);
     display: grid; grid-template-columns: repeat(3, 1fr);
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
@@ -256,7 +284,7 @@
   .toast {
     position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 200;
     padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
-    color: #FFF; background: #059669; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    color: #FFF; background: #059669; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     max-width: 92vw; text-align: center; display: none;
   }
   .toast.warn { background: #D97706; }
@@ -268,20 +296,25 @@
   .login-box {
     max-width: 420px; margin: 28px auto;
     background: var(--bg-card); border: 1px solid var(--border-cyan);
-    border-radius: 22px; padding: 26px 22px;
+    border-radius: 22px; padding: 26px 22px; box-shadow: var(--shadow-card);
   }
 
   .offline-banner {
     background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #FDE68A; font-size: 11.5px; font-weight: 600; border-radius: 11px;
+    color: #D97706; font-size: 11.5px; font-weight: 600; border-radius: 11px;
     padding: 9px 12px; margin-bottom: 12px; line-height: 1.45; display: none;
   }
   .info-box {
     background: var(--bg-input); border: 1px solid var(--border-subtle);
     border-radius: 12px; padding: 12px; font-size: 12.5px; color: var(--text-secondary);
-    line-height: 1.6; margin-bottom: 14px;
+    line-height: 1.6; margin-bottom: 12px;
   }
   .info-box strong { color: var(--text-primary); }
+  .diag-box {
+    background: var(--bg-input); border: 1px solid var(--border-cyan);
+    border-radius: 12px; padding: 11px 12px; font-size: 11.5px; color: var(--label-color);
+    line-height: 1.55; margin-top: 12px; display: none; white-space: pre-wrap;
+  }
   code { background: rgba(56,189,248,0.14); color: var(--cyan-bright); padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
 </style>
 </head>
@@ -298,7 +331,8 @@
     </div>
   </div>
   <div class="status-pills">
-    <button type="button" class="sync-pill" id="syncQueueBtn" onclick="syncOfflineQueue(true)">↻ Sincronizar (<span id="queueCount">0</span>)</button>
+    <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar tema">🌗</button>
+    <button type="button" class="sync-pill" id="syncQueueBtn" onclick="syncOfflineQueue(true)">↻ (<span id="queueCount">0</span>)</button>
     <div class="net-pill online" id="netStatusPill">● Online</div>
   </div>
 </header>
@@ -328,14 +362,14 @@
 <!-- APP PRINCIPAL -->
 <div class="container" id="appMain" style="display:none;">
   <div class="offline-banner" id="offlineBanner">
-    📴 <strong>Modo Offline Ativo:</strong> suas visitas estão sendo salvas com segurança no celular e serão sincronizadas automaticamente com o CRM assim que houver internet.
+    📴 <strong>Modo Offline Ativo:</strong> suas visitas e edições estão sendo salvas localmente e serão sincronizadas automaticamente com o CRM assim que houver internet.
   </div>
 
   <div class="kpi-strip">
     <div class="kpi-mini"><small>Hoje</small><strong id="kpiHoje">0</strong></div>
     <div class="kpi-mini"><small>Retornos</small><strong id="kpiRetornos" style="color:#FB923C;">0</strong></div>
     <div class="kpi-mini"><small>Na Fila</small><strong id="kpiFila" style="color:#FBBF24;">0</strong></div>
-    <div class="kpi-mini"><small>Nuvem</small><strong id="kpiTotal" style="color:#34D399;">0</strong></div>
+    <div class="kpi-mini"><small>Nuvem</small><strong id="kpiTotal" style="color:#10B981;">0</strong></div>
   </div>
 
   <!-- ABA 1: NOVA VISITA RÁPIDA -->
@@ -357,32 +391,67 @@
           </div>
           <div class="form-group">
             <label>Cidade *</label>
-            <input type="text" id="v_cidade" required placeholder="Ex: Mineiros" list="cidadesSugestoes">
+            <input type="text" id="v_cidade" class="upper" required placeholder="EX: MINEIROS" list="cidadesSugestoes">
             <datalist id="cidadesSugestoes">
-              <option value="Mineiros">
-              <option value="Jataí">
-              <option value="Santa Rita do Araguaia">
-              <option value="Portelândia">
-              <option value="Chapadão do Céu">
-              <option value="Caiapônia">
-              <option value="Perolândia">
+              <option value="MINEIROS">
+              <option value="JATAÍ">
+              <option value="SANTA RITA DO ARAGUAIA">
+              <option value="PORTELÂNDIA">
+              <option value="CHAPADÃO DO CÉU">
+              <option value="CAIAPÔNIA">
+              <option value="PEROLÂNDIA">
             </datalist>
           </div>
         </div>
 
         <div class="form-group">
           <label>Nome da Empresa *</label>
-          <input type="text" id="v_empresa" required placeholder="Ex: Supermercado Boa Vista" autocomplete="organization">
+          <input type="text" id="v_empresa" class="upper" required placeholder="EX: SUPERMERCADO BOA VISTA" autocomplete="organization">
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
             <label>Contato (Pessoa) *</label>
-            <input type="text" id="v_contato" required placeholder="Ex: João Silva">
+            <input type="text" id="v_contato" class="upper" required placeholder="EX: JOÃO SILVA">
           </div>
           <div class="form-group">
             <label>Telefone / WhatsApp *</label>
             <input type="tel" id="v_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+          </div>
+        </div>
+
+        <!-- DADOS FISCAIS & MIGRAÇÃO (EXPANSÍVEL) -->
+        <button type="button" class="collapsible-toggle" onclick="toggleFiscalPanel()">
+          <span>🏢 Dados Fiscais &amp; Migração BD (Opcional)</span>
+          <span id="fiscalToggleArrow">▼</span>
+        </button>
+        <div class="collapsible-panel" id="fiscalPanel">
+          <div class="form-group">
+            <label>CNPJ (Consulta automática online)</label>
+            <div class="addr-wrap">
+              <input type="text" id="v_cnpj" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)" inputmode="numeric">
+              <button type="button" class="btn-cnpj" id="btnBuscaCnpj" onclick="lookupCNPJ()">🔍 Buscar</button>
+            </div>
+          </div>
+          <div class="form-row-equal">
+            <div class="form-group">
+              <label>CPF / Representante</label>
+              <input type="text" id="v_cpf_rep" class="upper" placeholder="CPF OU RESPONSÁVEL">
+            </div>
+            <div class="form-group">
+              <label>Sistema Atual (Migração)</label>
+              <input type="text" id="v_sistema_atual" class="upper" placeholder="EX: SYGMA, LINX, EXCEL">
+            </div>
+          </div>
+          <div class="form-row-equal">
+            <div class="form-group">
+              <label>CNAE Principal</label>
+              <input type="text" id="v_cnae" class="upper" placeholder="EX: 4711-3/02">
+            </div>
+            <div class="form-group">
+              <label>Inscrição Estadual (IE)</label>
+              <input type="text" id="v_ie" class="upper" placeholder="EX: ISENTO OU Nº IE">
+            </div>
           </div>
         </div>
 
@@ -419,17 +488,16 @@
         <div class="form-group">
           <label>Endereço / Ponto de Referência</label>
           <div class="addr-wrap">
-            <input type="text" id="v_endereco" placeholder="Rua, número, bairro...">
+            <input type="text" id="v_endereco" class="upper" placeholder="RUA, NÚMERO, BAIRRO...">
             <button type="button" class="btn-gps" id="btnGps" onclick="fillCurrentLocation()" title="Capturar localização atual">📍 GPS</button>
           </div>
         </div>
 
-        <!-- QUALIFICAÇÃO COMERCIAL (4, 5, 6 e 7) -->
-        <div class="section-divider">🎯 Qualificação &amp; Retorno</div>
+        <!-- QUALIFICAÇÃO COMERCIAL -->
+        <div class="section-divider"><span>🎯 Qualificação &amp; Retorno</span></div>
 
-        <!-- 4. RESULTADO DA VISITA -->
         <div class="form-group">
-          <label>4. Resultado da Visita *</label>
+          <label>Resultado da Visita *</label>
           <select id="v_resultado" required>
             <option value="Falou com decisor">Falou com decisor</option>
             <option value="Ausente / Retornar">Ausente / Retornar</option>
@@ -440,9 +508,8 @@
           </select>
         </div>
 
-        <!-- 5. INTERESSE DO CLIENTE -->
         <div class="form-group">
-          <label>5. Interesse do Cliente</label>
+          <label>Interesse do Cliente</label>
           <input type="hidden" id="v_interesse" value="Morno">
           <div class="temp-grid" id="interesseChips">
             <button type="button" class="chip-btn hot" data-val="Quente" onclick="selectInteresse('Quente')">🔥 Quente</button>
@@ -452,9 +519,8 @@
           </div>
         </div>
 
-        <!-- 6. PRÓXIMA AÇÃO -->
         <div class="form-group">
-          <label>6. Próxima Ação</label>
+          <label>Próxima Ação</label>
           <div class="chip-grid" id="acaoChips" style="margin-bottom:7px;">
             <button type="button" class="chip-btn" data-val="Enviar WhatsApp" onclick="selectAcao('Enviar WhatsApp')">💬 WhatsApp</button>
             <button type="button" class="chip-btn" data-val="Ligar" onclick="selectAcao('Ligar')">📞 Ligar</button>
@@ -463,12 +529,11 @@
             <button type="button" class="chip-btn" data-val="Visitar novamente" onclick="selectAcao('Visitar novamente')">🚶 Revisitar</button>
             <button type="button" class="chip-btn" data-val="Converter em Lead" onclick="selectAcao('Converter em Lead')">🚀 Virar Lead</button>
           </div>
-          <input type="text" id="v_proxima_acao" placeholder="Ou descreva a próxima ação...">
+          <input type="text" id="v_proxima_acao" class="upper" placeholder="OU DESCREVA A PRÓXIMA AÇÃO...">
         </div>
 
-        <!-- 7. AGENDAMENTO DE RETORNO -->
         <div class="form-group">
-          <label>7. Agendamento de Retorno (Data e Hora opcional)</label>
+          <label>Agendamento de Retorno (Data e Hora opcional)</label>
           <div class="date-shortcuts">
             <button type="button" class="date-chip" onclick="setRetornoDays(1)">+1 dia</button>
             <button type="button" class="date-chip" onclick="setRetornoDays(3)">+3 dias</button>
@@ -487,7 +552,7 @@
             <label>Observação da Visita</label>
             <button type="button" class="btn-mini" id="btnVoiceObs" onclick="toggleVoiceDictation()">🎙️ Ditar</button>
           </div>
-          <textarea id="v_obs" placeholder="Sistema atual, interesse em TEF, objeções, detalhes..."></textarea>
+          <textarea id="v_obs" class="upper" placeholder="SISTEMA ATUAL, INTERESSE EM TEF, OBJEÇÕES, DETALHES..."></textarea>
         </div>
 
         <button type="submit" class="btn-save" id="btnSaveVisit">✅ SALVAR PROSPECÇÃO</button>
@@ -511,23 +576,27 @@
     <div id="visitsListContainer"></div>
   </section>
 
-  <!-- ABA 3: CONTA & SINCRONIZAÇÃO -->
+  <!-- ABA 3: CONTA, TEMA & DIAGNÓSTICO -->
   <section id="tab-conta" class="view">
     <div class="card">
-      <div class="card-title"><span>⚙️ Status, Offline &amp; Conta</span></div>
+      <div class="card-title"><span>⚙️ Status, Offline &amp; Diagnóstico</span></div>
       <div class="info-box">
         <strong>Usuário:</strong> <span id="accEmail">—</span><br>
-        <strong>Cidade Padrão:</strong> <span id="accLastCity" style="color:var(--cyan-bright);">Mineiros</span><br>
-        <strong>Visitas na Fila Offline:</strong> <span id="accQueueCount" style="color:#FBBF24;font-weight:800;">0</span><br>
+        <strong>Cidade Padrão:</strong> <span id="accLastCity" style="color:var(--cyan-bright);">MINEIROS</span><br>
+        <strong>Visitas/Edições na Fila:</strong> <span id="accQueueCount" style="color:#D97706;font-weight:800;">0</span><br>
         <strong>Última Sincronização:</strong> <span id="accLastSync">—</span><br>
-        <strong>Integração:</strong> Tabelas <code>prospeccoes</code> e <code>contadores</code> (CRM Pedro Ivo).
+        <strong>Integração:</strong> Tabelas <code>prospeccoes</code>, <code>contadores</code> e <code>leads</code>.
       </div>
 
       <div style="display:flex;flex-direction:column;gap:9px;">
         <button type="button" class="btn-save" style="height:46px;font-size:14px;" onclick="syncOfflineQueue(true)">🔄 Sincronizar Agora com CRM</button>
+        <button type="button" class="btn-mini" style="justify-content:center;padding:11px;" onclick="runDiagnostics()">🩺 Testar RLS &amp; Schema Supabase</button>
+        <button type="button" class="btn-mini" style="justify-content:center;padding:11px;" onclick="toggleTheme()">🌗 Alternar Tema Claro / Escuro</button>
         <button type="button" class="btn-mini" style="justify-content:center;padding:11px;" onclick="exportOfflineBackup()">💾 Exportar Backup / Fila (.JSON)</button>
-        <button type="button" class="btn-mini" style="justify-content:center;padding:11px;color:#FCA5A5;border-color:rgba(239,68,68,0.4);" onclick="handleMobileLogout()">🚪 Sair da Conta</button>
+        <button type="button" class="btn-mini" style="justify-content:center;padding:11px;color:#DC2626;border-color:rgba(239,68,68,0.4);" onclick="handleMobileLogout()">🚪 Sair da Conta</button>
       </div>
+
+      <div class="diag-box" id="diagOutput"></div>
     </div>
   </section>
 </div>
@@ -556,7 +625,8 @@ const KEYS = {
   USER_CACHE: 'bema_cached_user',
   LAST_CITY: 'bema_last_city',
   LAST_SYNC: 'bema_last_sync',
-  EXTENDED_COLS: 'bema_prosp_ext_cols_ok'
+  EXTENDED_COLS: 'bema_prosp_ext_cols_ok',
+  THEME: 'bema_app_theme'
 };
 
 let sb = null;
@@ -565,6 +635,15 @@ let cloudVisits = [];
 let cloudContadores = [];
 let activeListFilter = 'all';
 let voiceRecognition = null;
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function todayStr() { return new Date().toISOString().split('T')[0]; }
 function fmtBR(iso) {
@@ -583,7 +662,30 @@ function showToast(msg, type = 'ok') {
   el.className = 'toast ' + (type === 'warn' ? 'warn' : type === 'err' ? 'err' : '');
   el.style.display = 'block';
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
+  window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+}
+
+function applyTheme(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(KEYS.THEME, t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#F1F5F9' : '#030712');
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = t === 'light' ? '🌙' : '☀️';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+function toggleFiscalPanel(forceOpen = null) {
+  const p = document.getElementById('fiscalPanel');
+  const arrow = document.getElementById('fiscalToggleArrow');
+  if (!p) return;
+  const open = forceOpen !== null ? forceOpen : !p.classList.contains('open');
+  p.classList.toggle('open', open);
+  if (arrow) arrow.textContent = open ? '▲' : '▼';
 }
 
 function maskPhone(el) {
@@ -591,6 +693,64 @@ function maskPhone(el) {
   if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
   else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
   else el.value = v;
+}
+
+function maskCnpj(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 14);
+  v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+  v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+  v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+  v = v.replace(/(\d{4})(\d)/, '$1-$2');
+  el.value = v;
+}
+
+async function lookupCNPJ() {
+  const raw = document.getElementById('v_cnpj').value.replace(/\D/g, '');
+  if (raw.length !== 14) {
+    showToast('Digite um CNPJ válido com 14 dígitos.', 'warn');
+    return;
+  }
+  if (!navigator.onLine) {
+    showToast('Sem internet para consultar CNPJ agora.', 'warn');
+    return;
+  }
+  const btn = document.getElementById('btnBuscaCnpj');
+  btn.textContent = '⏳...';
+  btn.disabled = true;
+  try {
+    let data = null;
+    try {
+      const r1 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
+      if (r1.ok) data = await r1.json();
+    } catch (_) {}
+
+    if (data) {
+      if (data.nome_fantasia || data.razao_social) {
+        document.getElementById('v_empresa').value = (data.nome_fantasia || data.razao_social).toUpperCase();
+      }
+      if (data.municipio) document.getElementById('v_cidade').value = String(data.municipio).toUpperCase();
+      if (data.cnae_fiscal) {
+        document.getElementById('v_cnae').value = `${data.cnae_fiscal} ${data.cnae_fiscal_descricao || ''}`.trim().toUpperCase().slice(0, 80);
+      }
+      const end = [data.logradouro, data.numero, data.bairro].filter(Boolean).join(', ');
+      if (end && !document.getElementById('v_endereco').value) {
+        document.getElementById('v_endereco').value = end.toUpperCase();
+      }
+      if (data.ddd_telefone_1 && !document.getElementById('v_telefone').value) {
+        const telEl = document.getElementById('v_telefone');
+        telEl.value = data.ddd_telefone_1;
+        maskPhone(telEl);
+      }
+      showToast('✅ Dados do CNPJ preenchidos!', 'ok');
+    } else {
+      showToast('CNPJ não encontrado na BrasilAPI.', 'warn');
+    }
+  } catch (_) {
+    showToast('Falha ao consultar CNPJ.', 'err');
+  } finally {
+    btn.textContent = '🔍 Buscar';
+    btn.disabled = false;
+  }
 }
 
 /* ====== QUALIFICAÇÃO CHIPS ====== */
@@ -602,7 +762,7 @@ function selectInteresse(val) {
 }
 
 function selectAcao(val) {
-  document.getElementById('v_proxima_acao').value = val;
+  document.getElementById('v_proxima_acao').value = val.toUpperCase();
   document.querySelectorAll('#acaoChips .chip-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.val === val);
   });
@@ -646,9 +806,7 @@ function toggleVoiceDictation() {
     const obs = document.getElementById('v_obs');
     obs.value = ((obs.value ? obs.value + ' ' : '') + transcript).toUpperCase();
   };
-  voiceRecognition.onerror = () => {
-    showToast('Não foi possível captar o áudio.', 'warn');
-  };
+  voiceRecognition.onerror = () => showToast('Não foi possível captar o áudio.', 'warn');
   voiceRecognition.onend = () => {
     voiceRecognition = null;
     btn.classList.remove('listening');
@@ -685,9 +843,10 @@ function setOfflineQueue(arr) {
 function parseMetaFromObs(obs) {
   if (!obs) return { obsLimpa: '', meta: {} };
   const idx = obs.indexOf('\n[META:');
-  if (idx === -1) return { obsLimpa: obs, meta: {} };
-  const obsLimpa = obs.slice(0, idx).trim();
-  const raw = obs.slice(idx + 7).trim();
+  const idxStart = idx !== -1 ? idx : (obs.startsWith('[META:') ? 0 : -1);
+  if (idxStart === -1) return { obsLimpa: obs, meta: {} };
+  const obsLimpa = idxStart === 0 ? '' : obs.slice(0, idxStart).trim();
+  const raw = obs.slice(idxStart === 0 ? 6 : idxStart + 7).trim();
   const endIdx = raw.lastIndexOf(']');
   const jsonStr = endIdx >= 0 ? raw.slice(0, endIdx) : raw;
   try {
@@ -708,7 +867,7 @@ function buildCombinedObs(obsText, metaObj) {
 }
 
 function getMergedVisits() {
-  const q = getOfflineQueue().map(item => ({ ...item, _isQueue: true }));
+  const q = getOfflineQueue().filter(x => x._op !== 'update' && x._op !== 'convert_lead').map(item => ({ ...item, _isQueue: true }));
   const queueIds = new Set(q.map(x => x._clientId).filter(Boolean));
   const cloud = cloudVisits.filter(v => {
     const p = parseMetaFromObs(v.observacao);
@@ -757,18 +916,18 @@ function initClient() {
 }
 
 async function bootApp() {
+  applyTheme(localStorage.getItem(KEYS.THEME) || 'dark');
   window.addEventListener('online', updateNetworkUI);
   window.addEventListener('offline', updateNetworkUI);
   updateNetworkUI();
 
-  const lastCity = localStorage.getItem(KEYS.LAST_CITY) || 'Mineiros';
+  const lastCity = (localStorage.getItem(KEYS.LAST_CITY) || 'MINEIROS').toUpperCase();
   document.getElementById('v_data').value = todayStr();
   document.getElementById('v_cidade').value = lastCity;
   document.getElementById('todayLabel').textContent = fmtBR(todayStr());
   document.getElementById('accLastCity').textContent = lastCity;
 
   if (!initClient()) {
-    // Mesmo sem SDK online, tenta abrir com usuário em cache
     const cachedUser = getCachedUser();
     if (cachedUser) {
       user = cachedUser;
@@ -790,7 +949,6 @@ async function bootApp() {
     }
   } catch (_) {}
 
-  // Fallback offline: se o celular já logou antes, permite registrar visitas offline
   const cachedUser = getCachedUser();
   if (!navigator.onLine && cachedUser) {
     user = cachedUser;
@@ -834,7 +992,6 @@ async function enterAuthenticatedApp(offlineOnly) {
   document.getElementById('bottomNav').style.display = 'grid';
   document.getElementById('accEmail').textContent = user.email || '—';
 
-  // Carrega caches locais IMEDIATAMENTE (garante tela pronta mesmo offline)
   loadContadoresFromCache();
   try { cloudVisits = JSON.parse(localStorage.getItem(KEYS.CACHE_VISITS) || '[]'); } catch (_) {}
   refreshCounters();
@@ -885,8 +1042,8 @@ function fillCurrentLocation() {
             const a = geo.address || {};
             const rua = [a.road, a.house_number, a.suburb || a.neighbourhood].filter(Boolean).join(', ');
             const cid = a.city || a.town || a.village || a.municipality;
-            if (rua) addrText = `${rua} (GPS: ${lat}, ${lon})`;
-            if (cid) document.getElementById('v_cidade').value = cid;
+            if (rua) addrText = `${rua.toUpperCase()} (GPS: ${lat}, ${lon})`;
+            if (cid) document.getElementById('v_cidade').value = String(cid).toUpperCase();
           }
         } catch (_) {}
       }
@@ -902,13 +1059,15 @@ function fillCurrentLocation() {
   );
 }
 
-/* ====== CONTADORES COM CACHE OFFLINE REAL ====== */
+/* ====== CONTADORES (XSS SAFE) ====== */
 function renderContadoresSelect() {
   const sel = document.getElementById('v_contador_id');
   if (!sel) return;
   const current = sel.value;
   sel.innerHTML = '<option value="">Nenhum / Prospecção Direta</option>' +
-    cloudContadores.map(c => `<option value="${c.id}">🧮 ${c.escritorio} (${c.contador_nome})</option>`).join('');
+    cloudContadores.map(c =>
+      `<option value="${escapeHTML(c.id)}">🧮 ${escapeHTML(c.escritorio)} (${escapeHTML(c.contador_nome)})</option>`
+    ).join('');
   if (current) sel.value = current;
 }
 
@@ -937,15 +1096,33 @@ async function loadCloudContadores() {
   }
 }
 
-/* ====== INSERÇÃO INTELIGENTE (COMPATÍVEL COM OU SEM NOVAS COLUNAS NO SUPABASE) ====== */
+/* ====== INSERÇÃO / EDIÇÃO INTELIGENTE COM PRESERVAÇÃO DE CID ====== */
+function buildMetaObject(fullRecord, existingCid = null) {
+  return {
+    cid: existingCid || fullRecord._clientId || null,
+    res: fullRecord.resultado_visita,
+    int: fullRecord.interesse,
+    acao: fullRecord.proxima_acao,
+    ret: fullRecord.retorno_data,
+    hora: fullRecord.retorno_hora,
+    seg: fullRecord.segmento,
+    pdv: fullRecord.pdvs,
+    cnpj: fullRecord.cnpj,
+    cpf: fullRecord.cpf_representante,
+    cnae: fullRecord.cnae,
+    ie: fullRecord.ie,
+    sis: fullRecord.sistema_atual
+  };
+}
+
 async function insertProspeccaoSmart(fullRecord) {
   const extColsOk = localStorage.getItem(KEYS.EXTENDED_COLS);
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
-    _clientId, _localId, _isQueue, ...basePayload
+    cnpj, cpf_representante, cnae, ie, sistema_atual,
+    _clientId, _localId, _isQueue, _op, id, ...basePayload
   } = fullRecord;
 
-  // Tenta inserir com as novas colunas se ainda não foi descartado
   if (extColsOk !== '0') {
     const extPayload = {
       ...basePayload,
@@ -953,14 +1130,18 @@ async function insertProspeccaoSmart(fullRecord) {
       retorno_data: retorno_data || null,
       retorno_hora: retorno_hora || null,
       segmento: segmento || null,
-      pdvs: pdvs || null
+      pdvs: pdvs || null,
+      cnpj: cnpj || null,
+      cpf_representante: cpf_representante || null,
+      cnae: cnae || null,
+      ie: ie || null,
+      sistema_atual: sistema_atual || null
     };
     const { error } = await sb.from('prospeccoes').insert(extPayload);
     if (!error) {
       localStorage.setItem(KEYS.EXTENDED_COLS, '1');
       return { ok: true };
     }
-    // Se erro for coluna inexistente no Supabase, faz fallback seguro salvando os campos na observacao
     const msg = String(error.message || '').toLowerCase();
     if (msg.includes('column') || msg.includes('schema cache') || error.code === 'PGRST204') {
       localStorage.setItem(KEYS.EXTENDED_COLS, '0');
@@ -969,16 +1150,8 @@ async function insertProspeccaoSmart(fullRecord) {
     }
   }
 
-  const fallbackObs = buildCombinedObs(parseMetaFromObs(basePayload.observacao).obsLimpa, {
-    cid: _clientId,
-    res: resultado_visita,
-    int: interesse,
-    acao: proxima_acao,
-    ret: retorno_data,
-    hora: retorno_hora,
-    seg: segmento,
-    pdv: pdvs
-  });
+  const obsLimpa = parseMetaFromObs(basePayload.observacao).obsLimpa;
+  const fallbackObs = buildCombinedObs(obsLimpa, buildMetaObject(fullRecord, _clientId));
   const { error: fbErr } = await sb.from('prospeccoes').insert({ ...basePayload, observacao: fallbackObs });
   return { ok: !fbErr, error: fbErr };
 }
@@ -987,8 +1160,14 @@ async function updateProspeccaoSmart(id, fullRecord) {
   const extColsOk = localStorage.getItem(KEYS.EXTENDED_COLS);
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
-    _clientId, _localId, _isQueue, user_id, ...basePayload
+    cnpj, cpf_representante, cnae, ie, sistema_atual,
+    _clientId, _localId, _isQueue, _op, user_id, ...basePayload
   } = fullRecord;
+
+  // Preserva o cid existente no registro da nuvem para não quebrar sincronização/deduplicação
+  const existingRow = cloudVisits.find(v => Number(v.id) === Number(id));
+  const existingCid = existingRow ? parseMetaFromObs(existingRow.observacao).meta?.cid : null;
+  const preservedCid = existingCid || _clientId || null;
 
   if (extColsOk !== '0') {
     const extPayload = {
@@ -997,7 +1176,12 @@ async function updateProspeccaoSmart(id, fullRecord) {
       retorno_data: retorno_data || null,
       retorno_hora: retorno_hora || null,
       segmento: segmento || null,
-      pdvs: pdvs || null
+      pdvs: pdvs || null,
+      cnpj: cnpj || null,
+      cpf_representante: cpf_representante || null,
+      cnae: cnae || null,
+      ie: ie || null,
+      sistema_atual: sistema_atual || null
     };
     const { error } = await sb.from('prospeccoes').update(extPayload).eq('id', Number(id));
     if (!error) return { ok: true };
@@ -1009,17 +1193,27 @@ async function updateProspeccaoSmart(id, fullRecord) {
     }
   }
 
-  const fallbackObs = buildCombinedObs(parseMetaFromObs(basePayload.observacao).obsLimpa, {
-    res: resultado_visita,
-    int: interesse,
-    acao: proxima_acao,
-    ret: retorno_data,
-    hora: retorno_hora,
-    seg: segmento,
-    pdv: pdvs
-  });
+  const obsLimpa = parseMetaFromObs(basePayload.observacao).obsLimpa;
+  const fallbackObs = buildCombinedObs(obsLimpa, buildMetaObject(fullRecord, preservedCid));
   const { error: fbErr } = await sb.from('prospeccoes').update({ ...basePayload, observacao: fallbackObs }).eq('id', Number(id));
   return { ok: !fbErr, error: fbErr };
+}
+
+function applyOptimisticCloudUpdate(id, record) {
+  const idx = cloudVisits.findIndex(v => Number(v.id) === Number(id));
+  if (idx !== -1) {
+    const existingCid = parseMetaFromObs(cloudVisits[idx].observacao).meta?.cid || record._clientId;
+    const obsLimpa = parseMetaFromObs(record.observacao).obsLimpa;
+    const combinedObs = buildCombinedObs(obsLimpa, buildMetaObject(record, existingCid));
+    cloudVisits[idx] = {
+      ...cloudVisits[idx],
+      ...record,
+      id: Number(id),
+      observacao: combinedObs,
+      _pendingEdit: true
+    };
+    localStorage.setItem(KEYS.CACHE_VISITS, JSON.stringify(cloudVisits));
+  }
 }
 
 /* ====== SALVAR VISITA ====== */
@@ -1046,7 +1240,6 @@ async function saveQuickVisit(e) {
     contador_id: Number(document.getElementById('v_contador_id').value) || null,
     endereco: document.getElementById('v_endereco').value.trim().toUpperCase() || null,
     observacao: document.getElementById('v_obs').value.trim().toUpperCase() || null,
-    // Novos campos 4, 5, 6, 7 + extras
     resultado_visita: document.getElementById('v_resultado').value,
     interesse: document.getElementById('v_interesse').value,
     proxima_acao: document.getElementById('v_proxima_acao').value.trim().toUpperCase() || null,
@@ -1054,13 +1247,18 @@ async function saveQuickVisit(e) {
     retorno_hora: document.getElementById('v_retorno_hora').value || null,
     segmento: document.getElementById('v_segmento').value || null,
     pdvs: document.getElementById('v_pdvs').value || null,
+    cnpj: document.getElementById('v_cnpj').value.trim() || null,
+    cpf_representante: document.getElementById('v_cpf_rep').value.trim().toUpperCase() || null,
+    cnae: document.getElementById('v_cnae').value.trim().toUpperCase() || null,
+    ie: document.getElementById('v_ie').value.trim().toUpperCase() || null,
+    sistema_atual: document.getElementById('v_sistema_atual').value.trim().toUpperCase() || null,
     _clientId: clientId
   };
 
-  // Caso edição de item que ainda está na fila offline
+  // Edição de item na fila offline
   if (editLocalId) {
     const q = getOfflineQueue().map(item =>
-      String(item._localId) === String(editLocalId) ? { ...record, _localId: Number(editLocalId) } : item
+      String(item._localId) === String(editLocalId) ? { ...record, _localId: Number(editLocalId), _clientId: item._clientId || clientId } : item
     );
     setOfflineQueue(q);
     showToast('✅ Visita da fila offline atualizada!', 'ok');
@@ -1070,18 +1268,24 @@ async function saveQuickVisit(e) {
     return;
   }
 
-  // Caso edição de item já salvo na nuvem
+  // Edição de item já sincronizado na nuvem (com fila offline + cache otimista)
   if (editCloudId) {
+    let synced = false;
     if (navigator.onLine && sb) {
       const res = await updateProspeccaoSmart(editCloudId, record);
       if (res.ok) {
+        synced = true;
         showToast('✅ Visita atualizada no CRM!', 'ok');
         await loadCloudVisits();
-      } else {
-        showToast('Erro ao atualizar na nuvem. Verifique a conexão.', 'err');
       }
-    } else {
-      showToast('Conecte-se à internet para editar uma visita já sincronizada.', 'warn');
+    }
+    if (!synced) {
+      applyOptimisticCloudUpdate(editCloudId, record);
+      const q = getOfflineQueue().filter(x => !(x._op === 'update' && Number(x.id) === Number(editCloudId)));
+      q.push({ ...record, _op: 'update', id: Number(editCloudId), _localId: Date.now() });
+      setOfflineQueue(q);
+      showToast('📴 Edição salva localmente! Será enviada ao CRM quando voltar a internet.', 'warn');
+      renderVisitsList();
     }
     resetForm();
     btn.disabled = false;
@@ -1097,7 +1301,7 @@ async function saveQuickVisit(e) {
 
   if (!savedToCloud) {
     const q = getOfflineQueue();
-    q.unshift({ ...record, _localId: Date.now() });
+    q.unshift({ ...record, _op: 'insert', _localId: Date.now() });
     setOfflineQueue(q);
     showToast('📴 Salvo no celular (fila offline)! Sincroniza automático quando houver internet.', 'warn');
   } else {
@@ -1118,30 +1322,19 @@ function resetForm() {
   document.getElementById('btnSaveVisit').textContent = '✅ SALVAR PROSPECÇÃO';
   document.getElementById('btnCancelEdit').style.display = 'none';
 
-  document.getElementById('v_empresa').value = '';
-  document.getElementById('v_contato').value = '';
-  document.getElementById('v_telefone').value = '';
-  document.getElementById('v_contador_id').value = '';
-  document.getElementById('v_endereco').value = '';
-  document.getElementById('v_obs').value = '';
-  document.getElementById('v_segmento').value = '';
-  document.getElementById('v_pdvs').value = '';
+  ['v_empresa','v_contato','v_telefone','v_contador_id','v_endereco','v_obs','v_segmento','v_pdvs','v_proxima_acao','v_retorno_data','v_retorno_hora','v_cnpj','v_cpf_rep','v_cnae','v_ie','v_sistema_atual']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('v_resultado').value = 'Falou com decisor';
-  document.getElementById('v_proxima_acao').value = '';
-  document.getElementById('v_retorno_data').value = '';
-  document.getElementById('v_retorno_hora').value = '';
   document.getElementById('v_data').value = todayStr();
   selectInteresse('Morno');
   document.querySelectorAll('#acaoChips .chip-btn').forEach(b => b.classList.remove('active'));
+  toggleFiscalPanel(false);
 }
 
 function editVisit(id, isQueue) {
-  let v = null;
-  if (isQueue) {
-    v = getOfflineQueue().find(x => String(x._localId) === String(id));
-  } else {
-    v = cloudVisits.find(x => String(x.id) === String(id));
-  }
+  const v = isQueue
+    ? getOfflineQueue().find(x => String(x._localId) === String(id))
+    : cloudVisits.find(x => String(x.id) === String(id));
   if (!v) return;
   const f = getVisitFields(v);
 
@@ -1152,23 +1345,68 @@ function editVisit(id, isQueue) {
   document.getElementById('btnCancelEdit').style.display = 'inline-flex';
 
   document.getElementById('v_data').value = v.data_visita || todayStr();
-  document.getElementById('v_cidade').value = v.cidade || '';
-  document.getElementById('v_empresa').value = v.nome_empresa || '';
-  document.getElementById('v_contato').value = v.contato || '';
+  document.getElementById('v_cidade').value = (v.cidade || '').toUpperCase();
+  document.getElementById('v_empresa').value = (v.nome_empresa || '').toUpperCase();
+  document.getElementById('v_contato').value = (v.contato || '').toUpperCase();
   document.getElementById('v_telefone').value = v.telefone || '';
   document.getElementById('v_contador_id').value = v.contador_id || '';
-  document.getElementById('v_endereco').value = v.endereco || '';
-  document.getElementById('v_obs').value = f.obsLimpa || '';
+  document.getElementById('v_endereco').value = (v.endereco || '').toUpperCase();
+  document.getElementById('v_obs').value = (f.obsLimpa || '').toUpperCase();
   document.getElementById('v_segmento').value = f.segmento || '';
   document.getElementById('v_pdvs').value = f.pdvs || '';
   document.getElementById('v_resultado').value = f.resultado || 'Falou com decisor';
-  document.getElementById('v_proxima_acao').value = f.proxima_acao || '';
+  document.getElementById('v_proxima_acao').value = (f.proxima_acao || '').toUpperCase();
   document.getElementById('v_retorno_data').value = f.retorno_data || '';
   document.getElementById('v_retorno_hora').value = f.retorno_hora || '';
-  selectInteresse(f.interesse || 'Morno');
+  document.getElementById('v_cnpj').value = f.cnpj || '';
+  document.getElementById('v_cpf_rep').value = f.cpf_representante || '';
+  document.getElementById('v_cnae').value = f.cnae || '';
+  document.getElementById('v_ie').value = f.ie || '';
+  document.getElementById('v_sistema_atual').value = f.sistema_atual || '';
+  if (f.cnpj || f.cpf_representante || f.cnae || f.ie || f.sistema_atual) toggleFiscalPanel(true);
 
+  selectInteresse(f.interesse || 'Morno');
   switchMobileTab('nova', document.getElementById('navTabNova'));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ====== CONVERTER EM LEAD ====== */
+async function convertToLead(prospId) {
+  const v = cloudVisits.find(x => Number(x.id) === Number(prospId));
+  if (!v) return;
+  if (v.convertido_lead_id) {
+    showToast(`Esta prospecção já é o Lead #${v.convertido_lead_id}.`, 'warn');
+    return;
+  }
+  if (!navigator.onLine || !sb || !user) {
+    showToast('Conecte-se à internet para converter em Lead no CRM.', 'warn');
+    return;
+  }
+  if (!confirm(`Converter "${v.nome_empresa}" em Lead no CRM?`)) return;
+
+  const f = getVisitFields(v);
+  const leadPayload = {
+    user_id: user.id,
+    empresa: v.nome_empresa,
+    contato: v.contato,
+    telefone: v.telefone,
+    cidade: v.cidade,
+    endereco: v.endereco || null,
+    contador_id: v.contador_id || null,
+    cnpj: f.cnpj || null,
+    status: 'PROSPECCAO',
+    observacoes: f.obsLimpa || `Convertido via app mobile em ${fmtBR(todayStr())}.`
+  };
+
+  const { data: leadData, error: leadErr } = await sb.from('leads').insert(leadPayload).select('id').single();
+  if (leadErr) {
+    showToast('Erro ao criar Lead: ' + (leadErr.message || 'verifique RLS/colunas.'), 'err');
+    return;
+  }
+
+  await sb.from('prospeccoes').update({ convertido_lead_id: leadData.id }).eq('id', Number(prospId));
+  showToast(`🚀 Convertido em Lead #${leadData.id}!`, 'ok');
+  await loadCloudVisits();
 }
 
 /* ====== SINCRONIZAÇÃO OFFLINE ====== */
@@ -1186,17 +1424,23 @@ async function syncOfflineQueue(showFeedback = false) {
   const remaining = [];
   let syncedCount = 0;
   for (const item of q) {
-    const payload = { ...item, user_id: user.id };
-    const res = await insertProspeccaoSmart(payload);
-    if (res.ok) syncedCount++;
-    else remaining.push(item);
+    if (item._op === 'update' && item.id) {
+      const res = await updateProspeccaoSmart(item.id, item);
+      if (res.ok) syncedCount++;
+      else remaining.push(item);
+    } else {
+      const payload = { ...item, user_id: user.id };
+      const res = await insertProspeccaoSmart(payload);
+      if (res.ok) syncedCount++;
+      else remaining.push(item);
+    }
   }
   setOfflineQueue(remaining);
 
   if (syncedCount > 0) {
     const nowStr = new Date().toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
     localStorage.setItem(KEYS.LAST_SYNC, nowStr);
-    showToast(`☁️ ${syncedCount} visita(s) sincronizada(s) com o CRM!`, 'ok');
+    showToast(`☁️ ${syncedCount} operação(ões) sincronizada(s) com o CRM!`, 'ok');
     await loadCloudVisits();
   } else if (showFeedback) {
     showToast('Não foi possível sincronizar agora. Tente novamente.', 'warn');
@@ -1215,7 +1459,7 @@ async function loadCloudVisits() {
     .select('*')
     .order('data_visita', { ascending: false })
     .order('id', { ascending: false })
-    .limit(80);
+    .limit(100);
 
   if (!error && data) {
     cloudVisits = data;
@@ -1238,14 +1482,19 @@ function getVisitFields(v) {
     retorno_data: v.retorno_data || m.ret || '',
     retorno_hora: v.retorno_hora || m.hora || '',
     segmento: v.segmento || m.seg || '',
-    pdvs: v.pdvs || m.pdv || ''
+    pdvs: v.pdvs || m.pdv || '',
+    cnpj: v.cnpj || m.cnpj || '',
+    cpf_representante: v.cpf_representante || m.cpf || '',
+    cnae: v.cnae || m.cnae || '',
+    ie: v.ie || m.ie || '',
+    sistema_atual: v.sistema_atual || m.sis || ''
   };
 }
 
 function getCntLabel(cntId) {
   if (!cntId) return '';
   const c = cloudContadores.find(x => Number(x.id) === Number(cntId));
-  return c ? ` • 🧮 ${c.escritorio}` : '';
+  return c ? ` • 🧮 ${escapeHTML(c.escritorio)}` : '';
 }
 
 function setListFilter(filter, btn) {
@@ -1263,13 +1512,13 @@ function renderVisitsList() {
 
   const merged = getMergedVisits().filter(v => {
     const f = getVisitFields(v);
-    if (activeListFilter === 'queue' && !v._isQueue) return false;
+    if (activeListFilter === 'queue' && !v._isQueue && !v._pendingEdit) return false;
     if (activeListFilter === 'hoje' && v.data_visita !== hoje) return false;
     if (activeListFilter === 'quente' && f.interesse !== 'Quente') return false;
     if (activeListFilter === 'retorno' && !f.retorno_data) return false;
 
     if (!term) return true;
-    return [v.nome_empresa, v.contato, v.cidade, v.telefone, f.obsLimpa, f.resultado, f.proxima_acao, f.segmento]
+    return [v.nome_empresa, v.contato, v.cidade, v.telefone, f.obsLimpa, f.resultado, f.proxima_acao, f.segmento, f.cnpj, f.sistema_atual]
       .some(x => String(x || '').toLowerCase().includes(term));
   });
 
@@ -1280,13 +1529,13 @@ function renderVisitsList() {
 
   container.innerHTML = merged.map(v => {
     const f = getVisitFields(v);
-    const digits = (v.telefone || '').replace(/\D/g, '');
+    const digits = String(v.telefone || '').replace(/\D/g, '');
     const waNum = digits.startsWith('55') ? digits : '55' + digits;
-    const waMsg = encodeURIComponent(`Olá ${v.contato}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial, estive aí na ${v.nome_empresa}.`);
+    const waMsg = encodeURIComponent(`Olá ${v.contato || ''}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial, estive aí na ${v.nome_empresa || ''}.`);
 
-    const syncBadge = v._isQueue
+    const syncBadge = (v._isQueue || v._pendingEdit)
       ? '<span class="badge queue">⏳ Fila Offline</span>'
-      : (v.convertido_lead_id ? `<span class="badge lead">🚀 Lead #${v.convertido_lead_id}</span>` : '<span class="badge ok">☁️ No CRM</span>');
+      : (v.convertido_lead_id ? `<span class="badge lead">🚀 Lead #${escapeHTML(v.convertido_lead_id)}</span>` : '<span class="badge ok">☁️ No CRM</span>');
 
     let intBadge = '';
     if (f.interesse === 'Quente') intBadge = '<span class="badge hot">🔥 Quente</span>';
@@ -1296,42 +1545,70 @@ function renderVisitsList() {
 
     let retBadge = '';
     if (f.retorno_data) {
-      const horaTxt = f.retorno_hora ? ` ${f.retorno_hora}` : '';
+      const horaTxt = f.retorno_hora ? ` ${escapeHTML(f.retorno_hora)}` : '';
       if (f.retorno_data < hoje) retBadge = `<span class="badge ret-late">🚨 Retorno atrasado: ${fmtBR(f.retorno_data)}${horaTxt}</span>`;
       else if (f.retorno_data === hoje) retBadge = `<span class="badge ret-today">⏰ Retorno HOJE${horaTxt}</span>`;
       else retBadge = `<span class="badge tag">📅 Retorno: ${fmtBR(f.retorno_data)}${horaTxt}</span>`;
     }
 
-    const itemClass = v._isQueue ? 'pending-sync' : (v.convertido_lead_id ? 'converted' : (f.interesse === 'Quente' ? 'hot-lead' : ''));
-    const editKey = v._isQueue ? v._localId : v.id;
+    const itemClass = (v._isQueue || v._pendingEdit) ? 'pending-sync' : (v.convertido_lead_id ? 'converted' : (f.interesse === 'Quente' ? 'hot-lead' : ''));
+    const editKey = escapeHTML(v._isQueue ? v._localId : v.id);
 
     return `
       <div class="visit-item ${itemClass}">
         <div class="visit-top">
-          <h4>${v.nome_empresa}</h4>
+          <h4>${escapeHTML(v.nome_empresa)}</h4>
           ${syncBadge}
         </div>
         <div class="badges-row">
           ${intBadge}
-          ${f.resultado ? `<span class="badge tag">✅ ${f.resultado}</span>` : ''}
+          ${f.resultado ? `<span class="badge tag">✅ ${escapeHTML(f.resultado)}</span>` : ''}
           ${retBadge}
-          ${f.segmento ? `<span class="badge tag">🏷️ ${f.segmento}</span>` : ''}
-          ${f.pdvs ? `<span class="badge tag">🖥️ ${f.pdvs}</span>` : ''}
+          ${f.segmento ? `<span class="badge tag">🏷️ ${escapeHTML(f.segmento)}</span>` : ''}
+          ${f.pdvs ? `<span class="badge tag">🖥️ ${escapeHTML(f.pdvs)}</span>` : ''}
+          ${f.sistema_atual ? `<span class="badge tag">💿 ${escapeHTML(f.sistema_atual)}</span>` : ''}
         </div>
         <div class="visit-meta">
-          👤 <strong>${v.contato}</strong> • 📅 ${fmtBR(v.data_visita)} • 📍 ${v.cidade}${getCntLabel(v.contador_id)}<br>
-          📞 ${v.telefone} ${v.endereco ? `• ${v.endereco}` : ''}
-          ${f.proxima_acao ? `<br>➡️ <strong>Próxima ação:</strong> ${f.proxima_acao}` : ''}
-          ${f.obsLimpa ? `<br>📝 <em>${f.obsLimpa}</em>` : ''}
+          👤 <strong>${escapeHTML(v.contato)}</strong> • 📅 ${fmtBR(v.data_visita)} • 📍 ${escapeHTML(v.cidade)}${getCntLabel(v.contador_id)}<br>
+          📞 ${escapeHTML(v.telefone)} ${v.endereco ? `• ${escapeHTML(v.endereco)}` : ''}
+          ${f.cnpj ? `<br>🧾 CNPJ: ${escapeHTML(f.cnpj)}` : ''}
+          ${f.proxima_acao ? `<br>➡️ <strong>Próxima ação:</strong> ${escapeHTML(f.proxima_acao)}` : ''}
+          ${f.obsLimpa ? `<br>📝 <em>${escapeHTML(f.obsLimpa)}</em>` : ''}
         </div>
         <div class="visit-actions">
-          ${digits ? `<a class="btn-mini whats" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">💬 WhatsApp</a>` : ''}
-          ${digits ? `<a class="btn-mini" href="tel:${digits}">📞 Ligar</a>` : ''}
+          ${digits ? `<a class="btn-mini whats" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+          ${digits ? `<a class="btn-mini" href="tel:${escapeHTML(digits)}">📞 Ligar</a>` : ''}
           <button type="button" class="btn-mini edit" onclick="editVisit('${editKey}', ${Boolean(v._isQueue)})">✏️ Editar</button>
+          ${!v._isQueue && !v.convertido_lead_id ? `<button type="button" class="btn-mini convert" onclick="convertToLead(${Number(v.id)})">🚀 Virar Lead</button>` : ''}
         </div>
       </div>
     `;
   }).join('');
+}
+
+/* ====== DIAGNÓSTICO RLS & SCHEMA ====== */
+async function runDiagnostics() {
+  const out = document.getElementById('diagOutput');
+  out.style.display = 'block';
+  out.textContent = '⏳ Testando conexão, RLS e schema...';
+  const lines = [];
+  lines.push(`Rede: ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`);
+  lines.push(`Sessão: ${user ? user.email : 'SEM USUÁRIO'}`);
+  lines.push(`Colunas estendidas (cache): ${localStorage.getItem(KEYS.EXTENDED_COLS) || 'não testado'}`);
+
+  if (navigator.onLine && sb) {
+    const t1 = await sb.from('prospeccoes').select('id', { count: 'exact', head: true });
+    lines.push(`RLS prospeccoes: ${t1.error ? 'ERRO (' + t1.error.message + ')' : 'OK (' + (t1.count ?? 0) + ' regs)'}`);
+    const t2 = await sb.from('contadores').select('id', { count: 'exact', head: true });
+    lines.push(`RLS contadores: ${t2.error ? 'ERRO (' + t2.error.message + ')' : 'OK (' + (t2.count ?? 0) + ' regs)'}`);
+    const t3 = await sb.from('leads').select('id', { count: 'exact', head: true });
+    lines.push(`RLS leads: ${t3.error ? 'ERRO (' + t3.error.message + ')' : 'OK (' + (t3.count ?? 0) + ' regs)'}`);
+    const schemaCheck = await sb.from('prospeccoes').select('id, cnpj, sistema_atual, retorno_data').limit(1);
+    lines.push(`Schema estendido: ${schemaCheck.error ? 'FALLBACK [META] (' + schemaCheck.error.code + ')' : 'OK (colunas presentes)'}`);
+  } else {
+    lines.push('Testes remotos pulados (sem internet).');
+  }
+  out.textContent = lines.join('\n');
 }
 
 /* ====== EXPORTAR BACKUP LOCAL ====== */
@@ -1355,21 +1632,6 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
-
-/* ====== FORÇAR MAIÚSCULAS EM TEMPO REAL ====== */
-document.addEventListener('input', (e) => {
-  const el = e.target;
-  if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
-  const type = (el.type || '').toLowerCase();
-  if (el.tagName === 'INPUT' && ['email', 'password', 'date', 'time', 'tel', 'number', 'hidden', 'checkbox', 'radio'].includes(type)) return;
-  const start = el.selectionStart;
-  const end = el.selectionEnd;
-  const upper = el.value.toUpperCase();
-  if (el.value !== upper) {
-    el.value = upper;
-    try { el.setSelectionRange(start, end); } catch (_) {}
-  }
-});
 
 window.addEventListener('DOMContentLoaded', bootApp);
 </script>
