@@ -212,171 +212,200 @@
           <h2>Dashboard</h2>
           <p>Resultado, pipeline e ações do dia</p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;" class="no-print">
+        <div class="dash-context-bar no-print">
+          <div class="view-mode-toggle" title="Alternar densidade do Dashboard">
+            <button type="button" class="btn btn-outline btn-sm" id="btnDashModeExec" onclick="setDashMode('exec')">Executiva</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnDashModeFull" onclick="setDashMode('full')">Completa</button>
+          </div>
           <input type="month" id="dashMonthFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
-          <button type="button" class="btn btn-outline" onclick="triggerDefaultPrint()">🖨️ Imprimir</button>
+          <select id="dashCityFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+            <option value="">Cidade: Todas</option>
+          </select>
+          <select id="dashOrigemFilter" onchange="renderDashboard()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+            <option value="">Origem: Todas</option>
+            <option>Indicação</option><option>Contador</option><option>Instagram</option><option>WhatsApp</option><option>Prospecção</option>
+          </select>
+          <select id="dashContadorFilter" onchange="renderDashboard()" class="contador-select-dinamico-filtro" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-primary);">
+            <option value="">Contador: Todos</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearDashboardFilters()">Limpar</button>
+          <button type="button" class="btn btn-outline" onclick="openDashboardPrintModal()">🖨️ Imprimir</button>
         </div>
       </div>
 
       <!-- NÍVEL 1: RESULTADO -->
-      <div class="dash-tier tier-resultado">
+      <div class="dash-tier tier-resultado" data-tier="1">
         <div class="dash-tier-header">
           <div>
             <span class="dash-tier-badge">Nível 1 • Resultado</span>
             <span class="dash-tier-title">Faturamento, Vendas, Conversão &amp; Comissões</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Performance Realizada</span>
-        </div>
-
-        <div class="kpi-grid" id="dashResultadoKpis"></div>
-        <div class="card" style="margin-bottom:18px;" id="dashMetaCard"></div>
-
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>📈 Evolução de Receita &amp; Comissões (R$)</h3>
-              <span>Histórico mensal consolidado</span>
-            </div>
-            <div class="chart-box-tall"><canvas id="chartDashEvolucao"></canvas></div>
+          <div class="dash-tier-actions">
+            <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Performance Realizada</span>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnToggleTier1" onclick="toggleDashTier(1)">▾ Recolher</button>
           </div>
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>🎯 Eficiência de Conversão por Produto (%)</h3>
-              <span>Taxa de fechamento sobre leads</span>
+        </div>
+        <div class="dash-tier-body">
+          <div class="kpi-grid" id="dashResultadoKpis"></div>
+          <div class="card" style="margin-bottom:18px;" id="dashMetaCard"></div>
+
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>📈 Evolução de Receita &amp; Comissões (R$)</h3>
+                <span>Histórico mensal consolidado</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashEvolucao"></canvas></div>
             </div>
-            <div class="chart-box-tall"><canvas id="chartDashConvProd"></canvas></div>
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>🎯 Eficiência de Conversão por Produto (%)</h3>
+                <span>Taxa de fechamento sobre leads</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashConvProd"></canvas></div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- NÍVEL 2: PREVISÃO -->
-      <div class="dash-tier tier-previsao">
+      <div class="dash-tier tier-previsao" data-tier="2">
         <div class="dash-tier-header">
           <div>
             <span class="dash-tier-badge">Nível 2 • Previsão</span>
             <span class="dash-tier-title">Pipeline em Negociação, Propostas &amp; Receita Ponderada</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Projeção por Probabilidade</span>
-        </div>
-
-        <div class="kpi-grid" id="dashPrevisaoKpis"></div>
-
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>🔮 Pipeline Bruto vs. Ponderado por Etapa (R$)</h3>
-              <span>Valor total vs. esperado pela probabilidade</span>
-            </div>
-            <div class="chart-box-tall"><canvas id="chartDashPipeline"></canvas></div>
+          <div class="dash-tier-actions">
+            <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Projeção por Probabilidade</span>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnToggleTier2" onclick="toggleDashTier(2)">▾ Recolher</button>
           </div>
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>🏆 Ranking de Produtos Vendidos</h3>
-              <span>Receita fechada acumulada</span>
+        </div>
+        <div class="dash-tier-body">
+          <div class="kpi-grid" id="dashPrevisaoKpis"></div>
+
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>🔮 Pipeline Bruto vs. Ponderado por Etapa (R$)</h3>
+                <span>Valor total vs. esperado pela probabilidade</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashPipeline"></canvas></div>
             </div>
-            <div id="dashProdRanking" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>🏆 Ranking de Produtos Vendidos</h3>
+                <span>Receita fechada acumulada</span>
+              </div>
+              <div id="dashProdRanking" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- NÍVEL 3: AÇÃO -->
-      <div class="dash-tier tier-acao">
+      <div class="dash-tier tier-acao" data-tier="3">
         <div class="dash-tier-header">
           <div>
             <span class="dash-tier-badge">Nível 3 • Ação</span>
             <span class="dash-tier-title">Prioridades Operacionais &amp; Follow-up Imediato</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Execução Diária</span>
+          <div class="dash-tier-actions">
+            <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Execução Diária</span>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnToggleTier3" onclick="toggleDashTier(3)">▾ Recolher</button>
+          </div>
         </div>
+        <div class="dash-tier-body">
+          <div class="kpi-grid" id="dashAcaoKpis"></div>
 
-        <div class="kpi-grid" id="dashAcaoKpis"></div>
-
-        <div class="grid-3" style="margin-bottom:0;">
-          <div class="card">
-            <div class="card-header">
-              <h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3>
-              <span>Ação urgente</span>
+          <div class="grid-3" style="margin-bottom:0;">
+            <div class="card">
+              <div class="card-header">
+                <h3 style="color:#EF4444;">🚨 Compromissos Atrasados</h3>
+                <span>Ação urgente</span>
+              </div>
+              <div id="dashLateCalls"></div>
             </div>
-            <div id="dashLateCalls"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3>
-              <span>Agenda do dia</span>
+            <div class="card">
+              <div class="card-header">
+                <h3 style="color:#F59E0B;">📞 Compromissos de Hoje</h3>
+                <span>Agenda do dia</span>
+              </div>
+              <div id="dashTodayCalls"></div>
             </div>
-            <div id="dashTodayCalls"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3 style="color:var(--bema-cyan-bright);">⏳ Oportunidades Sem Contato (&gt;7d)</h3>
-              <span>Resgate de pipeline</span>
+            <div class="card">
+              <div class="card-header">
+                <h3 style="color:var(--bema-cyan-bright);">⏳ Oportunidades Sem Contato (&gt;7d)</h3>
+                <span>Resgate de pipeline</span>
+              </div>
+              <div id="dashStaleLeads"></div>
             </div>
-            <div id="dashStaleLeads"></div>
           </div>
         </div>
       </div>
 
       <!-- NÍVEL 4: TELEMETRIA DE PROSPECÇÃO EM CAMPO -->
-      <div class="dash-tier tier-prospeccao" style="margin-bottom:0;">
+      <div class="dash-tier tier-prospeccao" data-tier="4" style="margin-bottom:0;">
         <div class="dash-tier-header">
           <div>
             <span class="dash-tier-badge">Nível 4 • Prospecção</span>
             <span class="dash-tier-title">Visitas em Campo por Cidade, Data &amp; Conversão em Leads (%)</span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div class="dash-tier-actions">
             <select id="dashProspPeriodFilter" onchange="renderDashboard()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);font-size:12px;font-weight:700;">
               <option value="month">Mês Selecionado</option>
               <option value="all">Todo o Histórico</option>
             </select>
             <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Radar de Campo</span>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnToggleTier4" onclick="toggleDashTier(4)">▾ Recolher</button>
           </div>
         </div>
+        <div class="dash-tier-body">
+          <div class="kpi-grid" id="dashProspeccaoKpis"></div>
 
-        <div class="kpi-grid" id="dashProspeccaoKpis"></div>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>🏙️ Visitas por Cidade &amp; Convertidas em Leads</h3>
+                <span>Volume visitado vs. leads gerados por praça</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashProspCidade"></canvas></div>
+            </div>
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>📅 Evolução de Visitas por Data &amp; Conversões</h3>
+                <span>Cronologia diária de campo</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashProspData"></canvas></div>
+            </div>
+          </div>
 
-        <div class="grid-2" style="margin-bottom:16px;">
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>🏙️ Visitas por Cidade &amp; Convertidas em Leads</h3>
-              <span>Volume visitado vs. leads gerados por praça</span>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>🎯 Taxa de Conversão Visita → Lead por Cidade (%)</h3>
+                <span>Verde ≥30% • Ciano 15–29% • Âmbar &lt;15%</span>
+              </div>
+              <div class="chart-box-tall"><canvas id="chartDashProspConvPct"></canvas></div>
             </div>
-            <div class="chart-box-tall"><canvas id="chartDashProspCidade"></canvas></div>
-          </div>
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>📅 Evolução de Visitas por Data &amp; Conversões</h3>
-              <span>Cronologia diária de campo</span>
-            </div>
-            <div class="chart-box-tall"><canvas id="chartDashProspData"></canvas></div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>🎯 Taxa de Conversão Visita → Lead por Cidade (%)</h3>
-              <span>Eficiência de qualificação por praça</span>
-            </div>
-            <div class="chart-box-tall"><canvas id="chartDashProspConvPct"></canvas></div>
-          </div>
-          <div class="card futuristic-chart-card">
-            <div class="card-header">
-              <h3>📋 Detalhamento por Cidade (Visitas, Leads &amp; %)</h3>
-              <span>Consolidado com rolagem</span>
-            </div>
-            <div class="prosp-mini-table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Cidade</th>
-                    <th>Visitas</th>
-                    <th>Em Prospecção</th>
-                    <th>Convertidas (Leads)</th>
-                    <th>Conversão (%)</th>
-                  </tr>
-                </thead>
-                <tbody id="dashProspCityTableBody"></tbody>
-              </table>
+            <div class="card futuristic-chart-card">
+              <div class="card-header">
+                <h3>📋 Detalhamento por Cidade (Visitas, Leads &amp; %)</h3>
+                <span>Consolidado com rolagem</span>
+              </div>
+              <div class="prosp-mini-table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Cidade</th>
+                      <th>Visitas</th>
+                      <th>Em Prospecção</th>
+                      <th>Convertidas (Leads)</th>
+                      <th>Conversão (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashProspCityTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -2399,6 +2428,53 @@
   </div>
 </div>
 
+<!-- MODAL DE IMPRESSÃO SELETIVA POR NÍVEL DO DASHBOARD (cole junto aos outros modais no index.html) -->
+<div class="modal-backdrop" id="dashPrintModal" style="z-index: 3250;">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">🖨️ Imprimir Dashboard por Nível</h3>
+        <small class="modal-subtitle">Escolha exatamente quais níveis deseja incluir no relatório A4 / PDF</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeDashboardPrintModal()">✕</button>
+    </div>
+
+    <div class="form-section-card" style="margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div class="form-section-title" style="margin-bottom:0;">📋 Níveis do Relatório</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllDashPrintLevels(true)">Marcar todos</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllDashPrintLevels(false)">Limpar</button>
+        </div>
+      </div>
+
+      <div class="dash-print-levels-grid">
+        <label class="dash-print-level-pill">
+          <input type="checkbox" id="dp_nivel_1" checked>
+          <div><strong>Nível 1 • Resultado</strong><small>Faturamento, vendas, ticket médio, conversão e comissões</small></div>
+        </label>
+        <label class="dash-print-level-pill">
+          <input type="checkbox" id="dp_nivel_2" checked>
+          <div><strong>Nível 2 • Previsão</strong><small>Pipeline bruto vs. ponderado por etapa</small></div>
+        </label>
+        <label class="dash-print-level-pill">
+          <input type="checkbox" id="dp_nivel_3" checked>
+          <div><strong>Nível 3 • Ação</strong><small>Atrasados, hoje e oportunidades paradas &gt;7d</small></div>
+        </label>
+        <label class="dash-print-level-pill">
+          <input type="checkbox" id="dp_nivel_4" checked>
+          <div><strong>Nível 4 • Prospecção</strong><small>Visitas em campo e conversão por cidade</small></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer-bar">
+      <button type="button" class="btn btn-outline" onclick="closeDashboardPrintModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="executeDashboardPrintReport()">🖨️ Gerar e Imprimir</button>
+    </div>
+  </div>
+</div>
+  
 <!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
 <div class="print-only-sheet" id="printOnlySheet"></div>
 
