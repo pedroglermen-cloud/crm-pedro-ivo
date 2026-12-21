@@ -419,7 +419,8 @@
           <h2>Prospecções</h2>
           <p>Visitas de campo e conversão em leads</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="prosp-pwa-badge" title="Integrado com o Terminal Mobile PWA (app.html)">📱 Integrado ao App</span>
           <button type="button" class="btn btn-navy" onclick="openProspeccoesPrintModal()">🖨️ Imprimir Visitas</button>
           <button type="button" class="btn btn-outline" onclick="exportProspeccoesCSV()">📥 Exportar Excel (CSV)</button>
           <button type="button" class="btn btn-primary" onclick="openProspeccaoModal()">🚶 + Nova Visita</button>
@@ -437,9 +438,18 @@
           <span style="font-size:12px;color:var(--text-secondary);font-weight:600;" id="prospCountIndicator">0 visita(s)</span>
         </div>
 
+        <div class="prosp-quick-pills" id="prospQuickPills">
+          <button type="button" class="quick-filter-pill active" data-pqf="todos" onclick="setProspQuickFilter('todos', this)">Todas <span class="qf-count" id="pqfCountTodos">0</span></button>
+          <button type="button" class="quick-filter-pill warn" data-pqf="pendentes" onclick="setProspQuickFilter('pendentes', this)">⏳ Pendentes <span class="qf-count" id="pqfCountPendentes">0</span></button>
+          <button type="button" class="quick-filter-pill success" data-pqf="convertidas" onclick="setProspQuickFilter('convertidas', this)">✅ Convertidas <span class="qf-count" id="pqfCountConvertidas">0</span></button>
+          <button type="button" class="quick-filter-pill" data-pqf="contador" onclick="setProspQuickFilter('contador', this)">🧮 Via Contador <span class="qf-count" id="pqfCountContador">0</span></button>
+          <button type="button" class="quick-filter-pill" data-pqf="hoje" onclick="setProspQuickFilter('hoje', this)">📅 Hoje <span class="qf-count" id="pqfCountHoje">0</span></button>
+          <button type="button" class="quick-filter-pill danger" data-pqf="antigas" onclick="setProspQuickFilter('antigas', this)">⚠️ Pendentes ≥7d <span class="qf-count" id="pqfCountAntigas">0</span></button>
+        </div>
+
         <div class="filters-bar" style="margin-bottom:14px;">
           <input type="text" id="pBusca" placeholder="Buscar empresa, contato, telefone ou endereço..." oninput="renderProspeccoesTable()" style="width:240px;">
-          <input type="text" id="pCidade" placeholder="Cidade..." oninput="renderProspeccoesTable()" style="width:145px;">
+          <input type="text" id="pCidade" list="prospCityDatalist" placeholder="Cidade..." oninput="renderProspeccoesTable()" style="width:145px;">
           <select id="pContadorFilter" onchange="renderProspeccoesTable()" class="contador-select-dinamico-filtro">
             <option value="">Contador: Todos</option>
           </select>
@@ -452,6 +462,8 @@
           <input type="date" id="pDataFim" onchange="renderProspeccoesTable()" title="Data Visita Final">
           <button type="button" class="btn btn-outline btn-sm" onclick="clearProspeccoesFilters()">Limpar Filtros</button>
         </div>
+
+        <datalist id="prospCityDatalist"></datalist>
 
         <div class="table-wrap">
           <table>
@@ -1639,7 +1651,7 @@
           </div>
           <div class="form-group">
             <label>Cidade *</label>
-            <input type="text" id="p_cidade" required placeholder="Ex: Mineiros">
+            <input type="text" id="p_cidade" list="prospCityDatalist" required placeholder="Ex: Mineiros">
           </div>
           <div class="form-group">
             <label>Contador Indicador (Opcional)</label>
@@ -1660,7 +1672,8 @@
 
       <div class="modal-footer-bar">
         <button type="button" class="btn btn-outline" onclick="closeProspeccaoModal()">Cancelar</button>
-        <button type="submit" class="btn btn-primary">☁️ Salvar Prospecção</button>
+        <button type="button" class="btn btn-success" id="btnSaveProspAndLead" onclick="saveProspeccaoAndConvert()">🚀 Salvar e Gerar Lead</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveProsp">☁️ Salvar Prospecção</button>
       </div>
     </form>
   </div>
@@ -2905,7 +2918,7 @@
 <script src="js/02-auth-supabase.js"></script>
 <script src="js/03-core-data.js"></script>
 <script src="js/04-contadores.js?v=20261218cnt2"></script>
-<script src="js/05-prospeccoes.js"></script>
+<script src="js/05-prospeccoes.js?v=20261221prosp2"></script>
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
