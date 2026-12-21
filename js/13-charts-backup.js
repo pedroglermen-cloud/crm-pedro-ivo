@@ -1,5 +1,6 @@
 /* ==========================================================================
-   CHART.JS RENDERER & DIAGNÓSTICO NUVEM
+   CHART.JS RENDERER, CONFIGURAÇÕES, DIAGNÓSTICO NUVEM & BACKUP
+   CRM Pedro Ivo — BemaSoft Automação Comercial (v20261221cfg)
    ========================================================================== */
 function renderChart(canvasId, type, labels, dataOrDatasets, colors, horizontal = false, isCurrency = false) {
   const ctx = document.getElementById(canvasId);
@@ -83,29 +84,222 @@ function renderChart(canvasId, type, labels, dataOrDatasets, colors, horizontal 
   });
 }
 
-async function runFullCloudDiagnostic(silent = false) {
-  if (!sbClient) return;
-  const { url } = getSupabaseCreds();
-  const { error: e1 } = await sbClient.from('leads').select('id', { count: 'exact', head: true });
-  const { error: eProsp } = await sbClient.from('prospeccoes').select('id', { count: 'exact', head: true });
-  const { error: eCnt } = await sbClient.from('contadores').select('id', { count: 'exact', head: true });
-  const { error: e2 } = await sbClient.from('historico').select('id', { count: 'exact', head: true });
-  const { error: e3 } = await sbClient.from('metas_comerciais').select('id', { count: 'exact', head: true });
+/* ==========================================================================
+   CONFIGURAÇÕES & PREFERÊNCIAS (PERSISTÊNCIA LOCAL)
+   ========================================================================== */
+function getCrmPrefs() {
+  return {
+    vendedorNome: localStorage.getItem('bema_vendor_name') || 'PEDRO IVO G. LERMEN',
+    vendedorTel: localStorage.getItem('bema_vendor_phone') || '',
+    theme: localStorage.getItem('bema_crm_theme') || 'light',
+    sidebarCollapsed: localStorage.getItem('bema_sidebar_collapsed') === 'true',
+    dashMode: localStorage.getItem('bema_dash_mode') || 'full',
+    forceUpper: localStorage.getItem('bema_force_upper') === 'true',
+    logoSrc: localStorage.getItem('bema_new_logo_src') || '',
+    lastBackupAt: localStorage.getItem('bema_last_backup_at') || ''
+  };
+}
 
-  document.getElementById('cloudDiagBox').innerHTML = `
-    <strong>Projeto Supabase:</strong> ${url}<br>
-    <strong>Usuário Autenticado:</strong> ${currentUser ? currentUser.email : '—'}<br>
-    <strong>Tabela <code>leads</code>:</strong> ${!e1 ? '✅ Conectada (' + allLeads.length + ' registros)' : '❌ ' + e1.message}<br>
-    <strong>Tabela <code>prospeccoes</code>:</strong> ${!eProsp ? '✅ Conectada (' + allProspeccoes.length + ' visitas)' : '⚠️ Não criada (execute o SQL de migração)'}<br>
-    <strong>Tabela <code>contadores</code>:</strong> ${!eCnt ? '✅ Conectada (' + allContadores.length + ' escritórios)' : '⚠️ Não criada (execute o SQL de migração)'}<br>
-    <strong>Tabela <code>historico</code>:</strong> ${!e2 ? '✅ Conectada' : '❌ ' + e2.message}<br>
-    <strong>Tabela <code>metas_comerciais</code>:</strong> ${!e3 ? '✅ Conectada' : '⚠️ Opcional não criada (usando fallback local)'}
-  `;
-  if (!silent) notify('Diagnóstico concluído!', 'info');
+function loadConfigView() {
+  const prefs = getCrmPrefs();
+  const elNome = document.getElementById('cfgVendedorNome');
+  const elTel = document.getElementById('cfgVendedorTel');
+  const elLogo = document.getElementById('cfgLogoUrl');
+  const elTheme = document.getElementById('cfgThemeDefault');
+  const elSidebar = document.getElementById('cfgSidebarDefault');
+  const elDash = document.getElementById('cfgDashModeDefault');
+  const elUpper = document.getElementById('cfgForceUpper');
+
+  if (elNome) elNome.value = prefs.vendedorNome;
+  if (elTel) elTel.value = prefs.vendedorTel;
+  if (elLogo) elLogo.value = prefs.logoSrc;
+  if (elTheme) elTheme.value = prefs.theme;
+  if (elSidebar) elSidebar.value = prefs.sidebarCollapsed ? 'collapsed' : 'expanded';
+  if (elDash) elDash.value = prefs.dashMode;
+  if (elUpper) elUpper.checked = prefs.forceUpper;
+
+  // Atualiza KPIs de topo
+  const kpiReg = document.getElementById('cfgKpiRegistros');
+  const kpiRegSub = document.getElementById('cfgKpiRegistrosSub');
+  const kpiBackup = document.getElementById('cfgKpiBackup');
+  const kpiBackupSub = document.getElementById('cfgKpiBackupSub');
+  const kpiAuth = document.getElementById('cfgKpiAuth');
+
+  const totalReg = (allLeads ? allLeads.length : 0) + (allProspeccoes ? allProspeccoes.length : 0) + (allContadores ? allContadores.length : 0);
+  if (kpiReg) kpiReg.textContent = String(totalReg);
+  if (kpiRegSub) kpiRegSub.textContent = `${allLeads.length} leads • ${allProspeccoes.length} prosp. • ${allContadores.length} cont.`;
+
+  if (kpiBackup) {
+    if (prefs.lastBackupAt) {
+      const d = new Date(prefs.lastBackupAt);
+      kpiBackup.textContent = isNaN(d.getTime()) ? 'Registrado' : d.toLocaleDateString('pt-BR');
+      if (kpiBackupSub) kpiBackupSub.textContent = isNaN(d.getTime()) ? prefs.lastBackupAt : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } else {
+      kpiBackup.textContent = 'Pendente';
+      if (kpiBackupSub) kpiBackupSub.textContent = 'Nenhum download local';
+    }
+  }
+
+  if (kpiAuth) kpiAuth.textContent = currentUser ? 'Autenticado' : 'Desconectado';
+  const kpiAuthSub = document.getElementById('cfgKpiAuthSub');
+  if (kpiAuthSub) kpiAuthSub.textContent = currentUser ? currentUser.email : 'Sessão inativa';
+
+  runFullCloudDiagnostic(true);
+}
+
+function saveConfigPreferences() {
+  const elNome = document.getElementById('cfgVendedorNome');
+  const elTel = document.getElementById('cfgVendedorTel');
+  const elLogo = document.getElementById('cfgLogoUrl');
+  const elTheme = document.getElementById('cfgThemeDefault');
+  const elSidebar = document.getElementById('cfgSidebarDefault');
+  const elDash = document.getElementById('cfgDashModeDefault');
+  const elUpper = document.getElementById('cfgForceUpper');
+
+  const nome = (elNome ? elNome.value.trim() : '') || 'PEDRO IVO G. LERMEN';
+  const tel = elTel ? elTel.value.trim() : '';
+  const logo = elLogo ? elLogo.value.trim() : '';
+
+  localStorage.setItem('bema_vendor_name', nome);
+  localStorage.setItem('bema_vendor_phone', tel);
+  if (logo) localStorage.setItem('bema_new_logo_src', logo);
+  else localStorage.removeItem('bema_new_logo_src');
+
+  if (elTheme) {
+    localStorage.setItem('bema_crm_theme', elTheme.value);
+    if (typeof applyTheme === 'function') applyTheme(elTheme.value);
+  }
+  if (elSidebar) {
+    const collapsed = elSidebar.value === 'collapsed';
+    localStorage.setItem('bema_sidebar_collapsed', collapsed ? 'true' : 'false');
+    if (typeof applySidebarState === 'function') applySidebarState(collapsed);
+  }
+  if (elDash) {
+    localStorage.setItem('bema_dash_mode', elDash.value);
+    if (typeof setDashMode === 'function') setDashMode(elDash.value);
+  }
+  if (elUpper) {
+    localStorage.setItem('bema_force_upper', elUpper.checked ? 'true' : 'false');
+  }
+
+  // Aplica o nome padrão do vendedor na Ficha de Pedido se o campo existir
+  const fpVend = document.getElementById('fp_vendedor');
+  if (fpVend) fpVend.value = nome;
+
+  if (typeof initBrandLogos === 'function') initBrandLogos();
+  notify('Preferências salvas neste navegador!', 'success');
+}
+
+function resetBrandLogoDefault() {
+  localStorage.removeItem('bema_new_logo_src');
+  const elLogo = document.getElementById('cfgLogoUrl');
+  if (elLogo) elLogo.value = '';
+  if (typeof initBrandLogos === 'function') initBrandLogos();
+  notify('Logo restaurada para o padrão do CRM.', 'info');
+}
+
+function clearLocalCachesKeepSession() {
+  const keysToKeep = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.startsWith('sb-') || k === 'bema_crm_theme' || k === 'bema_vendor_name' || k === 'bema_vendor_phone')) {
+      keysToKeep.push([k, localStorage.getItem(k)]);
+    }
+  }
+  localStorage.clear();
+  keysToKeep.forEach(([k, v]) => localStorage.setItem(k, v));
+  notify('Cache local limpo (sessão Supabase mantida).', 'success');
 }
 
 /* ==========================================================================
-   EXPORTAÇÃO CSV & BACKUP JSON
+   DIAGNÓSTICO COMPLETO SUPABASE (COM LATÊNCIA E CONTAGEM)
+   ========================================================================== */
+async function runFullCloudDiagnostic(silent = false) {
+  const box = document.getElementById('cloudDiagBox');
+  if (!box) return;
+  if (!sbClient) {
+    box.innerHTML = `<div class="cfg-diag-empty">Cliente Supabase não inicializado.</div>`;
+    return;
+  }
+
+  const { url } = getSupabaseCreds();
+  const t0 = performance.now();
+  const tables = [
+    { name: 'leads', mem: allLeads.length, required: true },
+    { name: 'prospeccoes', mem: allProspeccoes.length, required: false },
+    { name: 'contadores', mem: allContadores.length, required: false },
+    { name: 'historico', mem: '—', required: true },
+    { name: 'metas_comerciais', mem: Object.keys(allMetas || {}).length, required: false }
+  ];
+
+  const results = [];
+  let okCount = 0;
+
+  for (const tbl of tables) {
+    const ts = performance.now();
+    const { count, error } = await sbClient.from(tbl.name).select('id', { count: 'exact', head: true });
+    const ms = Math.round(performance.now() - ts);
+    if (!error) {
+      okCount++;
+      results.push({ name: tbl.name, status: 'OK', cls: 'ok', count: count ?? tbl.mem, mem: tbl.mem, ms, msg: 'Conectada' });
+    } else {
+      const isRls = String(error.message || '').toLowerCase().includes('permission') || error.code === '42501';
+      results.push({
+        name: tbl.name,
+        status: isRls ? 'RLS/403' : (tbl.required ? 'ERRO' : 'AUSENTE'),
+        cls: isRls ? 'warn' : (tbl.required ? 'err' : 'warn'),
+        count: '—',
+        mem: tbl.mem,
+        ms,
+        msg: error.message || 'Falha na consulta'
+      });
+    }
+  }
+
+  const totalMs = Math.round(performance.now() - t0);
+  const kpiTab = document.getElementById('cfgKpiTabelas');
+  const kpiTabSub = document.getElementById('cfgKpiTabelasSub');
+  if (kpiTab) kpiTab.textContent = `${okCount}/${tables.length}`;
+  if (kpiTabSub) kpiTabSub.textContent = `Latência total: ${totalMs} ms`;
+
+  const rowsHtml = results.map(r => `
+    <tr>
+      <td><code>${r.name}</code></td>
+      <td><span class="cfg-status-pill ${r.cls}">${r.status}</span></td>
+      <td class="com-num-right">${r.count}</td>
+      <td class="com-num-right">${r.mem}</td>
+      <td class="com-num-right">${r.ms} ms</td>
+      <td style="font-size:11.5px;color:var(--text-secondary);">${r.msg}</td>
+    </tr>
+  `).join('');
+
+  box.innerHTML = `
+    <div class="cfg-diag-meta">
+      <div><strong>Projeto:</strong> <code>${url}</code></div>
+      <div><strong>Usuário:</strong> ${currentUser ? currentUser.email : '—'}</div>
+    </div>
+    <div class="table-wrap" style="border-radius:10px;">
+      <table class="cfg-diag-table">
+        <thead>
+          <tr>
+            <th>Tabela</th>
+            <th>Status</th>
+            <th class="com-num-right">Nuvem</th>
+            <th class="com-num-right">Memória</th>
+            <th class="com-num-right">Latência</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  if (!silent) notify(`Diagnóstico concluído: ${okCount}/${tables.length} tabelas OK (${totalMs} ms).`, okCount === tables.length ? 'success' : 'warning');
+}
+
+/* ==========================================================================
+   EXPORTAÇÃO CSV & BACKUP / RESTAURAÇÃO JSON COMPLETA
    ========================================================================== */
 function downloadCSV(filename, headers, rows) {
   const csv = [headers.join(';'), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
@@ -139,32 +333,104 @@ function exportAnalyticalReportCSV() {
 }
 
 function downloadBackupJSON() {
-  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), leads: allLeads, prospeccoes: allProspeccoes, contadores: allContadores, metas: allMetas }, null, 2)], { type: 'application/json' });
+  const nowIso = new Date().toISOString();
+  const payload = {
+    version: '20261221cfg',
+    exportedAt: nowIso,
+    leads: allLeads || [],
+    prospeccoes: allProspeccoes || [],
+    contadores: allContadores || [],
+    metas: allMetas || {}
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `backup_crm_pedro_ivo_${todayStr()}.json`;
   a.click();
+
+  localStorage.setItem('bema_last_backup_at', nowIso);
+  const kpiBackup = document.getElementById('cfgKpiBackup');
+  const kpiBackupSub = document.getElementById('cfgKpiBackupSub');
+  if (kpiBackup) kpiBackup.textContent = new Date(nowIso).toLocaleDateString('pt-BR');
+  if (kpiBackupSub) kpiBackupSub.textContent = new Date(nowIso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  notify('Backup completo (.JSON) gerado com sucesso!', 'success');
 }
 
 async function restoreBackupJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
+  const wantLeads = document.getElementById('cfgImpLeads') ? document.getElementById('cfgImpLeads').checked : true;
+  const wantProsp = document.getElementById('cfgImpProsp') ? document.getElementById('cfgImpProsp').checked : true;
+  const wantCnt = document.getElementById('cfgImpCnt') ? document.getElementById('cfgImpCnt').checked : true;
+  const wantMetas = document.getElementById('cfgImpMetas') ? document.getElementById('cfgImpMetas').checked : false;
+
   const reader = new FileReader();
   reader.onload = async (ev) => {
     try {
       const parsed = JSON.parse(ev.target.result);
-      const arr = Array.isArray(parsed) ? parsed : (parsed.leads || []);
-      for (const item of arr) {
-        const { id, historico, created_at, ...clean } = item;
-        clean.user_id = currentUser.id;
-        await sbClient.from('leads').insert(clean);
+      const arrLeads = Array.isArray(parsed) ? parsed : (parsed.leads || []);
+      const arrProsp = Array.isArray(parsed) ? [] : (parsed.prospeccoes || []);
+      const arrCnt = Array.isArray(parsed) ? [] : (parsed.contadores || []);
+      const objMetas = Array.isArray(parsed) ? {} : (parsed.metas || {});
+
+      const summary = [];
+      if (wantLeads) summary.push(`${arrLeads.length} leads`);
+      if (wantProsp) summary.push(`${arrProsp.length} prospecções`);
+      if (wantCnt) summary.push(`${arrCnt.length} contadores`);
+      if (wantMetas) summary.push(`${Object.keys(objMetas).length} metas`);
+
+      if (!summary.length) {
+        notify('Selecione ao menos uma entidade para importar.', 'warning');
+        event.target.value = '';
+        return;
       }
-      notify(`${arr.length} leads importados para a nuvem!`, 'success');
-      await loadData();
+
+      const ok = confirm(`Importar para o Supabase?\n\nItens selecionados: ${summary.join(', ')}.\nNota: registros são inseridos como novos (sem apagar os existentes).`);
+      if (!ok) {
+        event.target.value = '';
+        return;
+      }
+
+      let okCount = 0;
+      let errCount = 0;
+
+      const insertRows = async (table, rows) => {
+        for (const item of rows) {
+          const { id, historico, created_at, ...clean } = item;
+          if (currentUser && currentUser.id) clean.user_id = currentUser.id;
+          const { error } = await sbClient.from(table).insert(clean);
+          if (error) errCount++;
+          else okCount++;
+        }
+      };
+
+      if (wantCnt && arrCnt.length) await insertRows('contadores', arrCnt);
+      if (wantProsp && arrProsp.length) await insertRows('prospeccoes', arrProsp);
+      if (wantLeads && arrLeads.length) await insertRows('leads', arrLeads);
+      if (wantMetas && objMetas && Object.keys(objMetas).length) {
+        localStorage.setItem('bema_metas_local', JSON.stringify(objMetas));
+        allMetas = objMetas;
+        okCount += Object.keys(objMetas).length;
+      }
+
+      notify(`Importação concluída: ${okCount} sucesso(s)${errCount ? ', ' + errCount + ' falha(s)' : ''}.`, errCount ? 'warning' : 'success');
+      if (typeof loadData === 'function') await loadData();
+      if (typeof loadConfigView === 'function') loadConfigView();
     } catch (err) {
       notify('Arquivo JSON inválido: ' + err.message, 'error');
+    } finally {
+      event.target.value = '';
     }
   };
   reader.readAsText(file);
 }
 
+// Auto-carrega diagnóstico e preferências ao abrir a aba Configurações
+document.addEventListener('DOMContentLoaded', () => {
+  const navConfig = document.querySelector('.nav-item[onclick*="\'config\'"]');
+  if (navConfig) {
+    navConfig.addEventListener('click', () => {
+      setTimeout(() => { if (typeof loadConfigView === 'function') loadConfigView(); }, 80);
+    });
+  }
+});
