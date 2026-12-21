@@ -1234,29 +1234,72 @@
       </div>
     </section>
 
-    <!-- 10. NUVEM & DIAGNÓSTICO -->
+      <!-- 10. NUVEM & DIAGNÓSTICO (CONFIGURAÇÕES v20261221cfg) -->
     <section id="view-config" class="view">
       <div class="page-header">
         <div>
-          <h2>Nuvem &amp; Backup</h2>
-          <p>Status do banco e exportação de dados</p>
+          <h2>Configurações, Nuvem &amp; Diagnóstico</h2>
+          <p>Saúde do Supabase, preferências do CRM, identidade BemaSoft e backup completo</p>
+        </div>
+        <div class="cfg-actions-row">
+          <button type="button" class="btn btn-outline" onclick="loadConfigView()">🔄 Atualizar Painel</button>
+          <button type="button" class="btn btn-primary" onclick="runFullCloudDiagnostic()">🩺 Testar Tabelas</button>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3>🩺 Status &amp; Diagnóstico da Conexão</h3>
-          <div id="cloudDiagBox" style="font-size:13px;line-height:1.7;color:var(--text-secondary);margin-bottom:14px;"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+      <div class="kpi-grid">
+        <div class="kpi-card cyber-glow">
+          <div class="kpi-head"><span class="kpi-title">Registros em Memória</span><span>🗄️</span></div>
+          <div class="kpi-val" id="cfgKpiRegistros">0</div>
+          <div class="kpi-sub" id="cfgKpiRegistrosSub">Carregando...</div>
+        </div>
+        <div class="kpi-card green cyber-glow">
+          <div class="kpi-head"><span class="kpi-title">Tabelas Supabase</span><span>✅</span></div>
+          <div class="kpi-val" id="cfgKpiTabelas">—</div>
+          <div class="kpi-sub" id="cfgKpiTabelasSub">Clique em Testar Tabelas</div>
+        </div>
+        <div class="kpi-card amber cyber-glow">
+          <div class="kpi-head"><span class="kpi-title">Último Backup JSON</span><span>💾</span></div>
+          <div class="kpi-val" id="cfgKpiBackup">Pendente</div>
+          <div class="kpi-sub" id="cfgKpiBackupSub">Nenhum download local</div>
+        </div>
+        <div class="kpi-card purple cyber-glow">
+          <div class="kpi-head"><span class="kpi-title">Sessão Autenticada</span><span>🔐</span></div>
+          <div class="kpi-val" id="cfgKpiAuth">—</div>
+          <div class="kpi-sub" id="cfgKpiAuthSub">Supabase Auth</div>
+        </div>
+      </div>
+
+      <div class="cfg-grid-2">
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>🩺 Status &amp; Diagnóstico da Conexão</h3>
+            <span>Tabelas, RLS &amp; latência</span>
+          </div>
+          <div id="cloudDiagBox" style="margin-bottom:14px;">
+            <div class="cfg-diag-meta">Clique em <strong>Testar Tabelas</strong> para verificar a conexão com o Supabase.</div>
+          </div>
+          <div class="cfg-actions-row">
             <button type="button" class="btn btn-primary" onclick="runFullCloudDiagnostic()">🔄 Verificar Tabelas Agora</button>
-            <button type="button" class="btn btn-outline" onclick="openAdminSupabaseModal()">⚙️ Alterar Configuração Supabase</button>
+            <button type="button" class="btn btn-outline" onclick="openAdminSupabaseModal()">⚙️ Alterar Conexão Supabase</button>
           </div>
         </div>
-        <div class="card">
-          <h3>💾 Backup &amp; Importação de Dados</h3>
-          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">
-            Exporte ou importe seus leads, contadores e prospecções em formato JSON:
+
+        <div class="card futuristic-chart-card">
+          <div class="card-header">
+            <h3>💾 Backup &amp; Restauração Seletiva (.JSON)</h3>
+            <span>Leads, Prospecções, Contadores &amp; Metas</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.55;margin-bottom:10px;">
+            Exporte todos os dados em arquivo JSON ou escolha exatamente quais módulos deseja importar para o Supabase:
           </p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <div class="cfg-import-checks">
+            <label class="check-pill"><input type="checkbox" id="cfgImpLeads" checked> Leads</label>
+            <label class="check-pill"><input type="checkbox" id="cfgImpProsp" checked> Prospecções</label>
+            <label class="check-pill"><input type="checkbox" id="cfgImpCnt" checked> Contadores</label>
+            <label class="check-pill"><input type="checkbox" id="cfgImpMetas"> Metas (local)</label>
+          </div>
+          <div class="cfg-actions-row">
             <button type="button" class="btn btn-primary" onclick="downloadBackupJSON()">💾 Baixar Backup (.JSON)</button>
             <label class="btn btn-success" style="cursor:pointer;">
               📂 Importar Backup (.JSON)
@@ -1265,7 +1308,85 @@
           </div>
         </div>
       </div>
+
+      <div class="cfg-grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>👤 Identidade &amp; Preferências do CRM</h3>
+            <span>Salvo neste navegador</span>
+          </div>
+          <div class="cfg-form-grid">
+            <div class="form-group">
+              <label>Nome Padrão do Vendedor</label>
+              <input type="text" id="cfgVendedorNome" placeholder="PEDRO IVO G. LERMEN">
+            </div>
+            <div class="form-group">
+              <label>Telefone / WhatsApp</label>
+              <input type="text" id="cfgVendedorTel" placeholder="(64) 99999-9999">
+            </div>
+            <div class="form-group span-2">
+              <label>URL da Logo Personalizada (Opcional)</label>
+              <input type="text" id="cfgLogoUrl" placeholder="./logo-crm-pedro-ivo.png">
+            </div>
+            <div class="form-group">
+              <label>Tema Padrão</label>
+              <select id="cfgThemeDefault">
+                <option value="light">Tema Claro</option>
+                <option value="dark">Tema Escuro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estado da Barra Lateral</label>
+              <select id="cfgSidebarDefault">
+                <option value="collapsed">Recolhida (Compacta)</option>
+                <option value="expanded">Expandida</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Densidade do Dashboard</label>
+              <select id="cfgDashModeDefault">
+                <option value="full">Completa</option>
+                <option value="exec">Executiva</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <label class="check-pill">
+                <input type="checkbox" id="cfgForceUpper"> Preferência de maiúsculas
+              </label>
+            </div>
+          </div>
+          <div class="cfg-actions-row">
+            <button type="button" class="btn btn-primary" onclick="saveConfigPreferences()">💾 Salvar Preferências</button>
+            <button type="button" class="btn btn-outline" onclick="resetBrandLogoDefault()">Restaurar Logo Padrão</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>🛡️ Parâmetros &amp; Manutenção</h3>
+            <span>Regras ativas e cache</span>
+          </div>
+          <div class="cfg-rules-list" style="margin-bottom:14px;">
+            <div class="cfg-rule-item">
+              <span>Comissões &amp; Relatórios</span>
+              <strong>Software &amp; Equip. (sem Migração BD)</strong>
+            </div>
+            <div class="cfg-rule-item">
+              <span>Critérios de Contadores</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openTierConfigModal()">⚙️ Ouro / Prata / Bronze</button>
+            </div>
+            <div class="cfg-rule-item">
+              <span>Versão do Módulo Config</span>
+              <code>v20261221cfg</code>
+            </div>
+          </div>
+          <div class="cfg-actions-row">
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearLocalCachesKeepSession()">🧹 Limpar Cache Local (manter login)</button>
+          </div>
+        </div>
+      </div>
     </section>
+    
   </div>
 </div>
 
@@ -2593,7 +2714,7 @@
 <script src="js/10-comissoes.js?v=20261218com2"></script>
 <script src="js/11-metas.js?v=20261218"></script>
 <script src="js/12-relatorios.js?v=20261221rep"></script>
-<script src="js/13-charts-backup.js"></script>
+<script src="js/13-charts-backup.js?v=20261221cfg"></script>
 <script src="js/14-print-pedido.js?v=20261217c"></script>
 <script src="js/15-mapa-roteiro.js?v=20261218"></script>
 <script>
