@@ -3301,3 +3301,121 @@ body.light-theme .prosp-whats-inline {
 }
 body.light-theme tr.prosp-row-pendente td:first-child { border-left: 4px solid #00B4F0; }
 body.light-theme tr.prosp-row-convertida td:first-child { border-left: 4px solid #10B981; }
+/* ==========================================================================
+   UPGRADE ABA PROSPECÇÕES (v20261221prosp2)
+   Cole ao final de css/styles.css
+   ========================================================================== */
+.prosp-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.prosp-addr-sub {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.prosp-whats-inline {
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.light-theme .prosp-whats-inline {
+  background: #D1FAE5;
+  color: #065F46;
+}
+.prosp-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.prosp-pwa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(0, 180, 240, 0.12);
+  color: var(--bema-cyan-bright);
+  border: 1px solid var(--border-strong);
+}
+body.light-theme tr.prosp-row-pendente td:first-child { border-left: 4px solid #00B4F0; }
+body.light-theme tr.prosp-row-convertida td:first-child { border-left: 4px solid #10B981; }
+
+/* Ficha 360º da Prospecção */
+tr.prosp-row-clickable { cursor: pointer; }
+tr.prosp-row-clickable:hover td { background: rgba(0, 180, 240, 0.06); }
+body.light-theme tr.prosp-row-clickable:hover td { background: #F0F9FF; }
+.p360-body { padding: 14px 2px; }
+.p360-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-2, rgba(15, 23, 42, 0.55));
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+}
+.p360-hero-main { display: flex; align-items: center; gap: 12px; }
+.p360-avatar { width: 46px; height: 46px; font-size: 16px; }
+.p360-company { font-size: 17px; font-weight: 800; }
+.p360-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.p360-status-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.p360-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.p360-kpi {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+.p360-kpi small { display: block; font-size: 11px; color: var(--text-muted); }
+.p360-kpi strong { font-size: 14px; }
+.p360-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.p360-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+.p360-card-title { font-size: 12.5px; font-weight: 800; margin-bottom: 8px; color: var(--bema-cyan-bright); }
+.p360-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-size: 13px;
+}
+.p360-kv:last-of-type { border-bottom: none; }
+.p360-kv span { color: var(--text-secondary); }
+.p360-inline-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.p360-notes { font-size: 13px; line-height: 1.5; color: var(--text-primary); }
+.p360-linked-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
