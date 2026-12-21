@@ -26,6 +26,6 @@ Sistema de Gestão Comercial Inteligente (CRM Web + PWA de Prospecção em Campo
     ├── 11-metas.js            # Metas comerciais e projeção algorítmica
     ├── 12-relatorios.js       # Centro de Inteligência e relatórios comparativos
     ├── 13-charts-backup.js    # Gráficos (Chart.js), diagnóstico e backup CSV/JSON
-    └── 14-print-pedido.js     # Impressão A4/PDF e Ficha de Pedido oficial BemaSoft
-    └── 15-mapa-roteiro.js     # Módulo de mapas e roteiros
+    ├── 14-print-pedido.js     # Impressão A4/PDF e Ficha de Pedido oficial BemaSoft
+    └── 15-mapa-roteiro.js     # Mapa comercial, pins por status e roteirização diária
 ```
