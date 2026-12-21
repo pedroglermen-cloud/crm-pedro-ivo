@@ -197,4 +197,285 @@ function exportProspeccoesCSV() {
   ]);
   downloadCSV('visitas_prospeccao_crm.csv', headers, rows);
 }
+/* ==========================================================================
+   IMPRESSÃO INTELIGENTE DE PROSPECÇÕES (A4 / PDF)
+   ========================================================================== */
+function syncProspeccoesPrintContadorOptions() {
+  const src = document.getElementById('pContadorFilter');
+  const dst = document.getElementById('pp_contador');
+  if (!src || !dst) return;
+  const current = dst.value;
+  dst.innerHTML = src.innerHTML;
+  if (current) dst.value = current;
+}
+
+function openProspeccoesPrintModal() {
+  const modal = document.getElementById('prospeccoesPrintModal');
+  if (!modal) return;
+  syncProspeccoesPrintContadorOptions();
+
+  // Pré-preenche com os filtros ativos da tabela se o modal ainda estiver vazio
+  const setIfEmpty = (dstId, srcId) => {
+    const dst = document.getElementById(dstId);
+    const src = document.getElementById(srcId);
+    if (dst && src && !dst.value && src.value) dst.value = src.value;
+  };
+  setIfEmpty('pp_busca', 'pBusca');
+  setIfEmpty('pp_cidade', 'pCidade');
+  setIfEmpty('pp_contador', 'pContadorFilter');
+  setIfEmpty('pp_status', 'pStatusConv');
+  setIfEmpty('pp_data_ini', 'pDataIni');
+  setIfEmpty('pp_data_fim', 'pDataFim');
+
+  updateProspeccoesPrintPreview();
+  modal.classList.add('open');
+}
+
+function closeProspeccoesPrintModal() {
+  const modal = document.getElementById('prospeccoesPrintModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function resetProspeccoesPrintFilters() {
+  ['pp_data_ini', 'pp_data_fim', 'pp_cidade', 'pp_status', 'pp_origem', 'pp_contador', 'pp_busca'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  if (document.getElementById('pp_ordem')) document.getElementById('pp_ordem').value = 'data_desc';
+  if (document.getElementById('pp_agrupar')) document.getElementById('pp_agrupar').value = 'flat';
+  if (document.getElementById('pp_sec_kpis')) document.getElementById('pp_sec_kpis').checked = true;
+  if (document.getElementById('pp_col_tel')) document.getElementById('pp_col_tel').checked = true;
+  if (document.getElementById('pp_col_cnt')) document.getElementById('pp_col_cnt').checked = true;
+  if (document.getElementById('pp_col_end')) document.getElementById('pp_col_end').checked = false;
+  if (document.getElementById('pp_col_obs')) document.getElementById('pp_col_obs').checked = true;
+  if (document.getElementById('pp_col_status')) document.getElementById('pp_col_status').checked = true;
+
+  document.querySelectorAll('#prospeccoesPrintModal .rep-quick-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.pp === 'tudo');
+  });
+  updateProspeccoesPrintPreview();
+}
+
+function setProspeccoesPrintQuickPeriod(preset, btnEl) {
+  const now = new Date();
+  const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let ini = '';
+  let fim = '';
+
+  if (preset === 'hoje') {
+    ini = fim = toISO(now);
+  } else if (preset === '7d') {
+    fim = toISO(now);
+    const d7 = new Date(now);
+    d7.setDate(d7.getDate() - 6);
+    ini = toISO(d7);
+  } else if (preset === 'mes_atual') {
+    ini = toISO(new Date(now.getFullYear(), now.getMonth(), 1));
+    fim = toISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  } else if (preset === 'mes_anterior') {
+    ini = toISO(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    fim = toISO(new Date(now.getFullYear(), now.getMonth(), 0));
+  }
+
+  if (document.getElementById('pp_data_ini')) document.getElementById('pp_data_ini').value = ini;
+  if (document.getElementById('pp_data_fim')) document.getElementById('pp_data_fim').value = fim;
+
+  document.querySelectorAll('#prospeccoesPrintModal .rep-quick-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  updateProspeccoesPrintPreview();
+}
+
+function getFilteredProspeccoesForPrint() {
+  const base = Array.isArray(allProspeccoes) ? allProspeccoes : [];
+  const q = (document.getElementById('pp_busca')?.value || '').trim().toLowerCase();
+  const qDigits = typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(q) : q.replace(/\D/g, '');
+  const cid = (document.getElementById('pp_cidade')?.value || '').trim().toLowerCase();
+  const stConv = document.getElementById('pp_status')?.value || '';
+  const origem = document.getElementById('pp_origem')?.value || '';
+  const cntId = document.getElementById('pp_contador')?.value || '';
+  const di = document.getElementById('pp_data_ini')?.value || '';
+  const df = document.getElementById('pp_data_fim')?.value || '';
+  const ordem = document.getElementById('pp_ordem')?.value || 'data_desc';
+
+  const list = base.filter(p => {
+    if (cid && !(p.cidade || '').toLowerCase().includes(cid)) return false;
+    if (cntId && String(p.contador_id || '') !== String(cntId)) return false;
+    if (origem === 'CONTADOR' && !p.contador_id) return false;
+    if (origem === 'DIRETO' && p.contador_id) return false;
+    if (stConv === 'PENDENTE' && p.convertido_lead_id) return false;
+    if (stConv === 'CONVERTIDA' && !p.convertido_lead_id) return false;
+    if (di && (p.data_visita || '') < di) return false;
+    if (df && (p.data_visita || '') > df) return false;
+    if (q) {
+      const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || '') : '';
+      const textMatch = [p.nome_empresa, p.contato, p.cidade, p.endereco, p.observacao, cntName]
+        .some(v => String(v || '').toLowerCase().includes(q));
+      const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(p.telefone) : String(p.telefone || '').replace(/\D/g, '')).includes(qDigits);
+      if (!textMatch && !phoneMatch) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (ordem === 'data_asc') return String(a.data_visita || '').localeCompare(String(b.data_visita || ''));
+    if (ordem === 'cidade_asc') return String(a.cidade || '').localeCompare(String(b.cidade || ''), 'pt-BR');
+    if (ordem === 'empresa_asc') return String(a.nome_empresa || '').localeCompare(String(b.nome_empresa || ''), 'pt-BR');
+    if (ordem === 'status_asc') return (a.convertido_lead_id ? 1 : 0) - (b.convertido_lead_id ? 1 : 0);
+    return String(b.data_visita || '').localeCompare(String(a.data_visita || ''));
+  });
+
+  return list;
+}
+
+function updateProspeccoesPrintPreview() {
+  const box = document.getElementById('pp_preview_count');
+  if (!box) return;
+  const list = getFilteredProspeccoesForPrint();
+  const conv = list.filter(p => Boolean(p.convertido_lead_id)).length;
+  const pend = list.length - conv;
+  const taxa = list.length > 0 ? ((conv / list.length) * 100).toFixed(1) : '0.0';
+  box.textContent = `${list.length} visita(s) selecionada(s) • ${pend} pendente(s) • ${conv} convertida(s) (${taxa}%)`;
+}
+
+function escapePrintText(v) {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function executeProspeccoesPrintReport() {
+  const list = getFilteredProspeccoesForPrint();
+  const sheet = document.getElementById('printOnlySheet');
+  if (!sheet) return;
+
+  const showKpis = !!document.getElementById('pp_sec_kpis')?.checked;
+  const showTel = !!document.getElementById('pp_col_tel')?.checked;
+  const showCnt = !!document.getElementById('pp_col_cnt')?.checked;
+  const showEnd = !!document.getElementById('pp_col_end')?.checked;
+  const showObs = !!document.getElementById('pp_col_obs')?.checked;
+  const showStatus = !!document.getElementById('pp_col_status')?.checked;
+  const groupByCity = (document.getElementById('pp_agrupar')?.value || 'flat') === 'cidade';
+
+  const total = list.length;
+  const conv = list.filter(p => Boolean(p.convertido_lead_id)).length;
+  const pend = total - conv;
+  const taxa = total > 0 ? ((conv / total) * 100).toFixed(1) : '0.0';
+
+  const filterChips = [];
+  const di = document.getElementById('pp_data_ini')?.value || '';
+  const df = document.getElementById('pp_data_fim')?.value || '';
+  const cid = document.getElementById('pp_cidade')?.value?.trim() || '';
+  const stConv = document.getElementById('pp_status')?.value || '';
+  const origem = document.getElementById('pp_origem')?.value || '';
+  const cntId = document.getElementById('pp_contador')?.value || '';
+  const busca = document.getElementById('pp_busca')?.value?.trim() || '';
+
+  if (di || df) filterChips.push(`Período: ${di ? fmtBR(di) : 'Início'} até ${df ? fmtBR(df) : 'Atual'}`);
+  if (cid) filterChips.push(`Cidade: ${cid}`);
+  if (stConv) filterChips.push(`Status: ${stConv === 'PENDENTE' ? 'Aguardando Conversão' : 'Já Gerou Lead'}`);
+  if (origem) filterChips.push(`Origem: ${origem === 'CONTADOR' ? 'Contador' : 'Direto'}`);
+  if (cntId && typeof getContadorNameById === 'function') filterChips.push(`Contador: ${getContadorNameById(cntId)}`);
+  if (busca) filterChips.push(`Busca: "${busca}"`);
+
+  const headers = [
+    '<th>#</th>',
+    '<th>Data</th>',
+    '<th>Empresa / Contato</th>',
+    showTel ? '<th>Telefone</th>' : '',
+    '<th>Cidade</th>',
+    showCnt ? '<th>Contador</th>' : '',
+    showEnd ? '<th>Endereço</th>' : '',
+    showObs ? '<th>Observação</th>' : '',
+    showStatus ? '<th>Status</th>' : ''
+  ].filter(Boolean).join('');
+
+  const renderRow = (p, idx) => {
+    const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || 'Direto') : 'Direto';
+    const statusTxt = p.convertido_lead_id ? `Convertida (Lead #${p.convertido_lead_id})` : 'Em Prospecção';
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td style="white-space:nowrap;">${escapePrintText(typeof fmtBR === 'function' ? fmtBR(p.data_visita) : (p.data_visita || ''))}</td>
+        <td><strong>${escapePrintText(p.nome_empresa || '')}</strong><br><span style="font-size:7pt;color:#475569;">${escapePrintText(p.contato || '')}</span></td>
+        ${showTel ? `<td style="white-space:nowrap;">${escapePrintText(p.telefone || '—')}</td>` : ''}
+        <td>${escapePrintText(p.cidade || '—')}</td>
+        ${showCnt ? `<td>${escapePrintText(cntName)}</td>` : ''}
+        ${showEnd ? `<td>${escapePrintText(p.endereco || '—')}</td>` : ''}
+        ${showObs ? `<td>${escapePrintText(p.observacao || '—')}</td>` : ''}
+        ${showStatus ? `<td style="white-space:nowrap;font-weight:700;">${escapePrintText(statusTxt)}</td>` : ''}
+      </tr>
+    `;
+  };
+
+  let bodyHtml = '';
+  if (!list.length) {
+    const colCount = headers.split('<th>').length - 1;
+    bodyHtml = `<table class="print-sheet-table"><thead><tr>${headers}</tr></thead><tbody><tr><td colspan="${colCount}" style="text-align:center;padding:12px;">Nenhuma visita encontrada para os filtros selecionados.</td></tr></tbody></table>`;
+  } else if (groupByCity) {
+    const groups = new Map();
+    list.forEach(p => {
+      const key = (p.cidade || 'Sem Cidade').trim();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+    const colCount = headers.split('<th>').length - 1;
+    bodyHtml = Array.from(groups.entries()).map(([city, items]) => {
+      const cityConv = items.filter(x => Boolean(x.convertido_lead_id)).length;
+      const cityPend = items.length - cityConv;
+      return `
+        <div class="print-sheet-section-title">Cidade: ${escapePrintText(city)} (${items.length} visita(s) • ${cityPend} pendente(s) • ${cityConv} convertida(s))</div>
+        <table class="print-sheet-table">
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${items.map((p, i) => renderRow(p, i)).join('')}</tbody>
+        </table>
+      `;
+    }).join('');
+  } else {
+    bodyHtml = `
+      <table class="print-sheet-table">
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${list.map((p, i) => renderRow(p, i)).join('')}</tbody>
+      </table>
+    `;
+  }
+
+  const nowStr = new Date().toLocaleString('pt-BR');
+  sheet.innerHTML = `
+    <div class="print-sheet-header">
+      <div>
+        <h1>RELATÓRIO DE VISITAS DE PROSPECÇÃO — BEMASOFT</h1>
+        <p>${filterChips.length ? escapePrintText(filterChips.join(' • ')) : 'Filtros: Todas as visitas registadas'}</p>
+      </div>
+      <div class="print-sheet-meta">
+        <strong>Emitido em:</strong> ${escapePrintText(nowStr)}<br>
+        <strong>Total exibido:</strong> ${total} visita(s)
+      </div>
+    </div>
+    ${showKpis ? `
+      <table class="print-sheet-table" style="margin-bottom:8px;">
+        <tbody>
+          <tr>
+            <td><strong>Total de Visitas:</strong> ${total}</td>
+            <td><strong>Aguardando Conversão:</strong> ${pend}</td>
+            <td><strong>Convertidas em Lead:</strong> ${conv}</td>
+            <td><strong>Taxa de Conversão:</strong> ${taxa}%</td>
+          </tr>
+        </tbody>
+      </table>
+    ` : ''}
+    ${bodyHtml}
+  `;
+
+  closeProspeccoesPrintModal();
+  setTimeout(() => window.print(), 120);
+}
+
+window.openProspeccoesPrintModal = openProspeccoesPrintModal;
+window.closeProspeccoesPrintModal = closeProspeccoesPrintModal;
+window.resetProspeccoesPrintFilters = resetProspeccoesPrintFilters;
+window.setProspeccoesPrintQuickPeriod = setProspeccoesPrintQuickPeriod;
+window.updateProspeccoesPrintPreview = updateProspeccoesPrintPreview;
+window.executeProspeccoesPrintReport = executeProspeccoesPrintReport;
 
