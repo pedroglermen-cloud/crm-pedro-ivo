@@ -448,7 +448,7 @@
         </div>
 
         <div class="filters-bar" style="margin-bottom:14px;">
-          <input type="text" id="pBusca" placeholder="Buscar empresa, contato, telefone ou endereço..." oninput="renderProspeccoesTable()" style="width:240px;">
+          <input type="text" id="pBusca" placeholder="Buscar empresa, CNPJ, contato, telefone, sistema..." oninput="renderProspeccoesTable()" style="width:240px;">
           <input type="text" id="pCidade" list="prospCityDatalist" placeholder="Cidade..." oninput="renderProspeccoesTable()" style="width:145px;">
           <select id="pContadorFilter" onchange="renderProspeccoesTable()" class="contador-select-dinamico-filtro">
             <option value="">Contador: Todos</option>
@@ -1619,11 +1619,11 @@
 
 <!-- MODAL DE CADASTRO / EDIÇÃO DE VISITA DE PROSPECÇÃO -->
 <div class="modal-backdrop" id="prospeccaoModal">
-  <div class="modal" style="max-width:720px;">
+  <div class="modal" style="max-width:780px;">
     <div class="modal-header">
       <div>
         <h3 id="prospModalTitle" class="modal-title">🚶 Nova Visita de Prospecção</h3>
-        <small id="prospModalSubtitle" class="modal-subtitle">Registro rápido de campo com data automática, detecção de duplicidade e conversão direta</small>
+        <small id="prospModalSubtitle" class="modal-subtitle">Registro completo sincronizado com o App de Campo (app.html)</small>
       </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeProspeccaoModal()">✕</button>
     </div>
@@ -1632,7 +1632,9 @@
 
     <form id="prospeccaoForm" onsubmit="saveProspeccao(event)">
       <input type="hidden" id="prospId">
-      <div class="form-section-card" style="margin-bottom:0;">
+      <input type="hidden" id="prospClientIdHidden">
+
+      <div class="form-section-card" style="margin-bottom:10px;">
         <div class="form-section-title">📍 Dados da Visita &amp; Contato</div>
         <div class="form-grid">
           <div class="form-group">
@@ -1641,11 +1643,11 @@
           </div>
           <div class="form-group">
             <label>Contato (Pessoa) *</label>
-            <input type="text" id="p_contato" required placeholder="Ex: Carlos Mendes">
+            <input type="text" id="p_contato" required placeholder="Ex: CARLOS MENDES" style="text-transform:uppercase;">
           </div>
           <div class="form-group">
             <label>Nome da Empresa *</label>
-            <input type="text" id="p_nome_empresa" required placeholder="Ex: Padaria Central" oninput="updateProspDupBanner()">
+            <input type="text" id="p_nome_empresa" required placeholder="Ex: PADARIA CENTRAL" style="text-transform:uppercase;" oninput="updateProspDupBanner()">
           </div>
           <div class="form-group">
             <label>Telefone *</label>
@@ -1665,9 +1667,86 @@
             <label>Endereço</label>
             <input type="text" id="p_endereco" placeholder="Rua, número, bairro...">
           </div>
+        </div>
+      </div>
+
+      <details id="prospExtraDetails" class="form-section-card" style="margin-bottom:10px;">
+        <summary style="cursor:pointer;font-weight:800;font-size:12.5px;color:var(--bema-cyan-bright);user-select:none;">
+          🧾 Dados Fiscais, CNPJ &amp; Migração BD (Opcional)
+        </summary>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group span-2">
+            <label>CNPJ (Busca Automática)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="p_cnpj" placeholder="00.000.000/0001-00" oninput="maskCnpjProsp(this); updateProspDupBanner()" style="flex:1;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnBuscarCnpjProsp" onclick="buscarCnpjProspeccao()" style="white-space:nowrap;height:36px;">🔍 Buscar CNPJ</button>
+            </div>
+            <small id="prospCnpjFeedback" style="font-size:11px;display:block;margin-top:3px;"></small>
+          </div>
+          <div class="form-group">
+            <label>CPF Representante</label>
+            <input type="text" id="p_cpf_representante" placeholder="000.000.000-00" oninput="maskCpfProsp(this)">
+          </div>
+          <div class="form-group">
+            <label>Sistema Atual</label>
+            <input type="text" id="p_sistema_atual" placeholder="Ex: SIC, ALTERDATA..." style="text-transform:uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Inscrição Estadual (IE)</label>
+            <input type="text" id="p_ie" placeholder="Isento ou Nº IE">
+          </div>
+          <div class="form-group">
+            <label>CNAE Principal</label>
+            <input type="text" id="p_cnae" placeholder="Descrição ou código CNAE">
+          </div>
+        </div>
+      </details>
+
+      <div class="form-section-card" style="margin-bottom:0;">
+        <div class="form-section-title">🎯 Qualificação, Retorno &amp; Observação</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Segmento</label>
+            <input type="text" id="p_segmento" placeholder="Ex: Supermercado, Padaria...">
+          </div>
+          <div class="form-group">
+            <label>Nº de PDVs</label>
+            <input type="number" min="0" id="p_pdvs" placeholder="Ex: 2">
+          </div>
+          <div class="form-group">
+            <label>Interesse</label>
+            <select id="p_interesse">
+              <option value="">Não definido</option>
+              <option value="Quente">🔥 Quente</option>
+              <option value="Morno">🌤️ Morno</option>
+              <option value="Frio">❄️ Frio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Resultado da Visita</label>
+            <select id="p_resultado_visita">
+              <option value="">Não definido</option>
+              <option value="Conversou com decisor">Conversou com decisor</option>
+              <option value="Pediu proposta">Pediu proposta</option>
+              <option value="Decisor ausente">Decisor ausente</option>
+              <option value="Agendou demonstração">Agendou demonstração</option>
+              <option value="Sem interesse no momento">Sem interesse no momento</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Próxima Ação</label>
+            <input type="text" id="p_proxima_acao" placeholder="Ex: Enviar orçamento">
+          </div>
+          <div class="form-group">
+            <label>Data Retorno / Hora</label>
+            <div style="display:flex;gap:6px;">
+              <input type="date" id="p_retorno_data" style="flex:1;">
+              <input type="time" id="p_retorno_hora" style="width:100px;">
+            </div>
+          </div>
           <div class="form-group span-3">
             <label>Observação</label>
-            <textarea id="p_observacao" rows="3" placeholder="Anotações da visita, sistema atual, interesse demonstrado..."></textarea>
+            <textarea id="p_observacao" rows="3" placeholder="Anotações da visita, dores do cliente, interesse demonstrado..."></textarea>
             <div class="prosp-quick-obs-row">
               <button type="button" class="quick-chip" onclick="fillProspQuickObs('Interesse em PDV/NFC-e')">+ PDV/NFC-e</button>
               <button type="button" class="quick-chip" onclick="fillProspQuickObs('Pediu proposta')">+ Pediu proposta</button>
@@ -2936,7 +3015,7 @@
 <script src="js/02-auth-supabase.js"></script>
 <script src="js/03-core-data.js"></script>
 <script src="js/04-contadores.js?v=20261218cnt2"></script>
-<script src="js/05-prospeccoes.js?v=20261221prosp2"></script>
+<script src="js/05-prospeccoes.js?v=20261221prosp6"></script>
 <script src="js/06-dashboard.js"></script>
 <script src="js/07-leads.js?v=20261218f"></script>
 <script src="js/08-kanban.js?v=20261218kan1"></script>
