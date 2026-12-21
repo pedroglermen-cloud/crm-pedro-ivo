@@ -3120,3 +3120,108 @@ body.light-theme .tag-pill {
     grid-template-columns: 1fr;
   }
 }
+/* ==========================================================================
+   UPGRADE VISUAL & FUNCIONAL — CONFIGURAÇÕES / NUVEM & BACKUP (v20261221cfg)
+   Cole ao final de css/styles.css
+   Compatível com Tema Claro e Tema Escuro
+   ========================================================================== */
+.cfg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.cfg-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cfg-form-grid .span-2 {
+  grid-column: span 2;
+}
+.cfg-diag-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+.cfg-diag-table th,
+.cfg-diag-table td {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.cfg-status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cfg-status-pill.ok {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.cfg-status-pill.warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.cfg-status-pill.err {
+  background: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+body.light-theme .cfg-status-pill.ok { background: #D1FAE5; color: #065F46; }
+body.light-theme .cfg-status-pill.warn { background: #FEF3C7; color: #92400E; }
+body.light-theme .cfg-status-pill.err { background: #FEE2E2; color: #991B1B; }
+
+.cfg-import-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.cfg-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cfg-rules-list {
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.cfg-rule-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+.cfg-rule-item strong {
+  color: var(--text-primary);
+}
+@media (max-width: 960px) {
+  .cfg-grid-2,
+  .cfg-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .cfg-form-grid .span-2 {
+    grid-column: span 1;
+  }
+}
