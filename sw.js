@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prospeccao-pedro-v8';
+const CACHE_NAME = 'prospeccao-pedro-v9';
 const LOCAL_ASSETS = [
   '/app.html',
   '/manifest.json',
