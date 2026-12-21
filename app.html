@@ -362,7 +362,7 @@
 <!-- APP PRINCIPAL -->
 <div class="container" id="appMain" style="display:none;">
   <div class="offline-banner" id="offlineBanner">
-    📴 <strong>Modo Offline Ativo:</strong> suas visitas e edições estão sendo salvas localmente e serão sincronizadas automaticamente com o CRM assim que houver internet.
+    📴 <strong>Modo Offline Ativo:</strong> visitas, edições, conversões e histórico estão sendo salvos localmente e serão sincronizados com o CRM assim que houver internet.
   </div>
 
   <div class="kpi-strip">
@@ -390,16 +390,16 @@
             <input type="date" id="v_data" required>
           </div>
           <div class="form-group">
-            <label>Cidade *</label>
-            <input type="text" id="v_cidade" class="upper" required placeholder="EX: MINEIROS" list="cidadesSugestoes">
+            <label>Cidade / UF *</label>
+            <input type="text" id="v_cidade" class="upper" required placeholder="EX: MINEIROS - GO" list="cidadesSugestoes">
             <datalist id="cidadesSugestoes">
-              <option value="MINEIROS">
-              <option value="JATAÍ">
-              <option value="SANTA RITA DO ARAGUAIA">
-              <option value="PORTELÂNDIA">
-              <option value="CHAPADÃO DO CÉU">
-              <option value="CAIAPÔNIA">
-              <option value="PEROLÂNDIA">
+              <option value="MINEIROS - GO">
+              <option value="JATAÍ - GO">
+              <option value="SANTA RITA DO ARAGUAIA - GO">
+              <option value="PORTELÂNDIA - GO">
+              <option value="CHAPADÃO DO CÉU - GO">
+              <option value="CAIAPÔNIA - GO">
+              <option value="PEROLÂNDIA - GO">
             </datalist>
           </div>
         </div>
@@ -420,14 +420,14 @@
           </div>
         </div>
 
-        <!-- DADOS FISCAIS & MIGRAÇÃO (EXPANSÍVEL) -->
+        <!-- DADOS FISCAIS & MIGRAÇÃO -->
         <button type="button" class="collapsible-toggle" onclick="toggleFiscalPanel()">
-          <span>🏢 Dados Fiscais &amp; Migração BD (Opcional)</span>
+          <span>🏢 Dados Fiscais, CNPJ &amp; Migração BD</span>
           <span id="fiscalToggleArrow">▼</span>
         </button>
         <div class="collapsible-panel" id="fiscalPanel">
           <div class="form-group">
-            <label>CNPJ (Consulta automática online)</label>
+            <label>CNPJ (BrasilAPI + fallback ReceitaWS)</label>
             <div class="addr-wrap">
               <input type="text" id="v_cnpj" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)" inputmode="numeric">
               <button type="button" class="btn-cnpj" id="btnBuscaCnpj" onclick="lookupCNPJ()">🔍 Buscar</button>
@@ -568,7 +568,7 @@
     </div>
     <div class="filter-bar" id="listFilterBar">
       <button type="button" class="filter-pill active" data-filter="all" onclick="setListFilter('all', this)">Todas</button>
-      <button type="button" class="filter-pill" data-filter="retorno" onclick="setListFilter('retorno', this)">⏰ Retornos</button>
+      <button type="button" class="filter-pill" data-filter="retorno" onclick="setListFilter('retorno', this)">⏰ Retornos Ativos</button>
       <button type="button" class="filter-pill" data-filter="quente" onclick="setListFilter('quente', this)">🔥 Quentes</button>
       <button type="button" class="filter-pill" data-filter="queue" onclick="setListFilter('queue', this)">⏳ Fila Offline</button>
       <button type="button" class="filter-pill" data-filter="hoje" onclick="setListFilter('hoje', this)">📅 Hoje</button>
@@ -582,10 +582,10 @@
       <div class="card-title"><span>⚙️ Status, Offline &amp; Diagnóstico</span></div>
       <div class="info-box">
         <strong>Usuário:</strong> <span id="accEmail">—</span><br>
-        <strong>Cidade Padrão:</strong> <span id="accLastCity" style="color:var(--cyan-bright);">MINEIROS</span><br>
-        <strong>Visitas/Edições na Fila:</strong> <span id="accQueueCount" style="color:#D97706;font-weight:800;">0</span><br>
+        <strong>Cidade Padrão:</strong> <span id="accLastCity" style="color:var(--cyan-bright);">MINEIROS - GO</span><br>
+        <strong>Operações na Fila:</strong> <span id="accQueueCount" style="color:#D97706;font-weight:800;">0</span><br>
         <strong>Última Sincronização:</strong> <span id="accLastSync">—</span><br>
-        <strong>Integração:</strong> Tabelas <code>prospeccoes</code>, <code>contadores</code> e <code>leads</code>.
+        <strong>Integração:</strong> Tabelas <code>prospeccoes</code>, <code>contadores</code>, <code>leads</code> e <code>historico</code>.
       </div>
 
       <div style="display:flex;flex-direction:column;gap:9px;">
@@ -646,6 +646,7 @@ function escapeHTML(str) {
 }
 
 function todayStr() { return new Date().toISOString().split('T')[0]; }
+function nowIso() { return new Date().toISOString(); }
 function fmtBR(iso) {
   if (!iso) return '—';
   const [y, m, d] = String(iso).split('T')[0].split('-');
@@ -655,6 +656,7 @@ function genClientId() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   return 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
 }
+function onlyDigits(s) { return String(s || '').replace(/\D/g, ''); }
 
 function showToast(msg, type = 'ok') {
   const el = document.getElementById('toast');
@@ -689,14 +691,14 @@ function toggleFiscalPanel(forceOpen = null) {
 }
 
 function maskPhone(el) {
-  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  let v = onlyDigits(el.value).slice(0, 11);
   if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
   else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
   else el.value = v;
 }
 
 function maskCnpj(el) {
-  let v = el.value.replace(/\D/g, '').slice(0, 14);
+  let v = onlyDigits(el.value).slice(0, 14);
   v = v.replace(/^(\d{2})(\d)/, '$1.$2');
   v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
   v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
@@ -704,8 +706,9 @@ function maskCnpj(el) {
   el.value = v;
 }
 
+/* ====== BUSCA DE CNPJ (BrasilAPI + Fallback ReceitaWS + Checagem Duplicidade) ====== */
 async function lookupCNPJ() {
-  const raw = document.getElementById('v_cnpj').value.replace(/\D/g, '');
+  const raw = onlyDigits(document.getElementById('v_cnpj').value);
   if (raw.length !== 14) {
     showToast('Digite um CNPJ válido com 14 dígitos.', 'warn');
     return;
@@ -719,31 +722,66 @@ async function lookupCNPJ() {
   btn.disabled = true;
   try {
     let data = null;
+    // 1) BrasilAPI
     try {
       const r1 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
-      if (r1.ok) data = await r1.json();
+      if (r1.ok) {
+        const j = await r1.json();
+        data = {
+          nome: j.nome_fantasia || j.razao_social || '',
+          municipio: j.municipio || '',
+          uf: j.uf || '',
+          cnae: j.cnae_fiscal ? `${j.cnae_fiscal} ${j.cnae_fiscal_descricao || ''}`.trim() : '',
+          endereco: [j.logradouro, j.numero, j.bairro].filter(Boolean).join(', '),
+          telefone: j.ddd_telefone_1 || ''
+        };
+      }
     } catch (_) {}
 
+    // 2) Fallback ReceitaWS
+    if (!data) {
+      try {
+        const r2 = await fetch(`https://www.receitaws.com.br/v1/cnpj/${raw}`);
+        if (r2.ok) {
+          const j = await r2.json();
+          if (j.status !== 'ERROR') {
+            data = {
+              nome: j.fantasia || j.nome || '',
+              municipio: j.municipio || '',
+              uf: j.uf || '',
+              cnae: (j.atividade_principal && j.atividade_principal[0])
+                ? `${j.atividade_principal[0].code} ${j.atividade_principal[0].text}`.trim()
+                : '',
+              endereco: [j.logradouro, j.numero, j.bairro].filter(Boolean).join(', '),
+              telefone: j.telefone ? j.telefone.split('/')[0] : ''
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
     if (data) {
-      if (data.nome_fantasia || data.razao_social) {
-        document.getElementById('v_empresa').value = (data.nome_fantasia || data.razao_social).toUpperCase();
+      if (data.nome) document.getElementById('v_empresa').value = data.nome.toUpperCase();
+      if (data.municipio) {
+        const cityFull = data.uf ? `${data.municipio} - ${data.uf}` : data.municipio;
+        document.getElementById('v_cidade').value = cityFull.toUpperCase();
       }
-      if (data.municipio) document.getElementById('v_cidade').value = String(data.municipio).toUpperCase();
-      if (data.cnae_fiscal) {
-        document.getElementById('v_cnae').value = `${data.cnae_fiscal} ${data.cnae_fiscal_descricao || ''}`.trim().toUpperCase().slice(0, 80);
-      }
-      const end = [data.logradouro, data.numero, data.bairro].filter(Boolean).join(', ');
-      if (end && !document.getElementById('v_endereco').value) {
-        document.getElementById('v_endereco').value = end.toUpperCase();
-      }
-      if (data.ddd_telefone_1 && !document.getElementById('v_telefone').value) {
+      if (data.cnae) document.getElementById('v_cnae').value = data.cnae.toUpperCase().slice(0, 90);
+      if (data.endereco) document.getElementById('v_endereco').value = data.endereco.toUpperCase();
+      if (data.telefone && !document.getElementById('v_telefone').value) {
         const telEl = document.getElementById('v_telefone');
-        telEl.value = data.ddd_telefone_1;
+        telEl.value = onlyDigits(data.telefone).slice(0, 11);
         maskPhone(telEl);
       }
-      showToast('✅ Dados do CNPJ preenchidos!', 'ok');
+
+      const dup = findDuplicateVisit(raw, data.nome, null, null);
+      if (dup) {
+        showToast(`⚠️ Atenção: já existe visita para "${dup.nome_empresa}" (${fmtBR(dup.data_visita)}).`, 'warn');
+      } else {
+        showToast('✅ Dados do CNPJ preenchidos!', 'ok');
+      }
     } else {
-      showToast('CNPJ não encontrado na BrasilAPI.', 'warn');
+      showToast('CNPJ não encontrado (BrasilAPI e ReceitaWS).', 'warn');
     }
   } catch (_) {
     showToast('Falha ao consultar CNPJ.', 'err');
@@ -751,6 +789,19 @@ async function lookupCNPJ() {
     btn.textContent = '🔍 Buscar';
     btn.disabled = false;
   }
+}
+
+function findDuplicateVisit(cnpjDigits, empresaName, ignoreLocalId, ignoreCloudId) {
+  const nameNorm = String(empresaName || '').trim().toUpperCase();
+  const cnpjNorm = onlyDigits(cnpjDigits);
+  return getMergedVisits().find(v => {
+    if (ignoreLocalId && v._isQueue && String(v._localId) === String(ignoreLocalId)) return false;
+    if (ignoreCloudId && !v._isQueue && String(v.id) === String(ignoreCloudId)) return false;
+    const f = getVisitFields(v);
+    if (cnpjNorm && cnpjNorm.length === 14 && onlyDigits(f.cnpj) === cnpjNorm) return true;
+    if (nameNorm && nameNorm.length >= 6 && String(v.nome_empresa || '').trim().toUpperCase() === nameNorm) return true;
+    return false;
+  }) || null;
 }
 
 /* ====== QUALIFICAÇÃO CHIPS ====== */
@@ -867,7 +918,9 @@ function buildCombinedObs(obsText, metaObj) {
 }
 
 function getMergedVisits() {
-  const q = getOfflineQueue().filter(x => x._op !== 'update' && x._op !== 'convert_lead').map(item => ({ ...item, _isQueue: true }));
+  const q = getOfflineQueue()
+    .filter(x => x._op === 'insert' || !x._op)
+    .map(item => ({ ...item, _isQueue: true }));
   const queueIds = new Set(q.map(x => x._clientId).filter(Boolean));
   const cloud = cloudVisits.filter(v => {
     const p = parseMetaFromObs(v.observacao);
@@ -877,16 +930,24 @@ function getMergedVisits() {
   return [...q, ...cloud];
 }
 
+/* ====== FILTRO DE RETORNOS ATIVOS (SEM RUÍDO) ====== */
+function isActiveRetorno(v, hoje = todayStr()) {
+  if (v.convertido_lead_id) return false;
+  const f = getVisitFields(v);
+  if (!f.retorno_data) return false;
+  const res = String(f.resultado || '').toLowerCase();
+  const inte = String(f.interesse || '').toLowerCase();
+  if (res === 'sem interesse' || res === 'já é cliente' || inte === 'sem interesse') return false;
+  return f.retorno_data <= hoje;
+}
+
 function refreshCounters() {
   const q = getOfflineQueue();
   const hoje = todayStr();
   const merged = getMergedVisits();
 
   const hojeCount = merged.filter(v => v.data_visita === hoje).length;
-  const retornosPendentes = merged.filter(v => {
-    const r = getVisitFields(v).retorno_data;
-    return r && r <= hoje;
-  }).length;
+  const retornosPendentes = merged.filter(v => isActiveRetorno(v, hoje)).length;
 
   document.getElementById('kpiHoje').textContent = hojeCount;
   document.getElementById('kpiRetornos').textContent = retornosPendentes;
@@ -921,7 +982,7 @@ async function bootApp() {
   window.addEventListener('offline', updateNetworkUI);
   updateNetworkUI();
 
-  const lastCity = (localStorage.getItem(KEYS.LAST_CITY) || 'MINEIROS').toUpperCase();
+  const lastCity = (localStorage.getItem(KEYS.LAST_CITY) || 'MINEIROS - GO').toUpperCase();
   document.getElementById('v_data').value = todayStr();
   document.getElementById('v_cidade').value = lastCity;
   document.getElementById('todayLabel').textContent = fmtBR(todayStr());
@@ -1042,8 +1103,9 @@ function fillCurrentLocation() {
             const a = geo.address || {};
             const rua = [a.road, a.house_number, a.suburb || a.neighbourhood].filter(Boolean).join(', ');
             const cid = a.city || a.town || a.village || a.municipality;
+            const uf = a['ISO3166-2-lvl4'] ? a['ISO3166-2-lvl4'].split('-')[1] : '';
             if (rua) addrText = `${rua.toUpperCase()} (GPS: ${lat}, ${lon})`;
-            if (cid) document.getElementById('v_cidade').value = String(cid).toUpperCase();
+            if (cid) document.getElementById('v_cidade').value = (uf ? `${cid} - ${uf}` : cid).toUpperCase();
           }
         } catch (_) {}
       }
@@ -1096,6 +1158,27 @@ async function loadCloudContadores() {
   }
 }
 
+/* ====== HISTÓRICO DE INTERAÇÕES (ONLINE + FILA OFFLINE) ====== */
+async function logHistoryEvent(leadId, tipo, descricao) {
+  const payload = {
+    user_id: user ? user.id : null,
+    lead_id: leadId ? Number(leadId) : null,
+    tipo: tipo || 'INTERACAO',
+    descricao: String(descricao || '').slice(0, 500),
+    data_evento: nowIso()
+  };
+  if (navigator.onLine && sb && user) {
+    try {
+      const { error } = await sb.from('historico').insert(payload);
+      if (!error) return true;
+    } catch (_) {}
+  }
+  const q = getOfflineQueue();
+  q.push({ _op: 'historico', _localId: Date.now(), updated_at: nowIso(), ...payload });
+  setOfflineQueue(q);
+  return false;
+}
+
 /* ====== INSERÇÃO / EDIÇÃO INTELIGENTE COM PRESERVAÇÃO DE CID ====== */
 function buildMetaObject(fullRecord, existingCid = null) {
   return {
@@ -1111,7 +1194,8 @@ function buildMetaObject(fullRecord, existingCid = null) {
     cpf: fullRecord.cpf_representante,
     cnae: fullRecord.cnae,
     ie: fullRecord.ie,
-    sis: fullRecord.sistema_atual
+    sis: fullRecord.sistema_atual,
+    upd: fullRecord.updated_at || nowIso()
   };
 }
 
@@ -1120,7 +1204,7 @@ async function insertProspeccaoSmart(fullRecord) {
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
     cnpj, cpf_representante, cnae, ie, sistema_atual,
-    _clientId, _localId, _isQueue, _op, id, ...basePayload
+    _clientId, _localId, _isQueue, _op, id, updated_at, ...basePayload
   } = fullRecord;
 
   if (extColsOk !== '0') {
@@ -1161,10 +1245,9 @@ async function updateProspeccaoSmart(id, fullRecord) {
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
     cnpj, cpf_representante, cnae, ie, sistema_atual,
-    _clientId, _localId, _isQueue, _op, user_id, ...basePayload
+    _clientId, _localId, _isQueue, _op, user_id, updated_at, ...basePayload
   } = fullRecord;
 
-  // Preserva o cid existente no registro da nuvem para não quebrar sincronização/deduplicação
   const existingRow = cloudVisits.find(v => Number(v.id) === Number(id));
   const existingCid = existingRow ? parseMetaFromObs(existingRow.observacao).meta?.cid : null;
   const preservedCid = existingCid || _clientId || null;
@@ -1228,12 +1311,27 @@ async function saveQuickVisit(e) {
 
   const editLocalId = document.getElementById('editingLocalId').value;
   const editCloudId = document.getElementById('editingCloudId').value;
-  const clientId = genClientId();
+  const empresa = document.getElementById('v_empresa').value.trim().toUpperCase();
+  const cnpj = document.getElementById('v_cnpj').value.trim();
 
+  // Alerta de duplicidade antes de salvar nova visita
+  if (!editLocalId && !editCloudId) {
+    const dup = findDuplicateVisit(cnpj, empresa, null, null);
+    if (dup) {
+      const ok = confirm(`Possível duplicidade detectada:\n"${dup.nome_empresa}" já registrada em ${fmtBR(dup.data_visita)}.\n\nDeseja salvar mesmo assim?`);
+      if (!ok) {
+        btn.disabled = false;
+        return;
+      }
+    }
+  }
+
+  const clientId = genClientId();
+  const ts = nowIso();
   const record = {
     user_id: user.id,
     data_visita: document.getElementById('v_data').value || todayStr(),
-    nome_empresa: document.getElementById('v_empresa').value.trim().toUpperCase(),
+    nome_empresa: empresa,
     contato: document.getElementById('v_contato').value.trim().toUpperCase(),
     telefone: document.getElementById('v_telefone').value.trim(),
     cidade: cidade,
@@ -1247,18 +1345,20 @@ async function saveQuickVisit(e) {
     retorno_hora: document.getElementById('v_retorno_hora').value || null,
     segmento: document.getElementById('v_segmento').value || null,
     pdvs: document.getElementById('v_pdvs').value || null,
-    cnpj: document.getElementById('v_cnpj').value.trim() || null,
+    cnpj: cnpj || null,
     cpf_representante: document.getElementById('v_cpf_rep').value.trim().toUpperCase() || null,
     cnae: document.getElementById('v_cnae').value.trim().toUpperCase() || null,
     ie: document.getElementById('v_ie').value.trim().toUpperCase() || null,
     sistema_atual: document.getElementById('v_sistema_atual').value.trim().toUpperCase() || null,
+    updated_at: ts,
     _clientId: clientId
   };
 
-  // Edição de item na fila offline
   if (editLocalId) {
     const q = getOfflineQueue().map(item =>
-      String(item._localId) === String(editLocalId) ? { ...record, _localId: Number(editLocalId), _clientId: item._clientId || clientId } : item
+      String(item._localId) === String(editLocalId)
+        ? { ...record, _op: 'insert', _localId: Number(editLocalId), _clientId: item._clientId || clientId }
+        : item
     );
     setOfflineQueue(q);
     showToast('✅ Visita da fila offline atualizada!', 'ok');
@@ -1268,13 +1368,16 @@ async function saveQuickVisit(e) {
     return;
   }
 
-  // Edição de item já sincronizado na nuvem (com fila offline + cache otimista)
   if (editCloudId) {
     let synced = false;
     if (navigator.onLine && sb) {
       const res = await updateProspeccaoSmart(editCloudId, record);
       if (res.ok) {
         synced = true;
+        const existingRow = cloudVisits.find(v => Number(v.id) === Number(editCloudId));
+        if (record.retorno_data && existingRow && existingRow.convertido_lead_id) {
+          logHistoryEvent(existingRow.convertido_lead_id, 'RETORNO', `Retorno agendado para ${fmtBR(record.retorno_data)}${record.retorno_hora ? ' ' + record.retorno_hora : ''} — ${record.proxima_acao || record.resultado_visita}`);
+        }
         showToast('✅ Visita atualizada no CRM!', 'ok');
         await loadCloudVisits();
       }
@@ -1292,7 +1395,6 @@ async function saveQuickVisit(e) {
     return;
   }
 
-  // Nova visita
   let savedToCloud = false;
   if (navigator.onLine && sb) {
     const res = await insertProspeccaoSmart(record);
@@ -1370,16 +1472,12 @@ function editVisit(id, isQueue) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ====== CONVERTER EM LEAD ====== */
+/* ====== CONVERTER EM LEAD (ONLINE OU FILA OFFLINE) ====== */
 async function convertToLead(prospId) {
   const v = cloudVisits.find(x => Number(x.id) === Number(prospId));
   if (!v) return;
   if (v.convertido_lead_id) {
     showToast(`Esta prospecção já é o Lead #${v.convertido_lead_id}.`, 'warn');
-    return;
-  }
-  if (!navigator.onLine || !sb || !user) {
-    showToast('Conecte-se à internet para converter em Lead no CRM.', 'warn');
     return;
   }
   if (!confirm(`Converter "${v.nome_empresa}" em Lead no CRM?`)) return;
@@ -1398,15 +1496,33 @@ async function convertToLead(prospId) {
     observacoes: f.obsLimpa || `Convertido via app mobile em ${fmtBR(todayStr())}.`
   };
 
-  const { data: leadData, error: leadErr } = await sb.from('leads').insert(leadPayload).select('id').single();
-  if (leadErr) {
-    showToast('Erro ao criar Lead: ' + (leadErr.message || 'verifique RLS/colunas.'), 'err');
-    return;
+  if (navigator.onLine && sb && user) {
+    const { data: leadData, error: leadErr } = await sb.from('leads').insert(leadPayload).select('id').single();
+    if (!leadErr && leadData) {
+      await sb.from('prospeccoes').update({ convertido_lead_id: leadData.id }).eq('id', Number(prospId));
+      await logHistoryEvent(leadData.id, 'CONVERSAO', `Prospecção #${prospId} convertida em Lead via app mobile.`);
+      showToast(`🚀 Convertido em Lead #${leadData.id}!`, 'ok');
+      await loadCloudVisits();
+      return;
+    }
   }
 
-  await sb.from('prospeccoes').update({ convertido_lead_id: leadData.id }).eq('id', Number(prospId));
-  showToast(`🚀 Convertido em Lead #${leadData.id}!`, 'ok');
-  await loadCloudVisits();
+  // Fallback offline: enfileira conversão para executar ao reconectar
+  const q = getOfflineQueue().filter(x => !(x._op === 'convert_lead' && Number(x.prospId) === Number(prospId)));
+  q.push({ _op: 'convert_lead', _localId: Date.now(), updated_at: nowIso(), prospId: Number(prospId), leadPayload });
+  setOfflineQueue(q);
+  v._pendingConvert = true;
+  localStorage.setItem(KEYS.CACHE_VISITS, JSON.stringify(cloudVisits));
+  renderVisitsList();
+  showToast('📴 Conversão salva na fila offline! Será concluída ao reconectar.', 'warn');
+}
+
+function registerContactClick(prospId, canal) {
+  const v = cloudVisits.find(x => Number(x.id) === Number(prospId));
+  if (!v) return;
+  if (v.convertido_lead_id) {
+    logHistoryEvent(v.convertido_lead_id, canal, `Contato via ${canal} registrado pelo app mobile (${v.nome_empresa}).`);
+  }
 }
 
 /* ====== SINCRONIZAÇÃO OFFLINE ====== */
@@ -1427,6 +1543,19 @@ async function syncOfflineQueue(showFeedback = false) {
     if (item._op === 'update' && item.id) {
       const res = await updateProspeccaoSmart(item.id, item);
       if (res.ok) syncedCount++;
+      else remaining.push(item);
+    } else if (item._op === 'convert_lead' && item.prospId && item.leadPayload) {
+      const { data: leadData, error: leadErr } = await sb.from('leads').insert({ ...item.leadPayload, user_id: user.id }).select('id').single();
+      if (!leadErr && leadData) {
+        await sb.from('prospeccoes').update({ convertido_lead_id: leadData.id }).eq('id', Number(item.prospId));
+        syncedCount++;
+      } else {
+        remaining.push(item);
+      }
+    } else if (item._op === 'historico') {
+      const { _op, _localId, updated_at, ...hPayload } = item;
+      const { error } = await sb.from('historico').insert({ ...hPayload, user_id: user.id });
+      if (!error) syncedCount++;
       else remaining.push(item);
     } else {
       const payload = { ...item, user_id: user.id };
@@ -1512,10 +1641,10 @@ function renderVisitsList() {
 
   const merged = getMergedVisits().filter(v => {
     const f = getVisitFields(v);
-    if (activeListFilter === 'queue' && !v._isQueue && !v._pendingEdit) return false;
+    if (activeListFilter === 'queue' && !v._isQueue && !v._pendingEdit && !v._pendingConvert) return false;
     if (activeListFilter === 'hoje' && v.data_visita !== hoje) return false;
     if (activeListFilter === 'quente' && f.interesse !== 'Quente') return false;
-    if (activeListFilter === 'retorno' && !f.retorno_data) return false;
+    if (activeListFilter === 'retorno' && !isActiveRetorno(v, '9999-12-31')) return false;
 
     if (!term) return true;
     return [v.nome_empresa, v.contato, v.cidade, v.telefone, f.obsLimpa, f.resultado, f.proxima_acao, f.segmento, f.cnpj, f.sistema_atual]
@@ -1529,11 +1658,11 @@ function renderVisitsList() {
 
   container.innerHTML = merged.map(v => {
     const f = getVisitFields(v);
-    const digits = String(v.telefone || '').replace(/\D/g, '');
+    const digits = onlyDigits(v.telefone);
     const waNum = digits.startsWith('55') ? digits : '55' + digits;
     const waMsg = encodeURIComponent(`Olá ${v.contato || ''}, tudo bem? Aqui é o Pedro Ivo da BemaSoft Automação Comercial, estive aí na ${v.nome_empresa || ''}.`);
 
-    const syncBadge = (v._isQueue || v._pendingEdit)
+    const syncBadge = (v._isQueue || v._pendingEdit || v._pendingConvert)
       ? '<span class="badge queue">⏳ Fila Offline</span>'
       : (v.convertido_lead_id ? `<span class="badge lead">🚀 Lead #${escapeHTML(v.convertido_lead_id)}</span>` : '<span class="badge ok">☁️ No CRM</span>');
 
@@ -1544,14 +1673,14 @@ function renderVisitsList() {
     else if (f.interesse === 'Sem interesse') intBadge = '<span class="badge none">⛔ Sem interesse</span>';
 
     let retBadge = '';
-    if (f.retorno_data) {
+    if (f.retorno_data && !v.convertido_lead_id) {
       const horaTxt = f.retorno_hora ? ` ${escapeHTML(f.retorno_hora)}` : '';
       if (f.retorno_data < hoje) retBadge = `<span class="badge ret-late">🚨 Retorno atrasado: ${fmtBR(f.retorno_data)}${horaTxt}</span>`;
       else if (f.retorno_data === hoje) retBadge = `<span class="badge ret-today">⏰ Retorno HOJE${horaTxt}</span>`;
       else retBadge = `<span class="badge tag">📅 Retorno: ${fmtBR(f.retorno_data)}${horaTxt}</span>`;
     }
 
-    const itemClass = (v._isQueue || v._pendingEdit) ? 'pending-sync' : (v.convertido_lead_id ? 'converted' : (f.interesse === 'Quente' ? 'hot-lead' : ''));
+    const itemClass = (v._isQueue || v._pendingEdit || v._pendingConvert) ? 'pending-sync' : (v.convertido_lead_id ? 'converted' : (f.interesse === 'Quente' ? 'hot-lead' : ''));
     const editKey = escapeHTML(v._isQueue ? v._localId : v.id);
 
     return `
@@ -1576,10 +1705,10 @@ function renderVisitsList() {
           ${f.obsLimpa ? `<br>📝 <em>${escapeHTML(f.obsLimpa)}</em>` : ''}
         </div>
         <div class="visit-actions">
-          ${digits ? `<a class="btn-mini whats" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
-          ${digits ? `<a class="btn-mini" href="tel:${escapeHTML(digits)}">📞 Ligar</a>` : ''}
+          ${digits ? `<a class="btn-mini whats" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener" onclick="registerContactClick(${Number(v.id || 0)}, 'WHATSAPP')">💬 WhatsApp</a>` : ''}
+          ${digits ? `<a class="btn-mini" href="tel:${escapeHTML(digits)}" onclick="registerContactClick(${Number(v.id || 0)}, 'LIGACAO')">📞 Ligar</a>` : ''}
           <button type="button" class="btn-mini edit" onclick="editVisit('${editKey}', ${Boolean(v._isQueue)})">✏️ Editar</button>
-          ${!v._isQueue && !v.convertido_lead_id ? `<button type="button" class="btn-mini convert" onclick="convertToLead(${Number(v.id)})">🚀 Virar Lead</button>` : ''}
+          ${!v._isQueue && !v.convertido_lead_id && !v._pendingConvert ? `<button type="button" class="btn-mini convert" onclick="convertToLead(${Number(v.id)})">🚀 Virar Lead</button>` : ''}
         </div>
       </div>
     `;
@@ -1597,12 +1726,10 @@ async function runDiagnostics() {
   lines.push(`Colunas estendidas (cache): ${localStorage.getItem(KEYS.EXTENDED_COLS) || 'não testado'}`);
 
   if (navigator.onLine && sb) {
-    const t1 = await sb.from('prospeccoes').select('id', { count: 'exact', head: true });
-    lines.push(`RLS prospeccoes: ${t1.error ? 'ERRO (' + t1.error.message + ')' : 'OK (' + (t1.count ?? 0) + ' regs)'}`);
-    const t2 = await sb.from('contadores').select('id', { count: 'exact', head: true });
-    lines.push(`RLS contadores: ${t2.error ? 'ERRO (' + t2.error.message + ')' : 'OK (' + (t2.count ?? 0) + ' regs)'}`);
-    const t3 = await sb.from('leads').select('id', { count: 'exact', head: true });
-    lines.push(`RLS leads: ${t3.error ? 'ERRO (' + t3.error.message + ')' : 'OK (' + (t3.count ?? 0) + ' regs)'}`);
+    for (const tbl of ['prospeccoes', 'contadores', 'leads', 'historico']) {
+      const t = await sb.from(tbl).select('id', { count: 'exact', head: true });
+      lines.push(`RLS ${tbl}: ${t.error ? 'ERRO (' + t.error.message + ')' : 'OK (' + (t.count ?? 0) + ' regs)'}`);
+    }
     const schemaCheck = await sb.from('prospeccoes').select('id, cnpj, sistema_atual, retorno_data').limit(1);
     lines.push(`Schema estendido: ${schemaCheck.error ? 'FALLBACK [META] (' + schemaCheck.error.code + ')' : 'OK (colunas presentes)'}`);
   } else {
@@ -1614,7 +1741,7 @@ async function runDiagnostics() {
 /* ====== EXPORTAR BACKUP LOCAL ====== */
 function exportOfflineBackup() {
   const payload = {
-    exportado_em: new Date().toISOString(),
+    exportado_em: nowIso(),
     fila_offline: getOfflineQueue(),
     cache_nuvem: cloudVisits
   };

@@ -1,29 +1,33 @@
-const CACHE_NAME = 'prospeccao-pedro-v9';
-const LOCAL_ASSETS = [
+const CACHE_NAME = 'prospeccao-pedro-v8';
+const ASSETS_TO_CACHE = [
   '/app.html',
   '/manifest.json',
-  '/icon-512.png'
-];
-const EXTERNAL_ASSETS = [
+  '/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap'
 ];
 
-// Instala e garante primeiro os arquivos locais essenciais no cache do celular
+// Instalação resiliente por item: um CDN/ícone com falha não aborta o SW
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(LOCAL_ASSETS);
-      // Tenta guardar os externos sem cancelar a instalação se algum falhar
       await Promise.allSettled(
-        EXTERNAL_ASSETS.map((url) => cache.add(url))
+        ASSETS_TO_CACHE.map(async (url) => {
+          try {
+            const req = new Request(url, { cache: 'reload' });
+            const res = await fetch(req);
+            if (res && res.ok) await cache.put(url, res);
+          } catch (_) {
+            // Ignora falha individual para garantir que /app.html fique em cache
+          }
+        })
       );
     })
   );
   self.skipWaiting();
 });
 
-// Limpa caches antigos ao atualizar o app
+// Limpa caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -33,33 +37,28 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estratégia de rede com fallback offline seguro
+// Network-first com fallback seguro para cache e sem cachear chamadas do Supabase
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Não faz cache das chamadas de banco de dados do Supabase
-  if (event.request.url.includes('supabase.co')) return;
+  const url = new URL(event.request.url);
+  if (url.hostname.includes('supabase.co')) return;
 
-  // Para abertura do app/navegação: tenta rede, se cair devolve /app.html do cache
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkRes) => {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/app.html', clone));
-          return networkRes;
-        })
-        .catch(() => caches.match('/app.html', { ignoreSearch: true }))
-    );
-    return;
-  }
+  const isAppShell = event.request.mode === 'navigate' || url.pathname === '/app.html';
 
   event.respondWith(
     fetch(event.request)
       .then((networkRes) => {
-        const resClone = networkRes.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+        if (networkRes && networkRes.ok && (networkRes.type === 'basic' || networkRes.type === 'cors')) {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return networkRes;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (isAppShell) return caches.match('/app.html');
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
   );
 });
