@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261218com1">
+<link rel="stylesheet" href="css/styles.css?v=20261221rep">
 </head>
 <body>
 
@@ -944,31 +944,60 @@
       <div class="page-header">
         <div>
           <h2>Relatórios</h2>
-          <p>Conversão, perdas e desempenho regional</p>
+          <p>Conversão, perdas e desempenho regional (sem Migração BD)</p>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" onclick="exportAnalyticalReportCSV()">📊 Exportar Relatório Excel (CSV)</button>
-          <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">📄 Gerar PDF / Imprimir</button>
+          <button type="button" class="btn btn-navy" onclick="openReportsPrintModal()">📄 Gerar PDF / Imprimir</button>
         </div>
       </div>
 
-      <div class="filters-bar">
-        <div>
-          <small style="display:block;font-size:10.5px;color:var(--text-secondary);">Período Principal</small>
-          <input type="date" id="rDataIni" onchange="renderReports()">
-          <input type="date" id="rDataFim" onchange="renderReports()">
+      <div class="rep-filters-panel">
+        <div class="rep-quick-periods">
+          <button type="button" class="rep-quick-btn active" data-preset="tudo" onclick="clearReportFilters()">Tudo</button>
+          <button type="button" class="rep-quick-btn" data-preset="mes_atual" onclick="setReportQuickPeriod('mes_atual', this)">Mês Atual</button>
+          <button type="button" class="rep-quick-btn" data-preset="mes_anterior" onclick="setReportQuickPeriod('mes_anterior', this)">Mês Anterior</button>
+          <button type="button" class="rep-quick-btn" data-preset="trimestre" onclick="setReportQuickPeriod('trimestre', this)">Trimestre</button>
+          <button type="button" class="rep-quick-btn" data-preset="ano" onclick="setReportQuickPeriod('ano', this)">Ano</button>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="clearReportFilters()">Limpar Filtros</button>
         </div>
-        <div>
-          <small style="display:block;font-size:10.5px;color:var(--text-secondary);">Comparar com Período Anterior (Opcional)</small>
-          <input type="date" id="rCompIni" onchange="renderReports()">
-          <input type="date" id="rCompFim" onchange="renderReports()">
+
+        <div class="rep-filters-grid">
+          <div class="rep-filter-field">
+            <small>Período Principal</small>
+            <div class="rep-date-pair">
+              <input type="date" id="rDataIni" onchange="renderReports()">
+              <input type="date" id="rDataFim" onchange="renderReports()">
+            </div>
+          </div>
+          <div class="rep-filter-field">
+            <small>Comparar com Período Anterior</small>
+            <div class="rep-date-pair">
+              <input type="date" id="rCompIni" onchange="renderReports()">
+              <input type="date" id="rCompFim" onchange="renderReports()">
+            </div>
+          </div>
+          <div class="rep-filter-field">
+            <small>Produto</small>
+            <select id="rProduto" onchange="renderReports()">
+              <option value="">Produto: Todos (Software &amp; Equip.)</option>
+              <option>Software</option>
+              <option>Equipamentos</option>
+            </select>
+          </div>
+          <div class="rep-filter-field">
+            <small>Cidade</small>
+            <input type="text" id="rCidade" placeholder="Filtrar cidade..." oninput="renderReports()">
+          </div>
+          <div class="rep-filter-field">
+            <small>Contador Parceiro</small>
+            <select id="rContador" onchange="renderReports()" class="contador-select-dinamico-filtro">
+              <option value="">Contador: Todos</option>
+            </select>
+          </div>
         </div>
-        <select id="rProduto" onchange="renderReports()">
-          <option value="">Produto: Todos</option>
-          <option>Software</option><option>Migração BD</option><option>Equipamentos</option>
-        </select>
-        <input type="text" id="rCidade" placeholder="Filtrar cidade..." oninput="renderReports()" style="width:150px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="clearReportFilters()">Limpar Filtros</button>
+
+        <div class="rep-active-chips" id="reportActiveFilters"></div>
       </div>
 
       <div class="kpi-grid" id="reportKpis"></div>
@@ -987,7 +1016,7 @@
             <div class="chart-box-tall"><canvas id="chartVendasMes"></canvas></div>
           </div>
           <div class="card futuristic-chart-card">
-            <div class="card-header"><h3>🎯 Faturamento &amp; Participação por Produto</h3><span>Mix de receita fechada</span></div>
+            <div class="card-header"><h3>🎯 Faturamento &amp; Participação por Produto</h3><span>Software &amp; Equipamentos</span></div>
             <div class="chart-box-tall"><canvas id="chartRepProduto"></canvas></div>
           </div>
         </div>
@@ -1019,7 +1048,7 @@
             <span class="dash-tier-badge">Inteligência • Expansão Geográfica</span>
             <span class="dash-tier-title">Desempenho Regional por Cidade / UF</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Faturamento, Volume &amp; Conversão</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;" id="repCityTotalBadge">Faturamento, Volume &amp; Conversão</span>
         </div>
         <div class="grid-2" style="margin-bottom:0;">
           <div class="card futuristic-chart-card">
@@ -1060,7 +1089,7 @@
                 </label>
               </div>
             </div>
-            <div class="table-wrap" style="border:none;">
+            <div class="rep-table-scroll">
               <table>
                 <thead>
                   <tr>
@@ -1078,14 +1107,13 @@
         </div>
       </div>
 
-      <!-- INTELIGÊNCIA DE CONTADORES PARCEIROS -->
       <div class="dash-tier tier-prospeccao" style="margin-top:18px;margin-bottom:0;">
         <div class="dash-tier-header">
           <div>
             <span class="dash-tier-badge">Inteligência • Rede Contábil</span>
             <span class="dash-tier-title">Ranking de Contadores Parceiros, Indicações, Conversão &amp; Receita</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">Performance dos Escritórios</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;" id="repCntTotalBadge">Performance dos Escritórios</span>
         </div>
 
         <div class="kpi-grid" id="reportContadoresKpis" style="margin-bottom:16px;"></div>
@@ -1112,7 +1140,7 @@
             <h3>📋 Detalhamento Completo de Indicações por Contador</h3>
             <span>Prospecções, Leads, Vendas Fechadas, Conversão (%), Faturamento &amp; Última Visita</span>
           </div>
-          <div class="table-wrap" style="border:none;">
+          <div class="rep-table-scroll">
             <table>
               <thead>
                 <tr>
@@ -2474,6 +2502,79 @@
     </div>
   </div>
 </div>
+<!-- MODAL DE IMPRESSÃO (v20261221rep) -->
+<div class="modal-backdrop" id="reportsPrintModal" style="z-index: 3260;">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">🖨️ Imprimir Relatório Gerencial</h3>
+        <small class="modal-subtitle">Escolha os filtros e seções para gerar o PDF / A4 (sem Migração BD)</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeReportsPrintModal()">✕</button>
+    </div>
+
+    <div class="form-section-card">
+      <div class="form-section-title">🎯 Filtros do Relatório</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group">
+          <label>Data Inicial</label>
+          <input type="date" id="rp_data_ini" oninput="updateReportsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Data Final</label>
+          <input type="date" id="rp_data_fim" oninput="updateReportsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Comparativo (Inicial)</label>
+          <input type="date" id="rp_comp_ini" oninput="updateReportsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Comparativo (Final)</label>
+          <input type="date" id="rp_comp_fim" oninput="updateReportsPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Produto</label>
+          <select id="rp_produto" onchange="updateReportsPrintPreview()">
+            <option value="">Todos (Software &amp; Equip.)</option>
+            <option>Software</option>
+            <option>Equipamentos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cidade (Opcional)</label>
+          <input type="text" id="rp_cidade" placeholder="Ex: Mineiros, Jataí..." oninput="updateReportsPrintPreview()">
+        </div>
+        <div class="form-group span-2">
+          <label>Contador Parceiro</label>
+          <select id="rp_contador" onchange="updateReportsPrintPreview()">
+            <option value="">Todos os Contadores</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:12px;">📋 Seções Incluídas</div>
+      <div class="rep-print-sections-grid">
+        <label class="rep-print-pill"><input type="checkbox" id="rp_sec_kpis" checked> Resumo Executivo (KPIs)</label>
+        <label class="rep-print-pill"><input type="checkbox" id="rp_sec_cidades" checked> Desempenho Regional</label>
+        <label class="rep-print-pill"><input type="checkbox" id="rp_sec_contadores" checked> Ranking de Contadores</label>
+        <label class="rep-print-pill"><input type="checkbox" id="rp_sec_leads"> Lista Detalhada de Leads</label>
+      </div>
+    </div>
+
+    <div id="rp_preview_count" style="padding:10px 14px;border-radius:10px;background:rgba(0,180,240,0.12);border:1px solid var(--border-strong);font-size:12.5px;font-weight:700;color:var(--bema-cyan-bright);margin-bottom:16px;">
+      Calculando registros...
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetReportsPrintFilters()">Limpar Filtros</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeReportsPrintModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="executeReportsPrintReport()">🖨️ Gerar PDF / Imprimir</button>
+      </div>
+    </div>
+  </div>
+</div>
+  
   
 <!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
 <div class="print-only-sheet" id="printOnlySheet"></div>
@@ -2491,7 +2592,7 @@
 <script src="js/09-agenda.js?v=20261218ag3"></script>
 <script src="js/10-comissoes.js?v=20261218com2"></script>
 <script src="js/11-metas.js?v=20261218"></script>
-<script src="js/12-relatorios.js"></script>
+<script src="js/12-relatorios.js?v=20261221rep"></script>
 <script src="js/13-charts-backup.js"></script>
 <script src="js/14-print-pedido.js?v=20261217c"></script>
 <script src="js/15-mapa-roteiro.js?v=20261218"></script>
