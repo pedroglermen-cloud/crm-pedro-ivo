@@ -1,6 +1,6 @@
 /* ==========================================================================
    CHART.JS RENDERER, CONFIGURAÇÕES, DIAGNÓSTICO NUVEM & BACKUP
-   CRM Pedro Ivo — BemaSoft Automação Comercial (v20261221cfg)
+   CRM Pedro Ivo — BemaSoft Automação Comercial (v20261221cfg2)
    ========================================================================== */
 function renderChart(canvasId, type, labels, dataOrDatasets, colors, horizontal = false, isCurrency = false) {
   const ctx = document.getElementById(canvasId);
@@ -98,6 +98,36 @@ function getCrmPrefs() {
     logoSrc: localStorage.getItem('bema_new_logo_src') || '',
     lastBackupAt: localStorage.getItem('bema_last_backup_at') || ''
   };
+}
+
+function applySavedPreferencesOnBoot() {
+  const prefs = getCrmPrefs();
+
+  // 1. Tema (Claro / Escuro)
+  if (typeof applyTheme === 'function') {
+    applyTheme(prefs.theme);
+  }
+
+  // 2. Estado da barra lateral (recolhida / expandida)
+  if (typeof applySidebarState === 'function') {
+    applySidebarState(prefs.sidebarCollapsed);
+  }
+
+  // 3. Densidade do Dashboard (completa / executiva)
+  if (typeof setDashMode === 'function') {
+    setDashMode(prefs.dashMode);
+  }
+
+  // 4. Nome padrão do vendedor na Ficha de Pedido
+  const fpVend = document.getElementById('fp_vendedor');
+  if (fpVend && prefs.vendedorNome) {
+    fpVend.value = prefs.vendedorNome;
+  }
+
+  // 5. Logo personalizada
+  if (typeof initBrandLogos === 'function') {
+    initBrandLogos();
+  }
 }
 
 function loadConfigView() {
@@ -335,7 +365,7 @@ function exportAnalyticalReportCSV() {
 function downloadBackupJSON() {
   const nowIso = new Date().toISOString();
   const payload = {
-    version: '20261221cfg',
+    version: '20261221cfg2',
     exportedAt: nowIso,
     leads: allLeads || [],
     prospeccoes: allProspeccoes || [],
@@ -425,8 +455,26 @@ async function restoreBackupJSON(event) {
   reader.readAsText(file);
 }
 
-// Auto-carrega diagnóstico e preferências ao abrir a aba Configurações
+// Aplica as preferências assim que o CRM carrega, força maiúsculas (se ativo) e carrega a aba Configurações
 document.addEventListener('DOMContentLoaded', () => {
+  applySavedPreferencesOnBoot();
+
+  document.addEventListener('input', (e) => {
+    if (localStorage.getItem('bema_force_upper') !== 'true') return;
+    const el = e.target;
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+    const type = (el.type || '').toLowerCase();
+    if (['email', 'password', 'url', 'date', 'time', 'month', 'number', 'checkbox', 'file'].includes(type)) return;
+    if (el.id === 'cfgLogoUrl') return;
+
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    el.value = el.value.toUpperCase();
+    if (start !== null && end !== null) {
+      el.setSelectionRange(start, end);
+    }
+  });
+
   const navConfig = document.querySelector('.nav-item[onclick*="\'config\'"]');
   if (navConfig) {
     navConfig.addEventListener('click', () => {
