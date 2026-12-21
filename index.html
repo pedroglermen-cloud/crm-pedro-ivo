@@ -482,7 +482,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" onclick="openTierConfigModal()">⚙️ Critérios Ouro/Prata/Bronze</button>
-          <button type="button" class="btn btn-navy" onclick="triggerDefaultPrint()">🖨️ Imprimir Contadores</button>
+          <button type="button" class="btn btn-navy" onclick="openContadoresPrintModal()">🖨️ Imprimir Contadores</button>
           <button type="button" class="btn btn-outline" onclick="exportContadoresCSV()">📥 Exportar Excel (CSV)</button>
           <button type="button" class="btn btn-primary" onclick="openContadorModal()">🧮 + Novo Contador</button>
         </div>
@@ -2797,7 +2797,105 @@
     </div>
   </div>
 </div>  
-  
+  <!-- MODAL DE FILTROS PARA IMPRESSÃO DE CONTADORES PARCEIROS -->
+<div class="modal-backdrop" id="contadoresPrintModal" style="z-index: 3265;">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">🖨️ Imprimir Relatório de Contadores Parceiros</h3>
+        <small class="modal-subtitle">Filtre por tier, urgência de visita, cidade ou formato para gerar o A4 / PDF</small>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeContadoresPrintModal()">✕</button>
+    </div>
+
+    <div class="form-section-card">
+      <div class="form-section-title">🎯 Filtros Inteligentes</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group">
+          <label>Busca (Escritório / Contador / CRC)</label>
+          <input type="text" id="ccp_busca" placeholder="Ex: Domínio, Mineiros..." oninput="updateContadoresPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Cidade (Opcional)</label>
+          <input type="text" id="ccp_cidade" placeholder="Ex: Mineiros, Jataí..." oninput="updateContadoresPrintPreview()">
+        </div>
+        <div class="form-group">
+          <label>Classificação (Tier)</label>
+          <select id="ccp_tier" onchange="updateContadoresPrintPreview()">
+            <option value="">Todas</option>
+            <option value="Ouro">🥇 Ouro</option>
+            <option value="Prata">🥈 Prata</option>
+            <option value="Bronze">🥉 Bronze</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nível de Parceria</label>
+          <select id="ccp_nivel" onchange="updateContadoresPrintPreview()">
+            <option value="">Todos os Níveis</option>
+            <option value="Estratégico">Estratégico</option>
+            <option value="Ativo">Ativo</option>
+            <option value="Em Prospecção">Em Prospecção</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Situação de Visita</label>
+          <select id="ccp_visita" onchange="updateContadoresPrintPreview()">
+            <option value="">Todos</option>
+            <option value="critico">Crítico (≥ 60 dias sem visita)</option>
+            <option value="atencao">Atenção (≥ 30 dias sem visita)</option>
+            <option value="sem_visita">Sem visita registrada</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ordenar Por</label>
+          <select id="ccp_ordem" onchange="updateContadoresPrintPreview()">
+            <option value="vendas_desc">Mais Vendas Fechadas</option>
+            <option value="fat_desc">Maior Faturamento</option>
+            <option value="conv_desc">Maior Conversão (%)</option>
+            <option value="pend_desc">Mais Indicações Pendentes</option>
+            <option value="visita_asc">Mais Tempo Sem Visita</option>
+            <option value="nome_asc">Escritório (A–Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section-card">
+      <div class="form-section-title">📐 Formato &amp; Seções do PDF</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group">
+          <label>Layout de Impressão</label>
+          <select id="ccp_layout">
+            <option value="tabela">Tabela Compacta (Executiva)</option>
+            <option value="cards">Cartões de Relacionamento (Campo)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mínimo de Indicações</label>
+          <input type="number" min="0" id="ccp_min_ind" value="0" oninput="updateContadoresPrintPreview()">
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+        <label class="check-pill"><input type="checkbox" id="ccp_kpis" checked> Resumo KPIs</label>
+        <label class="check-pill"><input type="checkbox" id="ccp_top3" checked> Top 3 Ranking</label>
+        <label class="check-pill"><input type="checkbox" id="ccp_obs" checked> Obs. / Última Visita</label>
+      </div>
+    </div>
+
+    <div id="cp_cnt_preview_count" style="padding:10px 14px;border-radius:10px;background:rgba(0,180,240,0.12);border:1px solid var(--border-strong);font-size:12.5px;font-weight:700;color:var(--bema-cyan-bright);margin-bottom:16px;">
+      Calculando registros...
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetContadoresPrintFilters()">Limpar Filtros</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeContadoresPrintModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="executeContadoresPrintReport()">🖨️ Gerar e Imprimir</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- PLANILHA EXCLUSIVA PARA IMPRESSÃO A4 / PDF -->
 <div class="print-only-sheet" id="printOnlySheet"></div>
 
