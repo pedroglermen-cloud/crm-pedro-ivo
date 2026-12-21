@@ -3225,3 +3225,30 @@ body.light-theme .cfg-status-pill.err { background: #FEE2E2; color: #991B1B; }
     grid-column: span 1;
   }
 }
+.prosp-print-cols-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.prosp-print-col-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.prosp-print-col-pill input[type="checkbox"] {
+  accent-color: var(--bema-cyan);
+}
+@media (max-width: 720px) {
+  .prosp-print-cols-grid {
+    grid-template-columns: 1fr;
+  }
+}
