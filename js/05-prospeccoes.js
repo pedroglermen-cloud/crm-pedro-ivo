@@ -1,27 +1,103 @@
 /* ==========================================================================
-   VISITAS DE PROSPECÇÃO & CONVERSÃO PARA LEAD
+   VISITAS DE PROSPECÇÃO & CONVERSÃO PARA LEAD (v20261221prosp2)
+   Melhorias: chips rápidos, normalização de cidade, idade da visita,
+   proteção contra duplo clique, aviso de duplicidade, salvar e gerar lead.
    ========================================================================== */
+
+let prospQuickFilter = 'todos';
+
+function normalizeCityName(val) {
+  const raw = String(val || '').trim();
+  if (!raw) return '';
+  return raw
+    .replace(/\s*\/\s*[A-Za-z]{2}$/i, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/(^|\s|-)\S/g, l => l.toUpperCase());
+}
+
+function escapeJsStr(val) {
+  return String(val ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/\r?\n/g, ' ');
+}
+
+function escapeHtmlSafe(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getDaysSinceVisit(dateStr) {
+  if (!dateStr) return 0;
+  const d = new Date(`${dateStr}T12:00:00`);
+  const now = new Date();
+  now.setHours(12, 0, 0, 0);
+  const diff = Math.floor((now - d) / 86400000);
+  return Math.max(0, diff);
+}
+
+function syncProspeccaoCityDatalist() {
+  const dl = document.getElementById('prospCityDatalist');
+  if (!dl) return;
+  const set = new Set(['Mineiros', 'Jataí']);
+  (allProspeccoes || []).forEach(p => {
+    const c = normalizeCityName(p.cidade);
+    if (c) set.add(c);
+  });
+  (allLeads || []).forEach(l => {
+    const c = normalizeCityName(l.cidade);
+    if (c) set.add(c);
+  });
+  dl.innerHTML = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    .map(c => `<option value="${escapeHtmlSafe(c)}"></option>`).join('');
+}
+
+function setProspQuickFilter(filter, btnEl) {
+  prospQuickFilter = filter || 'todos';
+  document.querySelectorAll('#prospQuickPills .quick-filter-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderProspeccoesTable();
+}
+
 function getFilteredProspeccoes() {
   const q = (document.getElementById('pBusca')?.value || '').trim().toLowerCase();
-  const qDigits = normalizeSearchDigits(q);
+  const qDigits = typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(q) : q.replace(/\D/g, '');
   const cid = (document.getElementById('pCidade')?.value || '').trim().toLowerCase();
   const cntId = document.getElementById('pContadorFilter')?.value || '';
   const stConv = document.getElementById('pStatusConv')?.value || '';
   const di = document.getElementById('pDataIni')?.value || '';
   const df = document.getElementById('pDataFim')?.value || '';
+  const today = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
 
-  return allProspeccoes.filter(p => {
+  return (allProspeccoes || []).filter(p => {
+    const isConv = Boolean(p.convertido_lead_id);
+    const days = getDaysSinceVisit(p.data_visita);
+
+    if (prospQuickFilter === 'pendentes' && isConv) return false;
+    if (prospQuickFilter === 'convertidas' && !isConv) return false;
+    if (prospQuickFilter === 'contador' && !p.contador_id) return false;
+    if (prospQuickFilter === 'hoje' && (p.data_visita || '') !== today) return false;
+    if (prospQuickFilter === 'antigas' && (isConv || days < 7)) return false;
+
     if (cid && !(p.cidade || '').toLowerCase().includes(cid)) return false;
     if (cntId && String(p.contador_id || '') !== String(cntId)) return false;
-    if (stConv === 'PENDENTE' && p.convertido_lead_id) return false;
-    if (stConv === 'CONVERTIDA' && !p.convertido_lead_id) return false;
+    if (stConv === 'PENDENTE' && isConv) return false;
+    if (stConv === 'CONVERTIDA' && !isConv) return false;
     if (di && (p.data_visita || '') < di) return false;
     if (df && (p.data_visita || '') > df) return false;
+
     if (q) {
       const cntName = getContadorNameById(p.contador_id) || '';
       const textMatch = [p.nome_empresa, p.contato, p.cidade, p.endereco, p.observacao, cntName]
         .some(v => String(v || '').toLowerCase().includes(q));
-      const phoneMatch = qDigits.length >= 2 && normalizeSearchDigits(p.telefone).includes(qDigits);
+      const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function'
+        ? normalizeSearchDigits(p.telefone)
+        : String(p.telefone || '').replace(/\D/g, '')).includes(qDigits);
       if (!textMatch && !phoneMatch) return false;
     }
     return true;
@@ -29,18 +105,45 @@ function getFilteredProspeccoes() {
 }
 
 function clearProspeccoesFilters() {
-  document.getElementById('pBusca').value = '';
-  document.getElementById('pCidade').value = '';
-  document.getElementById('pContadorFilter').value = '';
-  document.getElementById('pStatusConv').value = '';
-  document.getElementById('pDataIni').value = '';
-  document.getElementById('pDataFim').value = '';
+  if (document.getElementById('pBusca')) document.getElementById('pBusca').value = '';
+  if (document.getElementById('pCidade')) document.getElementById('pCidade').value = '';
+  if (document.getElementById('pContadorFilter')) document.getElementById('pContadorFilter').value = '';
+  if (document.getElementById('pStatusConv')) document.getElementById('pStatusConv').value = '';
+  if (document.getElementById('pDataIni')) document.getElementById('pDataIni').value = '';
+  if (document.getElementById('pDataFim')) document.getElementById('pDataFim').value = '';
+  prospQuickFilter = 'todos';
+  document.querySelectorAll('#prospQuickPills .quick-filter-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.pqf === 'todos');
+  });
   renderProspeccoesTable();
 }
 
+function updateProspQuickCounts() {
+  const list = allProspeccoes || [];
+  const today = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+  const counts = {
+    todos: list.length,
+    pendentes: list.filter(p => !p.convertido_lead_id).length,
+    convertidas: list.filter(p => Boolean(p.convertido_lead_id)).length,
+    contador: list.filter(p => Boolean(p.contador_id)).length,
+    hoje: list.filter(p => (p.data_visita || '') === today).length,
+    antigas: list.filter(p => !p.convertido_lead_id && getDaysSinceVisit(p.data_visita) >= 7).length
+  };
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('pqfCountTodos', counts.todos);
+  set('pqfCountPendentes', counts.pendentes);
+  set('pqfCountConvertidas', counts.convertidas);
+  set('pqfCountContador', counts.contador);
+  set('pqfCountHoje', counts.hoje);
+  set('pqfCountAntigas', counts.antigas);
+}
+
 function renderProspeccoesTable() {
-  const totalVisitas = allProspeccoes.length;
-  const convertidas = allProspeccoes.filter(p => Boolean(p.convertido_lead_id)).length;
+  syncProspeccaoCityDatalist();
+  updateProspQuickCounts();
+
+  const totalVisitas = (allProspeccoes || []).length;
+  const convertidas = (allProspeccoes || []).filter(p => Boolean(p.convertido_lead_id)).length;
   const pendentes = totalVisitas - convertidas;
   const taxaConv = totalVisitas > 0 ? ((convertidas / totalVisitas) * 100).toFixed(1) : '0.0';
 
@@ -63,11 +166,18 @@ function renderProspeccoesTable() {
 
   tbody.innerHTML = filtered.length ? filtered.map(p => {
     const isConv = Boolean(p.convertido_lead_id);
-    const linkedLead = isConv ? allLeads.find(l => l.id === p.convertido_lead_id) : null;
+    const linkedLead = isConv ? (allLeads || []).find(l => l.id === p.convertido_lead_id) : null;
     const cntName = getContadorNameById(p.contador_id);
+    const days = getDaysSinceVisit(p.data_visita);
+    const ageClass = days >= 14 ? 'danger' : (days >= 7 ? 'warn' : 'ok');
+    const ageBadge = !isConv ? `<span class="urgency-pill ${ageClass}" style="margin-top:4px;">${days === 0 ? 'Hoje' : `há ${days}d`}</span>` : '';
+
     const statusBadge = isConv
       ? `<span class="badge st-Fechado" style="cursor:pointer;" title="Abrir Ficha do Lead" onclick="${linkedLead ? `openClientProfile(${linkedLead.id})` : ''}">✅ Lead #${p.convertido_lead_id}</span>`
-      : `<span class="badge st-Negociando">⏳ Em Prospecção</span>`;
+      : `<span class="badge st-Negociando">⏳ Em Prospecção</span>${ageBadge}`;
+
+    const safeTelJs = escapeJsStr(p.telefone || '');
+    const safeContatoJs = escapeJsStr(p.contato || '');
 
     return `
       <tr class="${isConv ? 'prosp-row-convertida' : 'prosp-row-pendente'}">
@@ -76,24 +186,29 @@ function renderProspeccoesTable() {
           <div class="lead-client-cell">
             <div class="lead-avatar">${getInitials(p.nome_empresa || p.contato)}</div>
             <div>
-              <strong>${p.nome_empresa}</strong><br>
-              <small style="color:var(--text-secondary)">👤 ${p.contato}</small>
+              <strong>${escapeHtmlSafe(p.nome_empresa)}</strong><br>
+              <small style="color:var(--text-secondary)">👤 ${escapeHtmlSafe(p.contato)}</small>
+              ${p.endereco ? `<br><small class="prosp-addr-sub">📍 ${escapeHtmlSafe(p.endereco)}</small>` : ''}
             </div>
           </div>
         </td>
-        <td style="white-space:nowrap;">${p.telefone || '—'}</td>
-        <td><strong>${p.cidade || '—'}</strong></td>
-        <td>${cntName ? `<span class="tag-pill">🧮 ${cntName}</span>` : '<span style="color:var(--text-muted)">Direto</span>'}</td>
-        <td style="max-width:240px;">${p.observacao || '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td style="white-space:nowrap;">
+          <div>${escapeHtmlSafe(p.telefone || '—')}</div>
+          ${p.telefone ? `<button type="button" class="prosp-whats-inline" onclick="openWhatsApp('${safeTelJs}','${safeContatoJs}')">💬 WhatsApp</button>` : ''}
+        </td>
+        <td><strong>${escapeHtmlSafe(normalizeCityName(p.cidade) || '—')}</strong></td>
+        <td>${cntName ? `<span class="tag-pill">🧮 ${escapeHtmlSafe(cntName)}</span>` : '<span style="color:var(--text-muted)">Direto</span>'}</td>
+        <td style="max-width:240px;">${p.observacao ? escapeHtmlSafe(p.observacao) : '<span style="color:var(--text-muted)">—</span>'}</td>
         <td>${statusBadge}</td>
         <td style="white-space:nowrap;">
-          ${!isConv
-            ? `<button type="button" class="btn btn-primary btn-sm" title="Gerar Lead a partir desta prospecção" onclick="convertProspeccaoToLead(${p.id})">🚀 Gerar Lead</button>`
-            : `<button type="button" class="btn btn-outline btn-sm" title="Ver Lead Gerado" onclick="${linkedLead ? `openClientProfile(${linkedLead.id})` : `notify('Lead #${p.convertido_lead_id} não encontrado na lista ativa.','info')`}">👁️ Ver Lead</button>`
-          }
-          <button type="button" class="btn btn-success btn-sm" title="WhatsApp" onclick="openWhatsApp('${p.telefone}','${p.contato}')">💬</button>
-          <button type="button" class="btn btn-outline btn-sm" title="Editar Visita" onclick="openProspeccaoModal(${p.id})">✏️</button>
-          <button type="button" class="btn btn-danger btn-sm" title="Excluir Visita" onclick="deleteProspeccao(${p.id})">🗑️</button>
+          <div class="prosp-actions-group">
+            ${!isConv
+              ? `<button type="button" class="btn btn-primary btn-sm" title="Gerar Lead a partir desta prospecção" onclick="convertProspeccaoToLead(${p.id})">🚀 Gerar Lead</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" title="Ver Lead Gerado" onclick="${linkedLead ? `openClientProfile(${linkedLead.id})` : `notify('Lead #${p.convertido_lead_id} não encontrado na lista ativa.','info')`}">👁️ Ver Lead</button>`
+            }
+            <button type="button" class="btn btn-outline btn-sm" title="Editar Visita" onclick="openProspeccaoModal(${p.id})">✏️</button>
+            <button type="button" class="btn btn-danger btn-sm" title="Excluir Visita" onclick="deleteProspeccao(${p.id})">🗑️</button>
+          </div>
         </td>
       </tr>
     `;
@@ -101,11 +216,14 @@ function renderProspeccoesTable() {
 }
 
 function openProspeccaoModal(id = null) {
+  syncProspeccaoCityDatalist();
   document.getElementById('prospeccaoForm').reset();
   document.getElementById('prospId').value = '';
   document.getElementById('p_data_visita').value = todayStr();
   document.getElementById('p_contador_id').value = '';
   document.getElementById('prospModalTitle').textContent = '🚶 Nova Visita de Prospecção';
+  const btnAndLead = document.getElementById('btnSaveProspAndLead');
+  if (btnAndLead) btnAndLead.style.display = id ? 'none' : 'inline-flex';
 
   if (id) {
     const p = allProspeccoes.find(x => x.id === id);
@@ -116,7 +234,7 @@ function openProspeccaoModal(id = null) {
       document.getElementById('p_contato').value = p.contato || '';
       document.getElementById('p_nome_empresa').value = p.nome_empresa || '';
       document.getElementById('p_telefone').value = p.telefone || '';
-      document.getElementById('p_cidade').value = p.cidade || '';
+      document.getElementById('p_cidade').value = normalizeCityName(p.cidade || '');
       document.getElementById('p_contador_id').value = p.contador_id || '';
       document.getElementById('p_endereco').value = p.endereco || '';
       document.getElementById('p_observacao').value = p.observacao || '';
@@ -125,35 +243,78 @@ function openProspeccaoModal(id = null) {
   document.getElementById('prospeccaoModal').classList.add('open');
 }
 
-function closeProspeccaoModal() { document.getElementById('prospeccaoModal').classList.remove('open'); }
+function closeProspeccaoModal() {
+  document.getElementById('prospeccaoModal').classList.remove('open');
+}
 
-async function saveProspeccao(e) {
-  e.preventDefault();
-  const id = document.getElementById('prospId').value;
-  const payload = {
-    user_id: currentUser.id,
-    data_visita: document.getElementById('p_data_visita').value || todayStr(),
-    contato: document.getElementById('p_contato').value.trim(),
-    nome_empresa: document.getElementById('p_nome_empresa').value.trim(),
-    telefone: document.getElementById('p_telefone').value.trim(),
-    cidade: document.getElementById('p_cidade').value.trim(),
-    contador_id: Number(document.getElementById('p_contador_id')?.value) || null,
-    endereco: document.getElementById('p_endereco').value.trim() || null,
-    observacao: document.getElementById('p_observacao').value.trim() || null
-  };
+function findPossibleDuplicateProsp(nomeEmpresa, telefone, ignoreId = null) {
+  const digits = String(telefone || '').replace(/\D/g, '');
+  const empNorm = String(nomeEmpresa || '').trim().toLowerCase();
+  const dupProsp = (allProspeccoes || []).find(p => {
+    if (ignoreId && Number(p.id) === Number(ignoreId)) return false;
+    const pDigits = String(p.telefone || '').replace(/\D/g, '');
+    const sameTel = digits.length >= 8 && pDigits.endsWith(digits.slice(-8));
+    const sameName = empNorm.length >= 4 && String(p.nome_empresa || '').trim().toLowerCase() === empNorm;
+    return sameTel || sameName;
+  });
+  return dupProsp || null;
+}
 
-  if (id) {
-    const { error } = await sbClient.from('prospeccoes').update(payload).eq('id', Number(id));
-    if (error) return notify('Erro ao atualizar prospecção: ' + error.message, 'error', 6000);
-    notify('Visita de prospecção atualizada!', 'success');
-  } else {
-    const { error } = await sbClient.from('prospeccoes').insert(payload);
-    if (error) return notify('Erro ao salvar prospecção: ' + error.message, 'error', 6000);
-    notify('Visita de prospecção registrada com sucesso!', 'success');
+async function saveProspeccao(e, convertAfter = false) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  const btnSave = document.getElementById('btnSaveProsp');
+  const btnLead = document.getElementById('btnSaveProspAndLead');
+  if (btnSave) btnSave.disabled = true;
+  if (btnLead) btnLead.disabled = true;
+
+  try {
+    const id = document.getElementById('prospId').value;
+    const nomeEmpresa = document.getElementById('p_nome_empresa').value.trim();
+    const telefone = document.getElementById('p_telefone').value.trim();
+
+    const dup = findPossibleDuplicateProsp(nomeEmpresa, telefone, id || null);
+    if (dup) {
+      const ok = confirm(`Possível visita duplicada encontrada: "${dup.nome_empresa}" (${fmtBR(dup.data_visita)}). Deseja salvar mesmo assim?`);
+      if (!ok) return;
+    }
+
+    const payload = {
+      user_id: currentUser.id,
+      data_visita: document.getElementById('p_data_visita').value || todayStr(),
+      contato: document.getElementById('p_contato').value.trim(),
+      nome_empresa: nomeEmpresa,
+      telefone,
+      cidade: normalizeCityName(document.getElementById('p_cidade').value),
+      contador_id: Number(document.getElementById('p_contador_id')?.value) || null,
+      endereco: document.getElementById('p_endereco').value.trim() || null,
+      observacao: document.getElementById('p_observacao').value.trim() || null
+    };
+
+    let savedId = id ? Number(id) : null;
+    if (id) {
+      const { error } = await sbClient.from('prospeccoes').update(payload).eq('id', Number(id));
+      if (error) return notify('Erro ao atualizar prospecção: ' + error.message, 'error', 6000);
+      notify('Visita de prospecção atualizada!', 'success');
+    } else {
+      const { data, error } = await sbClient.from('prospeccoes').insert(payload).select('id').single();
+      if (error) return notify('Erro ao salvar prospecção: ' + error.message, 'error', 6000);
+      savedId = data?.id || null;
+      notify('Visita de prospecção registrada com sucesso!', 'success');
+    }
+
+    closeProspeccaoModal();
+    await loadData();
+    if (convertAfter && savedId) convertProspeccaoToLead(savedId);
+  } finally {
+    if (btnSave) btnSave.disabled = false;
+    if (btnLead) btnLead.disabled = false;
   }
+}
 
-  closeProspeccaoModal();
-  await loadData();
+async function saveProspeccaoAndConvert() {
+  const form = document.getElementById('prospeccaoForm');
+  if (form && !form.reportValidity()) return;
+  await saveProspeccao(null, true);
 }
 
 async function deleteProspeccao(id) {
@@ -179,7 +340,7 @@ function convertProspeccaoToLead(prospId) {
   document.getElementById('f_empresa').value = p.nome_empresa || '';
   document.getElementById('f_telefone').value = p.telefone || '';
   document.getElementById('f_whatsapp').value = p.telefone || '';
-  document.getElementById('f_cidade').value = p.cidade || '';
+  document.getElementById('f_cidade').value = normalizeCityName(p.cidade || '');
   document.getElementById('f_endereco').value = p.endereco || '';
   document.getElementById('f_observacoes').value = p.observacao || '';
   document.getElementById('f_origem').value = p.contador_id ? 'Contador' : 'Prospecção';
@@ -191,12 +352,13 @@ function convertProspeccaoToLead(prospId) {
 function exportProspeccoesCSV() {
   const headers = ['Data_Visita','Contato','Nome_Empresa','Telefone','Cidade','Contador_Indicador','Endereco','Observacao','Status_Conversao'];
   const rows = getFilteredProspeccoes().map(p => [
-    p.data_visita, p.contato, p.nome_empresa, p.telefone, p.cidade,
+    p.data_visita, p.contato, p.nome_empresa, p.telefone, normalizeCityName(p.cidade),
     getContadorNameById(p.contador_id) || 'Direto',
     p.endereco || '', p.observacao || '', p.convertido_lead_id ? `Convertido (Lead #${p.convertido_lead_id})` : 'Pendente'
   ]);
   downloadCSV('visitas_prospeccao_crm.csv', headers, rows);
 }
+
 /* ==========================================================================
    IMPRESSÃO INTELIGENTE DE PROSPECÇÕES (A4 / PDF)
    ========================================================================== */
@@ -214,7 +376,6 @@ function openProspeccoesPrintModal() {
   if (!modal) return;
   syncProspeccoesPrintContadorOptions();
 
-  // Pré-preenche com os filtros ativos da tabela se o modal ainda estiver vazio
   const setIfEmpty = (dstId, srcId) => {
     const dst = document.getElementById(dstId);
     const src = document.getElementById(srcId);
@@ -318,7 +479,7 @@ function getFilteredProspeccoesForPrint() {
 
   list.sort((a, b) => {
     if (ordem === 'data_asc') return String(a.data_visita || '').localeCompare(String(b.data_visita || ''));
-    if (ordem === 'cidade_asc') return String(a.cidade || '').localeCompare(String(b.cidade || ''), 'pt-BR');
+    if (ordem === 'cidade_asc') return normalizeCityName(a.cidade).localeCompare(normalizeCityName(b.cidade), 'pt-BR');
     if (ordem === 'empresa_asc') return String(a.nome_empresa || '').localeCompare(String(b.nome_empresa || ''), 'pt-BR');
     if (ordem === 'status_asc') return (a.convertido_lead_id ? 1 : 0) - (b.convertido_lead_id ? 1 : 0);
     return String(b.data_visita || '').localeCompare(String(a.data_visita || ''));
@@ -338,11 +499,7 @@ function updateProspeccoesPrintPreview() {
 }
 
 function escapePrintText(v) {
-  return String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return escapeHtmlSafe(v);
 }
 
 function executeProspeccoesPrintReport() {
@@ -400,7 +557,7 @@ function executeProspeccoesPrintReport() {
         <td style="white-space:nowrap;">${escapePrintText(typeof fmtBR === 'function' ? fmtBR(p.data_visita) : (p.data_visita || ''))}</td>
         <td><strong>${escapePrintText(p.nome_empresa || '')}</strong><br><span style="font-size:7pt;color:#475569;">${escapePrintText(p.contato || '')}</span></td>
         ${showTel ? `<td style="white-space:nowrap;">${escapePrintText(p.telefone || '—')}</td>` : ''}
-        <td>${escapePrintText(p.cidade || '—')}</td>
+        <td>${escapePrintText(normalizeCityName(p.cidade) || '—')}</td>
         ${showCnt ? `<td>${escapePrintText(cntName)}</td>` : ''}
         ${showEnd ? `<td>${escapePrintText(p.endereco || '—')}</td>` : ''}
         ${showObs ? `<td>${escapePrintText(p.observacao || '—')}</td>` : ''}
@@ -416,11 +573,10 @@ function executeProspeccoesPrintReport() {
   } else if (groupByCity) {
     const groups = new Map();
     list.forEach(p => {
-      const key = (p.cidade || 'Sem Cidade').trim();
+      const key = normalizeCityName(p.cidade) || 'Sem Cidade';
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(p);
     });
-    const colCount = headers.split('<th>').length - 1;
     bodyHtml = Array.from(groups.entries()).map(([city, items]) => {
       const cityConv = items.filter(x => Boolean(x.convertido_lead_id)).length;
       const cityPend = items.length - cityConv;
@@ -446,7 +602,7 @@ function executeProspeccoesPrintReport() {
     <div class="print-sheet-header">
       <div>
         <h1>RELATÓRIO DE VISITAS DE PROSPECÇÃO — BEMASOFT</h1>
-        <p>${filterChips.length ? escapePrintText(filterChips.join(' • ')) : 'Filtros: Todas as visitas registadas'}</p>
+        <p>${filterChips.length ? escapePrintText(filterChips.join(' • ')) : 'Filtros: Todas as visitas registradas'}</p>
       </div>
       <div class="print-sheet-meta">
         <strong>Emitido em:</strong> ${escapePrintText(nowStr)}<br>
@@ -472,10 +628,11 @@ function executeProspeccoesPrintReport() {
   setTimeout(() => window.print(), 120);
 }
 
+window.setProspQuickFilter = setProspQuickFilter;
+window.saveProspeccaoAndConvert = saveProspeccaoAndConvert;
 window.openProspeccoesPrintModal = openProspeccoesPrintModal;
 window.closeProspeccoesPrintModal = closeProspeccoesPrintModal;
 window.resetProspeccoesPrintFilters = resetProspeccoesPrintFilters;
 window.setProspeccoesPrintQuickPeriod = setProspeccoesPrintQuickPeriod;
 window.updateProspeccoesPrintPreview = updateProspeccoesPrintPreview;
 window.executeProspeccoesPrintReport = executeProspeccoesPrintReport;
-
