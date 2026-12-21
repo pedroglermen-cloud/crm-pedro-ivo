@@ -180,7 +180,7 @@ function renderProspeccoesTable() {
     const safeContatoJs = escapeJsStr(p.contato || '');
 
     return `
-      <tr class="${isConv ? 'prosp-row-convertida' : 'prosp-row-pendente'}">
+      <tr class="prosp-row-clickable ${isConv ? 'prosp-row-convertida' : 'prosp-row-pendente'}" onclick="handleProspRowClick(event, ${p.id})" title="Clique na linha para abrir a Ficha 360º">
         <td style="white-space:nowrap;"><strong>${fmtBR(p.data_visita)}</strong></td>
         <td>
           <div class="lead-client-cell">
@@ -636,3 +636,172 @@ window.resetProspeccoesPrintFilters = resetProspeccoesPrintFilters;
 window.setProspeccoesPrintQuickPeriod = setProspeccoesPrintQuickPeriod;
 window.updateProspeccoesPrintPreview = updateProspeccoesPrintPreview;
 window.executeProspeccoesPrintReport = executeProspeccoesPrintReport;
+
+
+/* ==========================================================================
+   FICHA 360º DA PROSPECÇÃO (v20261221prosp3)
+   Aberta ao clicar na linha da prospecção (exceto botões/links/badges).
+   ========================================================================== */
+
+function handleProspRowClick(event, prospId) {
+  if (!event || !event.target) return;
+  if (event.target.closest('button, a, input, select, textarea, .badge, .prosp-actions-group, .prosp-whats-inline')) {
+    return;
+  }
+  openProspeccao360Modal(prospId);
+}
+
+function copyProspInfo(text, label = 'Informação') {
+  const val = String(text || '').trim();
+  if (!val) return notify(`${label} indisponível para copiar.`, 'info');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val)
+      .then(() => notify(`${label} copiado!`, 'success'))
+      .catch(() => notify(`Não foi possível copiar ${label.toLowerCase()}.`, 'info'));
+  } else {
+    notify(val, 'info');
+  }
+}
+
+function openProspeccao360Modal(prospId) {
+  const modal = document.getElementById('prospeccao360Modal');
+  if (!modal) return;
+  const p = (allProspeccoes || []).find(x => Number(x.id) === Number(prospId));
+  if (!p) return notify('Visita de prospecção não encontrada.', 'error');
+
+  const isConv = Boolean(p.convertido_lead_id);
+  const linkedLead = isConv ? (allLeads || []).find(l => Number(l.id) === Number(p.convertido_lead_id)) : null;
+  const cntName = typeof getContadorNameById === 'function' ? getContadorNameById(p.contador_id) : '';
+  const days = getDaysSinceVisit(p.data_visita);
+  const cidadeNorm = normalizeCityName(p.cidade) || '—';
+
+  const titleEl = document.getElementById('p360Title');
+  const subEl = document.getElementById('p360Subtitle');
+  const bodyEl = document.getElementById('p360Body');
+  const footerEl = document.getElementById('p360Footer');
+
+  if (titleEl) titleEl.textContent = `📋 Ficha 360º — ${p.nome_empresa || 'Prospecção'}`;
+  if (subEl) subEl.textContent = `Visita #${p.id} • ${fmtBR(p.data_visita)} • ${isConv ? `Convertida em Lead #${p.convertido_lead_id}` : `Pendente (${days === 0 ? 'hoje' : `há ${days}d`})`}`;
+
+  const safeTelJs = escapeJsStr(p.telefone || '');
+  const safeContatoJs = escapeJsStr(p.contato || '');
+  const safeEmpresaJs = escapeJsStr(p.nome_empresa || '');
+  const mapsQuery = encodeURIComponent([p.endereco, cidadeNorm, 'GO, Brasil'].filter(Boolean).join(', '));
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="p360-hero">
+        <div class="p360-hero-main">
+          <div class="lead-avatar p360-avatar">${getInitials(p.nome_empresa || p.contato)}</div>
+          <div>
+            <div class="p360-company">${escapeHtmlSafe(p.nome_empresa || '—')}</div>
+            <div class="p360-meta">
+              <span>👤 ${escapeHtmlSafe(p.contato || '—')}</span>
+              <span>•</span>
+              <span>📍 ${escapeHtmlSafe(cidadeNorm)}</span>
+              <span>•</span>
+              <span>${cntName ? `🧮 ${escapeHtmlSafe(cntName)}` : '🏢 Direto'}</span>
+            </div>
+          </div>
+        </div>
+        <div class="p360-status-col">
+          ${isConv
+            ? `<span class="badge st-Fechado">✅ Lead #${p.convertido_lead_id}</span>`
+            : `<span class="badge st-Negociando">⏳ Em Prospecção</span>`
+          }
+          <span class="urgency-pill ${isConv ? 'ok' : (days >= 14 ? 'danger' : (days >= 7 ? 'warn' : 'ok'))}">
+            ${isConv ? 'Convertida' : (days === 0 ? 'Hoje' : `Idade: ${days}d`)}
+          </span>
+        </div>
+      </div>
+
+      <div class="p360-kpis">
+        <div class="p360-kpi">
+          <small>Data da Visita</small>
+          <strong>${fmtBR(p.data_visita)}</strong>
+        </div>
+        <div class="p360-kpi">
+          <small>Tempo Decorrido</small>
+          <strong>${days === 0 ? 'Hoje' : `${days} dia(s)`}</strong>
+        </div>
+        <div class="p360-kpi">
+          <small>Origem</small>
+          <strong>${cntName ? 'Contador' : 'Direto'}</strong>
+        </div>
+        <div class="p360-kpi">
+          <small>Vínculo CRM</small>
+          <strong>${isConv ? `Lead #${p.convertido_lead_id}` : 'Não convertido'}</strong>
+        </div>
+      </div>
+
+      <div class="p360-grid">
+        <div class="p360-card">
+          <div class="p360-card-title">📞 Contato &amp; Canais</div>
+          <div class="p360-kv"><span>Contato</span><strong>${escapeHtmlSafe(p.contato || '—')}</strong></div>
+          <div class="p360-kv">
+            <span>Telefone</span>
+            <strong>${escapeHtmlSafe(p.telefone || '—')}</strong>
+          </div>
+          <div class="p360-inline-actions">
+            ${p.telefone ? `<button type="button" class="btn btn-success btn-sm" onclick="openWhatsApp('${safeTelJs}','${safeContatoJs}')">💬 WhatsApp</button>` : ''}
+            ${p.telefone ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyProspInfo('${safeTelJs}','Telefone')">📋 Copiar Tel</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyProspInfo('${safeEmpresaJs}','Empresa')">🏢 Copiar Empresa</button>
+          </div>
+        </div>
+
+        <div class="p360-card">
+          <div class="p360-card-title">🗺️ Localização &amp; Indicação</div>
+          <div class="p360-kv"><span>Cidade</span><strong>${escapeHtmlSafe(cidadeNorm)}</strong></div>
+          <div class="p360-kv"><span>Endereço</span><strong>${escapeHtmlSafe(p.endereco || 'Não informado')}</strong></div>
+          <div class="p360-kv"><span>Contador</span><strong>${escapeHtmlSafe(cntName || 'Nenhum / Direto')}</strong></div>
+          <div class="p360-inline-actions">
+            <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}">🧭 Abrir no Maps</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="p360-card" style="margin-top:12px;">
+        <div class="p360-card-title">📝 Observações da Visita</div>
+        <div class="p360-notes">${p.observacao ? escapeHtmlSafe(p.observacao).replace(/\r?\n/g, '<br>') : '<span style="color:var(--text-muted)">Nenhuma observação registrada nesta visita.</span>'}</div>
+      </div>
+
+      ${isConv ? `
+        <div class="p360-linked-banner">
+          <div>
+            <strong>🚀 Lead Vinculado: #${p.convertido_lead_id}${linkedLead ? ` — ${escapeHtmlSafe(linkedLead.empresa || linkedLead.nome_lead || '')}` : ''}</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">
+              ${linkedLead ? `Etapa/Status: ${escapeHtmlSafe(linkedLead.status || '—')} • Cidade: ${escapeHtmlSafe(linkedLead.cidade || cidadeNorm)}` : 'Lead registrado no banco; abra a ficha completa para conferir detalhes.'}
+            </div>
+          </div>
+          ${linkedLead ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeProspeccao360Modal();openClientProfile(${linkedLead.id})">Abrir Ficha do Lead</button>` : ''}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  if (footerEl) {
+    footerEl.innerHTML = `
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeProspeccao360Modal();deleteProspeccao(${p.id})">🗑️ Excluir</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="closeProspeccao360Modal()">Fechar</button>
+        <button type="button" class="btn btn-navy" onclick="closeProspeccao360Modal();openProspeccaoModal(${p.id})">✏️ Editar Visita</button>
+        ${!isConv
+          ? `<button type="button" class="btn btn-primary" onclick="closeProspeccao360Modal();convertProspeccaoToLead(${p.id})">🚀 Gerar Lead</button>`
+          : (linkedLead ? `<button type="button" class="btn btn-success" onclick="closeProspeccao360Modal();openClientProfile(${linkedLead.id})">👁️ Ver Lead</button>` : '')
+        }
+      </div>
+    `;
+  }
+
+  modal.classList.add('open');
+}
+
+function closeProspeccao360Modal() {
+  const modal = document.getElementById('prospeccao360Modal');
+  if (modal) modal.classList.remove('open');
+}
+
+window.handleProspRowClick = handleProspRowClick;
+window.openProspeccao360Modal = openProspeccao360Modal;
+window.closeProspeccao360Modal = closeProspeccao360Modal;
+window.copyProspInfo = copyProspInfo;
