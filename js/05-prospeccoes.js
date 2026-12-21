@@ -1,11 +1,33 @@
 /* ==========================================================================
-   VISITAS DE PROSPECÇÃO & CONVERSÃO PARA LEAD (v20261221prosp5)
-   - Visual refinado na tela de Prospecções
-   - Ficha 360º alinhada ao padrão da Ficha 360º do Contador
-   - Cadastro de Nova Visita com UX de campo, duplicidade e conversão direta
+   VISITAS DE PROSPECÇÃO & CONVERSÃO PARA LEAD (v20261221prosp6)
+   - Contrato canônico App (app.html) <-> CRM (index.html)
+   - Parser/builder [META:{...}] compatível com colunas estendidas no Supabase
+   - Insert/Update inteligente com detecção de schema (EXTENDED_COLS / PGRST204)
+   - Preservação de meta.cid e atualização de updated_at no sync
+   - Busca CNPJ (BrasilAPI + ReceitaWS) diretamente no modal
+   - Exibição e busca por CNPJ, sistema atual, interesse e retorno
+   - Ficha 360º completa + conversão para Lead com CNPJ e observação limpa
    ========================================================================== */
 
 let prospQuickFilter = 'todos';
+
+const PROSP_EXTENDED_COLS = [
+  'cnpj',
+  'cpf_representante',
+  'cnae',
+  'ie',
+  'sistema_atual',
+  'segmento',
+  'pdvs',
+  'resultado_visita',
+  'interesse',
+  'proxima_acao',
+  'retorno_data',
+  'retorno_hora',
+  'updated_at'
+];
+
+let prospExtendedColsAvailable = null; // null = ainda não testado, true/false após 1ª escrita
 
 function normalizeCityName(val) {
   const raw = String(val || '').trim();
@@ -33,6 +55,29 @@ function escapeHtmlSafe(val) {
     .replace(/"/g, '&quot;');
 }
 
+function onlyDigitsProsp(v) {
+  return String(v || '').replace(/\D/g, '');
+}
+
+function maskCnpjProsp(el) {
+  if (!el) return;
+  let v = onlyDigitsProsp(el.value).slice(0, 14);
+  if (v.length > 12) v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/, '$1.$2.$3/$4-$5');
+  else if (v.length > 8) v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{0,4}).*/, '$1.$2.$3/$4');
+  else if (v.length > 5) v = v.replace(/^(\d{2})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+  else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,3}).*/, '$1.$2');
+  el.value = v;
+}
+
+function maskCpfProsp(el) {
+  if (!el) return;
+  let v = onlyDigitsProsp(el.value).slice(0, 11);
+  if (v.length > 9) v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/^(\d{3})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/^(\d{3})(\d{0,3}).*/, '$1.$2');
+  el.value = v;
+}
+
 function getDaysSinceVisit(dateStr) {
   if (!dateStr) return 0;
   const clean = String(dateStr).slice(0, 10);
@@ -43,6 +88,181 @@ function getDaysSinceVisit(dateStr) {
   return Math.max(0, Math.floor((now - d) / 86400000));
 }
 
+/* ================= PARSER / BUILDER [META:{...}] ================= */
+function parseMetaFromObs(obsRaw) {
+  const raw = String(obsRaw || '');
+  const re = /\s*\[META:(\{[\s\S]*?\})\]\s*/g;
+  let meta = {};
+  const matches = raw.matchAll(re);
+  for (const m of matches) {
+    try {
+      const parsed = JSON.parse(m[1]);
+      if (parsed && typeof parsed === 'object') meta = { ...meta, ...parsed };
+    } catch (_) {}
+  }
+  const cleanObs = raw.replace(re, ' ').replace(/\s{2,}/g, ' ').trim();
+  return { cleanObs, meta };
+}
+
+function buildCombinedObs(cleanObs, metaObj) {
+  const base = String(cleanObs || '').trim();
+  const filtered = {};
+  Object.keys(metaObj || {}).forEach(k => {
+    const val = metaObj[k];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      filtered[k] = val;
+    }
+  });
+  const hasMeta = Object.keys(filtered).length > 0;
+  if (!hasMeta) return base || null;
+  const tag = `[META:${JSON.stringify(filtered)}]`;
+  return base ? `${base}\n${tag}` : tag;
+}
+
+function extractProspFields(p) {
+  const { cleanObs, meta } = parseMetaFromObs(p?.observacao || '');
+  return {
+    cleanObs,
+    meta,
+    cnpj: p?.cnpj || meta.cnpj || '',
+    cpf_representante: p?.cpf_representante || meta.cpf || '',
+    cnae: p?.cnae || meta.cnae || '',
+    ie: p?.ie || meta.ie || '',
+    sistema_atual: p?.sistema_atual || meta.sis || '',
+    segmento: p?.segmento || meta.seg || '',
+    pdvs: (p?.pdvs !== undefined && p?.pdvs !== null && p?.pdvs !== '') ? p.pdvs : (meta.pdv || ''),
+    resultado_visita: p?.resultado_visita || meta.res || '',
+    interesse: p?.interesse || meta.int || '',
+    proxima_acao: p?.proxima_acao || meta.acao || '',
+    retorno_data: p?.retorno_data || meta.ret || '',
+    retorno_hora: p?.retorno_hora || meta.hora || '',
+    cid: meta.cid || p?._clientId || ''
+  };
+}
+
+/* ================= SCHEMA-SMART INSERT / UPDATE ================= */
+function isSchemaColumnError(err) {
+  const msg = String(err?.message || err?.details || '').toLowerCase();
+  const code = String(err?.code || '');
+  return code === 'PGRST204' || msg.includes('schema cache') || msg.includes('could not find the') || msg.includes('column') && msg.includes('does not exist');
+}
+
+function stripExtendedCols(payload) {
+  const copy = { ...payload };
+  PROSP_EXTENDED_COLS.forEach(col => delete copy[col]);
+  return copy;
+}
+
+async function insertProspeccaoSmart(fullPayload) {
+  if (prospExtendedColsAvailable === false) {
+    return await sbClient.from('prospeccoes').insert(stripExtendedCols(fullPayload)).select('id').single();
+  }
+  const res = await sbClient.from('prospeccoes').insert(fullPayload).select('id').single();
+  if (res.error && isSchemaColumnError(res.error)) {
+    prospExtendedColsAvailable = false;
+    return await sbClient.from('prospeccoes').insert(stripExtendedCols(fullPayload)).select('id').single();
+  }
+  if (!res.error) prospExtendedColsAvailable = true;
+  return res;
+}
+
+async function updateProspeccaoSmart(id, fullPayload) {
+  if (prospExtendedColsAvailable === false) {
+    return await sbClient.from('prospeccoes').update(stripExtendedCols(fullPayload)).eq('id', Number(id));
+  }
+  const res = await sbClient.from('prospeccoes').update(fullPayload).eq('id', Number(id));
+  if (res.error && isSchemaColumnError(res.error)) {
+    prospExtendedColsAvailable = false;
+    return await sbClient.from('prospeccoes').update(stripExtendedCols(fullPayload)).eq('id', Number(id));
+  }
+  if (!res.error) prospExtendedColsAvailable = true;
+  return res;
+}
+
+/* ================= BUSCA CNPJ (BRASILAPI + RECEITAWS) ================= */
+async function buscarCnpjProspeccao() {
+  const inp = document.getElementById('p_cnpj');
+  const fb = document.getElementById('prospCnpjFeedback');
+  const btn = document.getElementById('btnBuscarCnpjProsp');
+  if (!inp) return;
+
+  const digits = onlyDigitsProsp(inp.value);
+  if (digits.length !== 14) {
+    if (fb) { fb.style.color = 'var(--danger)'; fb.textContent = 'Informe um CNPJ válido com 14 dígitos.'; }
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (fb) { fb.style.color = 'var(--bema-cyan-bright)'; fb.textContent = 'Consultando Receita Federal...'; }
+
+  try {
+    let data = null;
+    try {
+      const r1 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
+      if (r1.ok) {
+        const j = await r1.json();
+        data = {
+          fantasia: j.nome_fantasia || j.razao_social || '',
+          razao: j.razao_social || '',
+          telefone: j.ddd_telefone_1 || '',
+          cidade: j.municipio || '',
+          endereco: [j.logradouro, j.numero, j.bairro].filter(Boolean).join(', '),
+          cnae: j.cnae_fiscal_descricao || (j.cnae_fiscal ? String(j.cnae_fiscal) : ''),
+          ie: ''
+        };
+      }
+    } catch (_) {}
+
+    if (!data) {
+      const r2 = await fetch(`https://receitaws.com.br/v1/cnpj/${digits}`);
+      if (r2.ok) {
+        const j = await r2.json();
+        if (j.status !== 'ERROR') {
+          data = {
+            fantasia: j.fantasia || j.nome || '',
+            razao: j.nome || '',
+            telefone: j.telefone || '',
+            cidade: j.municipio || '',
+            endereco: [j.logradouro, j.numero, j.bairro].filter(Boolean).join(', '),
+            cnae: (j.atividade_principal && j.atividade_principal[0]?.text) || '',
+            ie: ''
+          };
+        }
+      }
+    }
+
+    if (!data) {
+      if (fb) { fb.style.color = 'var(--danger)'; fb.textContent = 'CNPJ não encontrado nas APIs públicas.'; }
+      return;
+    }
+
+    const empEl = document.getElementById('p_nome_empresa');
+    if (empEl && !empEl.value.trim()) empEl.value = String(data.fantasia || data.razao || '').toUpperCase();
+    const telEl = document.getElementById('p_telefone');
+    if (telEl && !telEl.value.trim() && data.telefone) {
+      telEl.value = data.telefone;
+      if (typeof maskPhone === 'function') maskPhone(telEl);
+    }
+    const cidEl = document.getElementById('p_cidade');
+    if (cidEl && !cidEl.value.trim() && data.cidade) cidEl.value = normalizeCityName(data.cidade);
+    const endEl = document.getElementById('p_endereco');
+    if (endEl && !endEl.value.trim() && data.endereco) endEl.value = data.endereco;
+    const cnaeEl = document.getElementById('p_cnae');
+    if (cnaeEl && data.cnae) cnaeEl.value = data.cnae;
+
+    const details = document.getElementById('prospExtraDetails');
+    if (details) details.open = true;
+
+    updateProspDupBanner();
+    if (fb) { fb.style.color = 'var(--success)'; fb.textContent = `Dados carregados: ${data.razao || data.fantasia}`; }
+  } catch (err) {
+    if (fb) { fb.style.color = 'var(--danger)'; fb.textContent = 'Falha ao consultar CNPJ. Tente novamente.'; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ================= DATALIST & FILTROS ================= */
 function syncProspeccaoCityDatalist() {
   const dl = document.getElementById('prospCityDatalist');
   if (!dl) return;
@@ -85,6 +305,7 @@ function getFilteredProspeccoes() {
   return (allProspeccoes || []).filter(p => {
     const isConv = Boolean(p.convertido_lead_id);
     const days = getDaysSinceVisit(p.data_visita);
+    const ext = extractProspFields(p);
 
     if (prospQuickFilter === 'pendentes' && isConv) return false;
     if (prospQuickFilter === 'convertidas' && !isConv) return false;
@@ -101,12 +322,23 @@ function getFilteredProspeccoes() {
 
     if (q) {
       const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || '') : '';
-      const textMatch = [p.nome_empresa, p.contato, p.cidade, p.endereco, p.observacao, cntName]
-        .some(v => String(v || '').toLowerCase().includes(q));
+      const textMatch = [
+        p.nome_empresa,
+        p.contato,
+        p.cidade,
+        p.endereco,
+        ext.cleanObs,
+        ext.cnpj,
+        ext.sistema_atual,
+        ext.segmento,
+        ext.interesse,
+        cntName
+      ].some(v => String(v || '').toLowerCase().includes(q));
       const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function'
         ? normalizeSearchDigits(p.telefone)
-        : String(p.telefone || '').replace(/\D/g, '')).includes(qDigits);
-      if (!textMatch && !phoneMatch) return false;
+        : onlyDigitsProsp(p.telefone)).includes(qDigits);
+      const cnpjMatch = qDigits.length >= 4 && onlyDigitsProsp(ext.cnpj).includes(qDigits);
+      if (!textMatch && !phoneMatch && !cnpjMatch) return false;
     }
     return true;
   });
@@ -144,6 +376,23 @@ function updateProspQuickCounts() {
   set('pqfCountAntigas', counts.antigas);
 }
 
+/* ================= RENDERIZAÇÃO DA TABELA ================= */
+function getInteresseBadgeHtml(interesse) {
+  const val = String(interesse || '').trim();
+  if (!val) return '';
+  const low = val.toLowerCase();
+  const cls = low.includes('quente') || low.includes('alto') ? 'danger' : (low.includes('morn') || low.includes('méd') || low.includes('med') ? 'warn' : 'ok');
+  return `<span class="urgency-pill ${cls}" style="margin-right:4px;">${escapeHtmlSafe(val)}</span>`;
+}
+
+function getRetornoBadgeHtml(retornoData, retornoHora, isConv) {
+  if (isConv || !retornoData) return '';
+  const today = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+  const cls = retornoData < today ? 'danger' : (retornoData === today ? 'warn' : 'ok');
+  const label = retornoData < today ? `Retorno atrasado (${fmtBR(retornoData)})` : (retornoData === today ? `Retorno hoje${retornoHora ? ' ' + retornoHora : ''}` : `Retorno ${fmtBR(retornoData)}`);
+  return `<span class="urgency-pill ${cls}" style="margin-top:4px;">📅 ${escapeHtmlSafe(label)}</span>`;
+}
+
 function renderProspeccoesTable() {
   syncProspeccaoCityDatalist();
   updateProspQuickCounts();
@@ -171,6 +420,7 @@ function renderProspeccoesTable() {
   if (!tbody) return;
 
   tbody.innerHTML = filtered.length ? filtered.map(p => {
+    const ext = extractProspFields(p);
     const isConv = Boolean(p.convertido_lead_id);
     const linkedLead = isConv ? (allLeads || []).find(l => Number(l.id) === Number(p.convertido_lead_id)) : null;
     const cntName = typeof getContadorNameById === 'function' ? getContadorNameById(p.contador_id) : '';
@@ -180,10 +430,15 @@ function renderProspeccoesTable() {
 
     const statusBadge = isConv
       ? `<span class="badge st-Fechado" style="cursor:pointer;" title="Abrir Ficha do Lead" onclick="${linkedLead ? `openClientProfile(${linkedLead.id})` : ''}">✅ Lead #${p.convertido_lead_id}</span>`
-      : `<span class="badge st-Negociando">⏳ Em Prospecção</span>${ageBadge}`;
+      : `<span class="badge st-Negociando">⏳ Em Prospecção</span>${ageBadge}${getRetornoBadgeHtml(ext.retorno_data, ext.retorno_hora, isConv)}`;
 
     const safeTelJs = escapeJsStr(p.telefone || '');
     const safeContatoJs = escapeJsStr(p.contato || '');
+
+    const metaChips = [
+      ext.sistema_atual ? `<span class="tag-pill" style="font-size:10px;margin-right:4px;">💻 ${escapeHtmlSafe(ext.sistema_atual)}</span>` : '',
+      ext.interesse ? getInteresseBadgeHtml(ext.interesse) : ''
+    ].filter(Boolean).join('');
 
     return `
       <tr class="prosp-row-clickable ${isConv ? 'prosp-row-convertida' : 'prosp-row-pendente'}" onclick="handleProspRowClick(event, ${p.id})" title="Clique para abrir a Ficha 360º">
@@ -194,6 +449,7 @@ function renderProspeccoesTable() {
             <div>
               <strong>${escapeHtmlSafe(p.nome_empresa)}</strong><br>
               <small style="color:var(--text-secondary)">👤 ${escapeHtmlSafe(p.contato)}</small>
+              ${ext.cnpj ? `<br><small style="color:var(--text-muted)">🧾 ${escapeHtmlSafe(ext.cnpj)}</small>` : ''}
               ${p.endereco ? `<br><small class="prosp-addr-sub">📍 ${escapeHtmlSafe(p.endereco)}</small>` : ''}
             </div>
           </div>
@@ -204,7 +460,10 @@ function renderProspeccoesTable() {
         </td>
         <td><strong>${escapeHtmlSafe(normalizeCityName(p.cidade) || '—')}</strong></td>
         <td>${cntName ? `<span class="tag-pill">🧮 ${escapeHtmlSafe(cntName)}</span>` : '<span style="color:var(--text-muted)">Direto</span>'}</td>
-        <td style="max-width:240px;">${p.observacao ? escapeHtmlSafe(p.observacao) : '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td style="max-width:250px;">
+          ${metaChips ? `<div style="margin-bottom:4px;">${metaChips}</div>` : ''}
+          ${ext.cleanObs ? escapeHtmlSafe(ext.cleanObs) : (!metaChips ? '<span style="color:var(--text-muted)">—</span>' : '')}
+        </td>
         <td>${statusBadge}</td>
         <td style="white-space:nowrap;">
           <div class="prosp-actions-group">
@@ -241,7 +500,8 @@ function updateProspDupBanner() {
   const id = document.getElementById('prospId')?.value || null;
   const emp = document.getElementById('p_nome_empresa')?.value || '';
   const tel = document.getElementById('p_telefone')?.value || '';
-  const dup = findPossibleDuplicateProsp(emp, tel, id);
+  const cnpj = document.getElementById('p_cnpj')?.value || '';
+  const dup = findPossibleDuplicateProsp(emp, tel, id, cnpj);
   if (dup) {
     banner.style.display = 'flex';
     banner.innerHTML = `⚠️ Possível visita já cadastrada: <strong>${escapeHtmlSafe(dup.nome_empresa)}</strong> (${fmtBR(dup.data_visita)}). Você ainda pode salvar se for um novo retorno.`;
@@ -251,31 +511,63 @@ function updateProspDupBanner() {
   }
 }
 
+function setProspInputValue(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val ?? '';
+}
+
 function openProspeccaoModal(id = null) {
   syncProspeccaoCityDatalist();
   document.getElementById('prospeccaoForm').reset();
-  document.getElementById('prospId').value = '';
-  document.getElementById('p_data_visita').value = todayStr();
-  document.getElementById('p_contador_id').value = '';
+  setProspInputValue('prospId', '');
+  setProspInputValue('prospClientIdHidden', '');
+  setProspInputValue('p_data_visita', todayStr());
+  setProspInputValue('p_contador_id', '');
+  const fb = document.getElementById('prospCnpjFeedback');
+  if (fb) fb.textContent = '';
+
+  const details = document.getElementById('prospExtraDetails');
+  if (details) details.open = false;
+
   document.getElementById('prospModalTitle').textContent = '🚶 Nova Visita de Prospecção';
   const sub = document.getElementById('prospModalSubtitle');
-  if (sub) sub.textContent = 'Registro rápido de campo com data automática, detecção de duplicidade e conversão direta';
+  if (sub) sub.textContent = 'Registro completo sincronizado com o App de Campo (app.html)';
   const btnAndLead = document.getElementById('btnSaveProspAndLead');
   if (btnAndLead) btnAndLead.style.display = id ? 'none' : 'inline-flex';
 
   if (id) {
     const p = (allProspeccoes || []).find(x => Number(x.id) === Number(id));
     if (p) {
+      const ext = extractProspFields(p);
       document.getElementById('prospModalTitle').textContent = `✏️ Editar Visita — ${p.nome_empresa}`;
-      document.getElementById('prospId').value = p.id;
-      document.getElementById('p_data_visita').value = p.data_visita || todayStr();
-      document.getElementById('p_contato').value = p.contato || '';
-      document.getElementById('p_nome_empresa').value = p.nome_empresa || '';
-      document.getElementById('p_telefone').value = p.telefone || '';
-      document.getElementById('p_cidade').value = normalizeCityName(p.cidade || '');
-      document.getElementById('p_contador_id').value = p.contador_id || '';
-      document.getElementById('p_endereco').value = p.endereco || '';
-      document.getElementById('p_observacao').value = p.observacao || '';
+      setProspInputValue('prospId', p.id);
+      setProspInputValue('prospClientIdHidden', ext.cid || '');
+      setProspInputValue('p_data_visita', p.data_visita || todayStr());
+      setProspInputValue('p_contato', p.contato || '');
+      setProspInputValue('p_nome_empresa', p.nome_empresa || '');
+      setProspInputValue('p_telefone', p.telefone || '');
+      setProspInputValue('p_cidade', normalizeCityName(p.cidade || ''));
+      setProspInputValue('p_contador_id', p.contador_id || '');
+      setProspInputValue('p_endereco', p.endereco || '');
+      setProspInputValue('p_observacao', ext.cleanObs || '');
+
+      // Campos extras compatíveis com app.html
+      setProspInputValue('p_cnpj', ext.cnpj || '');
+      setProspInputValue('p_cpf_representante', ext.cpf_representante || '');
+      setProspInputValue('p_sistema_atual', ext.sistema_atual || '');
+      setProspInputValue('p_cnae', ext.cnae || '');
+      setProspInputValue('p_ie', ext.ie || '');
+      setProspInputValue('p_segmento', ext.segmento || '');
+      setProspInputValue('p_pdvs', ext.pdvs || '');
+      setProspInputValue('p_resultado_visita', ext.resultado_visita || '');
+      setProspInputValue('p_interesse', ext.interesse || '');
+      setProspInputValue('p_proxima_acao', ext.proxima_acao || '');
+      setProspInputValue('p_retorno_data', ext.retorno_data || '');
+      setProspInputValue('p_retorno_hora', ext.retorno_hora || '');
+
+      if (details && (ext.cnpj || ext.cpf_representante || ext.sistema_atual || ext.cnae || ext.ie)) {
+        details.open = true;
+      }
     }
   }
   updateProspDupBanner();
@@ -286,16 +578,20 @@ function closeProspeccaoModal() {
   document.getElementById('prospeccaoModal').classList.remove('open');
 }
 
-function findPossibleDuplicateProsp(nomeEmpresa, telefone, ignoreId = null) {
-  const digits = String(telefone || '').replace(/\D/g, '');
+function findPossibleDuplicateProsp(nomeEmpresa, telefone, ignoreId = null, cnpj = '') {
+  const digits = onlyDigitsProsp(telefone);
+  const cnpjDigits = onlyDigitsProsp(cnpj);
   const empNorm = String(nomeEmpresa || '').trim().toLowerCase();
-  if (digits.length < 8 && empNorm.length < 4) return null;
+  if (digits.length < 8 && empNorm.length < 4 && cnpjDigits.length < 14) return null;
   return (allProspeccoes || []).find(p => {
     if (ignoreId && Number(p.id) === Number(ignoreId)) return false;
-    const pDigits = String(p.telefone || '').replace(/\D/g, '');
+    const ext = extractProspFields(p);
+    const pDigits = onlyDigitsProsp(p.telefone);
+    const pCnpjDigits = onlyDigitsProsp(ext.cnpj);
+    const sameCnpj = cnpjDigits.length === 14 && pCnpjDigits === cnpjDigits;
     const sameTel = digits.length >= 8 && pDigits.endsWith(digits.slice(-8));
     const sameName = empNorm.length >= 4 && String(p.nome_empresa || '').trim().toLowerCase() === empNorm;
-    return sameTel || sameName;
+    return sameCnpj || sameTel || sameName;
   }) || null;
 }
 
@@ -308,34 +604,86 @@ async function saveProspeccao(e, convertAfter = false) {
 
   try {
     const id = document.getElementById('prospId').value;
-    const nomeEmpresa = document.getElementById('p_nome_empresa').value.trim();
-    const telefone = document.getElementById('p_telefone').value.trim();
+    const existing = id ? (allProspeccoes || []).find(x => Number(x.id) === Number(id)) : null;
+    const existingExt = existing ? extractProspFields(existing) : { meta: {}, cid: '' };
 
-    const dup = findPossibleDuplicateProsp(nomeEmpresa, telefone, id || null);
+    const nomeEmpresa = document.getElementById('p_nome_empresa').value.trim().toUpperCase();
+    const contato = document.getElementById('p_contato').value.trim().toUpperCase();
+    const telefone = document.getElementById('p_telefone').value.trim();
+    const cnpj = (document.getElementById('p_cnpj')?.value || '').trim();
+    const cpfRep = (document.getElementById('p_cpf_representante')?.value || '').trim();
+    const sistemaAtual = (document.getElementById('p_sistema_atual')?.value || '').trim().toUpperCase();
+    const cnae = (document.getElementById('p_cnae')?.value || '').trim();
+    const ie = (document.getElementById('p_ie')?.value || '').trim();
+    const segmento = (document.getElementById('p_segmento')?.value || '').trim();
+    const pdvsRaw = (document.getElementById('p_pdvs')?.value || '').trim();
+    const pdvs = pdvsRaw ? Number(pdvsRaw) : null;
+    const resultadoVisita = (document.getElementById('p_resultado_visita')?.value || '').trim();
+    const interesse = (document.getElementById('p_interesse')?.value || '').trim();
+    const proximaAcao = (document.getElementById('p_proxima_acao')?.value || '').trim();
+    const retornoData = (document.getElementById('p_retorno_data')?.value || '').trim() || null;
+    const retornoHora = (document.getElementById('p_retorno_hora')?.value || '').trim() || null;
+    const cleanObs = (document.getElementById('p_observacao')?.value || '').trim();
+
+    const dup = findPossibleDuplicateProsp(nomeEmpresa, telefone, id || null, cnpj);
     if (dup) {
       const ok = confirm(`Possível visita duplicada encontrada: "${dup.nome_empresa}" (${fmtBR(dup.data_visita)}). Deseja salvar mesmo assim?`);
       if (!ok) return;
     }
 
+    const cidToKeep = (document.getElementById('prospClientIdHidden')?.value || existingExt.cid || '').trim();
+    const metaPayload = {
+      ...existingExt.meta,
+      cid: cidToKeep || undefined,
+      cnpj: cnpj || undefined,
+      cpf: cpfRep || undefined,
+      sis: sistemaAtual || undefined,
+      cnae: cnae || undefined,
+      ie: ie || undefined,
+      seg: segmento || undefined,
+      pdv: pdvs !== null && !isNaN(pdvs) ? pdvs : undefined,
+      res: resultadoVisita || undefined,
+      int: interesse || undefined,
+      acao: proximaAcao || undefined,
+      ret: retornoData || undefined,
+      hora: retornoHora || undefined
+    };
+
+    const obsFinal = buildCombinedObs(cleanObs, metaPayload);
+
     const payload = {
       user_id: currentUser.id,
       data_visita: document.getElementById('p_data_visita').value || todayStr(),
-      contato: document.getElementById('p_contato').value.trim(),
+      contato,
       nome_empresa: nomeEmpresa,
       telefone,
       cidade: normalizeCityName(document.getElementById('p_cidade').value),
       contador_id: Number(document.getElementById('p_contador_id')?.value) || null,
       endereco: document.getElementById('p_endereco').value.trim() || null,
-      observacao: document.getElementById('p_observacao').value.trim() || null
+      observacao: obsFinal,
+      // Colunas estendidas (removidas automaticamente se o banco ainda não tiver)
+      cnpj: cnpj || null,
+      cpf_representante: cpfRep || null,
+      cnae: cnae || null,
+      ie: ie || null,
+      sistema_atual: sistemaAtual || null,
+      segmento: segmento || null,
+      pdvs: pdvs !== null && !isNaN(pdvs) ? pdvs : null,
+      resultado_visita: resultadoVisita || null,
+      interesse: interesse || null,
+      proxima_acao: proximaAcao || null,
+      retorno_data: retornoData,
+      retorno_hora: retornoHora,
+      updated_at: new Date().toISOString()
     };
 
     let savedId = id ? Number(id) : null;
     if (id) {
-      const { error } = await sbClient.from('prospeccoes').update(payload).eq('id', Number(id));
+      const { error } = await updateProspeccaoSmart(Number(id), payload);
       if (error) return notify('Erro ao atualizar prospecção: ' + error.message, 'error', 6000);
       notify('Visita de prospecção atualizada!', 'success');
     } else {
-      const { data, error } = await sbClient.from('prospeccoes').insert(payload).select('id').single();
+      const { data, error } = await insertProspeccaoSmart(payload);
       if (error) return notify('Erro ao salvar prospecção: ' + error.message, 'error', 6000);
       savedId = data?.id || null;
       notify('Visita de prospecção registrada com sucesso!', 'success');
@@ -368,6 +716,7 @@ function convertProspeccaoToLead(prospId) {
   const p = (allProspeccoes || []).find(x => Number(x.id) === Number(prospId));
   if (!p) return;
 
+  const ext = extractProspFields(p);
   openLeadModal(null, 1);
 
   document.getElementById('sourceProspeccaoId').value = p.id;
@@ -381,20 +730,40 @@ function convertProspeccaoToLead(prospId) {
   document.getElementById('f_whatsapp').value = p.telefone || '';
   document.getElementById('f_cidade').value = normalizeCityName(p.cidade || '');
   document.getElementById('f_endereco').value = p.endereco || '';
-  document.getElementById('f_observacoes').value = p.observacao || '';
+  if (document.getElementById('f_cnpj') && ext.cnpj) {
+    document.getElementById('f_cnpj').value = ext.cnpj;
+  }
+  const obsExtras = [
+    ext.cleanObs,
+    ext.sistema_atual ? `Sistema atual: ${ext.sistema_atual}` : '',
+    ext.segmento ? `Segmento: ${ext.segmento}` : '',
+    ext.pdvs ? `PDVs: ${ext.pdvs}` : '',
+    ext.proxima_acao ? `Próx. ação: ${ext.proxima_acao}` : ''
+  ].filter(Boolean).join(' • ');
+  document.getElementById('f_observacoes').value = obsExtras;
   document.getElementById('f_origem').value = p.contador_id ? 'Contador' : 'Prospecção';
   document.getElementById('f_contador_id').value = p.contador_id || '';
+  if (document.getElementById('f_proximo_contato') && ext.retorno_data) {
+    document.getElementById('f_proximo_contato').value = ext.retorno_data;
+  }
 
   notify('Dados da prospecção carregados! Complete as informações do Lead e clique em Salvar.', 'info', 4500);
 }
 
 function exportProspeccoesCSV() {
-  const headers = ['Data_Visita','Contato','Nome_Empresa','Telefone','Cidade','Contador_Indicador','Endereco','Observacao','Status_Conversao'];
-  const rows = getFilteredProspeccoes().map(p => [
-    p.data_visita, p.contato, p.nome_empresa, p.telefone, normalizeCityName(p.cidade),
-    getContadorNameById(p.contador_id) || 'Direto',
-    p.endereco || '', p.observacao || '', p.convertido_lead_id ? `Convertido (Lead #${p.convertido_lead_id})` : 'Pendente'
-  ]);
+  const headers = [
+    'Data_Visita','Contato','Nome_Empresa','CNPJ','Telefone','Cidade','Contador_Indicador',
+    'Endereco','Sistema_Atual','Segmento','PDVs','Interesse','Retorno_Data','Observacao','Status_Conversao'
+  ];
+  const rows = getFilteredProspeccoes().map(p => {
+    const ext = extractProspFields(p);
+    return [
+      p.data_visita, p.contato, p.nome_empresa, ext.cnpj, p.telefone, normalizeCityName(p.cidade),
+      getContadorNameById(p.contador_id) || 'Direto',
+      p.endereco || '', ext.sistema_atual, ext.segmento, ext.pdvs, ext.interesse, ext.retorno_data,
+      ext.cleanObs || '', p.convertido_lead_id ? `Convertido (Lead #${p.convertido_lead_id})` : 'Pendente'
+    ];
+  });
   downloadCSV('visitas_prospeccao_crm.csv', headers, rows);
 }
 
@@ -496,6 +865,7 @@ function getFilteredProspeccoesForPrint() {
   const ordem = document.getElementById('pp_ordem')?.value || 'data_desc';
 
   const list = base.filter(p => {
+    const ext = extractProspFields(p);
     if (cid && !(p.cidade || '').toLowerCase().includes(cid)) return false;
     if (cntId && String(p.contador_id || '') !== String(cntId)) return false;
     if (origem === 'CONTADOR' && !p.contador_id) return false;
@@ -506,9 +876,9 @@ function getFilteredProspeccoesForPrint() {
     if (df && (p.data_visita || '') > df) return false;
     if (q) {
       const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || '') : '';
-      const textMatch = [p.nome_empresa, p.contato, p.cidade, p.endereco, p.observacao, cntName]
+      const textMatch = [p.nome_empresa, p.contato, p.cidade, p.endereco, ext.cleanObs, ext.cnpj, ext.sistema_atual, cntName]
         .some(v => String(v || '').toLowerCase().includes(q));
-      const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(p.telefone) : String(p.telefone || '').replace(/\D/g, '')).includes(qDigits);
+      const phoneMatch = qDigits.length >= 2 && (typeof normalizeSearchDigits === 'function' ? normalizeSearchDigits(p.telefone) : onlyDigitsProsp(p.telefone)).includes(qDigits);
       if (!textMatch && !phoneMatch) return false;
     }
     return true;
@@ -582,18 +952,19 @@ function executeProspeccoesPrintReport() {
   ].filter(Boolean).join('');
 
   const renderRow = (p, idx) => {
+    const ext = extractProspFields(p);
     const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || 'Direto') : 'Direto';
     const statusTxt = p.convertido_lead_id ? `Convertida (Lead #${p.convertido_lead_id})` : 'Em Prospecção';
     return `
       <tr>
         <td>${idx + 1}</td>
         <td style="white-space:nowrap;">${escapeHtmlSafe(typeof fmtBR === 'function' ? fmtBR(p.data_visita) : (p.data_visita || ''))}</td>
-        <td><strong>${escapeHtmlSafe(p.nome_empresa || '')}</strong><br><span style="font-size:7pt;color:#475569;">${escapeHtmlSafe(p.contato || '')}</span></td>
+        <td><strong>${escapeHtmlSafe(p.nome_empresa || '')}</strong><br><span style="font-size:7pt;color:#475569;">${escapeHtmlSafe(p.contato || '')}${ext.cnpj ? ' • ' + escapeHtmlSafe(ext.cnpj) : ''}</span></td>
         ${showTel ? `<td style="white-space:nowrap;">${escapeHtmlSafe(p.telefone || '—')}</td>` : ''}
         <td>${escapeHtmlSafe(normalizeCityName(p.cidade) || '—')}</td>
         ${showCnt ? `<td>${escapeHtmlSafe(cntName)}</td>` : ''}
         ${showEnd ? `<td>${escapeHtmlSafe(p.endereco || '—')}</td>` : ''}
-        ${showObs ? `<td>${escapeHtmlSafe(p.observacao || '—')}</td>` : ''}
+        ${showObs ? `<td>${escapeHtmlSafe(ext.cleanObs || '—')}</td>` : ''}
         ${showStatus ? `<td style="white-space:nowrap;font-weight:700;">${escapeHtmlSafe(statusTxt)}</td>` : ''}
       </tr>
     `;
@@ -661,21 +1032,9 @@ function executeProspeccoesPrintReport() {
   setTimeout(() => window.print(), 120);
 }
 
-window.setProspQuickFilter = setProspQuickFilter;
-window.saveProspeccaoAndConvert = saveProspeccaoAndConvert;
-window.openProspeccoesPrintModal = openProspeccoesPrintModal;
-window.closeProspeccoesPrintModal = closeProspeccoesPrintModal;
-window.resetProspeccoesPrintFilters = resetProspeccoesPrintFilters;
-window.setProspeccoesPrintQuickPeriod = setProspeccoesPrintQuickPeriod;
-window.updateProspeccoesPrintPreview = updateProspeccoesPrintPreview;
-window.executeProspeccoesPrintReport = executeProspeccoesPrintReport;
-window.fillProspQuickObs = fillProspQuickObs;
-window.updateProspDupBanner = updateProspDupBanner;
-
 /* ==========================================================================
-   FICHA 360º DA PROSPECÇÃO — MODELO ALINHADO À FICHA 360º DO CONTADOR
+   FICHA 360º DA PROSPECÇÃO
    ========================================================================== */
-
 function handleProspRowClick(event, prospId) {
   if (!event || !event.target) return;
   if (event.target.closest('button, a, input, select, textarea, .badge, .prosp-actions-group, .prosp-whats-inline')) {
@@ -699,16 +1058,21 @@ function copyProspInfo(text, label = 'Informação') {
 function copyProspResumo(prospId) {
   const p = (allProspeccoes || []).find(x => Number(x.id) === Number(prospId));
   if (!p) return;
+  const ext = extractProspFields(p);
   const cntName = typeof getContadorNameById === 'function' ? (getContadorNameById(p.contador_id) || 'Direto') : 'Direto';
   const resumo = [
     `Empresa: ${p.nome_empresa || '—'}`,
+    ext.cnpj ? `CNPJ: ${ext.cnpj}` : '',
     `Contato: ${p.contato || '—'}`,
     `Telefone: ${p.telefone || '—'}`,
     `Cidade: ${normalizeCityName(p.cidade) || '—'}`,
     `Endereço: ${p.endereco || '—'}`,
+    ext.sistema_atual ? `Sistema Atual: ${ext.sistema_atual}` : '',
+    ext.interesse ? `Interesse: ${ext.interesse}` : '',
+    ext.retorno_data ? `Retorno: ${fmtBR(ext.retorno_data)}${ext.retorno_hora ? ' ' + ext.retorno_hora : ''}` : '',
     `Origem: ${cntName}`,
     `Data da Visita: ${fmtBR(p.data_visita)}`,
-    p.observacao ? `Observações: ${p.observacao}` : ''
+    ext.cleanObs ? `Observações: ${ext.cleanObs}` : ''
   ].filter(Boolean).join('\n');
   copyProspInfo(resumo, 'Resumo da visita');
 }
@@ -719,6 +1083,7 @@ function openProspeccao360Modal(prospId) {
   const p = (allProspeccoes || []).find(x => Number(x.id) === Number(prospId));
   if (!p) return notify('Visita de prospecção não encontrada.', 'error');
 
+  const ext = extractProspFields(p);
   const isConv = Boolean(p.convertido_lead_id);
   const linkedLead = isConv ? (allLeads || []).find(l => Number(l.id) === Number(p.convertido_lead_id)) : null;
   const contador = p.contador_id ? (allContadores || []).find(c => Number(c.id) === Number(p.contador_id)) : null;
@@ -760,8 +1125,8 @@ function openProspeccao360Modal(prospId) {
     date: p.data_visita ? fmtBR(p.data_visita) : '—',
     icone: '📍',
     title: 'Visita de Prospecção (Relacionamento em Campo)',
-    desc: p.observacao
-      ? escapeHtmlSafe(p.observacao).replace(/\r?\n/g, '<br>')
+    desc: ext.cleanObs
+      ? escapeHtmlSafe(ext.cleanObs).replace(/\r?\n/g, '<br>')
       : 'Visita registrada sem observações adicionais.',
     cor: 'var(--bema-cyan-bright)'
   });
@@ -796,9 +1161,9 @@ function openProspeccao360Modal(prospId) {
         </div>
 
         <div class="kpi-card cyber-glow">
-          <div class="kpi-head"><span class="kpi-title">Origem / Parceiro</span><span class="cnt-kpi-ico cyan">🧮</span></div>
-          <div class="kpi-val cnt-kpi-val-sm">${cntName ? 'Contador' : 'Direto'}</div>
-          <div class="kpi-sub">${escapeHtmlSafe(cntName || 'Prospecção ativa em campo')}</div>
+          <div class="kpi-head"><span class="kpi-title">Sistema / Interesse</span><span class="cnt-kpi-ico cyan">💻</span></div>
+          <div class="kpi-val cnt-kpi-val-sm">${escapeHtmlSafe(ext.interesse || 'Não def.')}</div>
+          <div class="kpi-sub">${escapeHtmlSafe(ext.sistema_atual || 'Sistema atual não informado')}</div>
         </div>
 
         <div class="kpi-card purple">
@@ -836,10 +1201,14 @@ function openProspeccao360Modal(prospId) {
 
       <div class="grid-2 cnt-profile-grid">
         <div class="form-section-card cnt-no-mb">
-          <div class="form-section-title">🏢 Dados da Visita &amp; Contato</div>
+          <div class="form-section-title">🏢 Dados da Visita, Fiscal &amp; Migração</div>
           <div class="cnt-info-list">
             <div><strong>Empresa:</strong> ${escapeHtmlSafe(p.nome_empresa || '—')}</div>
             <div><strong>Contato:</strong> ${escapeHtmlSafe(p.contato || '—')}</div>
+            <div><strong>CNPJ:</strong> ${escapeHtmlSafe(ext.cnpj || '—')}</div>
+            <div><strong>CPF Rep.:</strong> ${escapeHtmlSafe(ext.cpf_representante || '—')}</div>
+            <div><strong>IE / CNAE:</strong> ${escapeHtmlSafe(ext.ie || '—')} ${ext.cnae ? `• ${escapeHtmlSafe(ext.cnae)}` : ''}</div>
+            <div><strong>Sistema Atual:</strong> ${escapeHtmlSafe(ext.sistema_atual || '—')}</div>
             <div><strong>Telefone / WhatsApp:</strong> ${escapeHtmlSafe(p.telefone || '—')}</div>
             <div><strong>Cidade:</strong> ${escapeHtmlSafe(cidadeNorm)}</div>
             <div><strong>Endereço:</strong> ${escapeHtmlSafe(p.endereco || '—')}</div>
@@ -848,11 +1217,18 @@ function openProspeccao360Modal(prospId) {
         </div>
 
         <div class="form-section-card cnt-no-mb">
-          <div class="form-section-title">📝 Observações &amp; Vínculo Comercial</div>
+          <div class="form-section-title">📝 Qualificação, Retorno &amp; Observações</div>
           <div class="cnt-scroll-box">
+            <div class="cnt-info-list" style="margin-bottom:8px;">
+              <div><strong>Segmento / PDVs:</strong> ${escapeHtmlSafe(ext.segmento || '—')} ${ext.pdvs ? `(${escapeHtmlSafe(ext.pdvs)} PDV)` : ''}</div>
+              <div><strong>Resultado:</strong> ${escapeHtmlSafe(ext.resultado_visita || '—')}</div>
+              <div><strong>Interesse:</strong> ${escapeHtmlSafe(ext.interesse || '—')}</div>
+              <div><strong>Próxima Ação:</strong> ${escapeHtmlSafe(ext.proxima_acao || '—')}</div>
+              <div><strong>Retorno:</strong> ${ext.retorno_data ? `${fmtBR(ext.retorno_data)}${ext.retorno_hora ? ' às ' + escapeHtmlSafe(ext.retorno_hora) : ''}` : '—'}</div>
+            </div>
             <div class="p360-notes-box">
-              ${p.observacao
-                ? escapeHtmlSafe(p.observacao).replace(/\r?\n/g, '<br>')
+              ${ext.cleanObs
+                ? escapeHtmlSafe(ext.cleanObs).replace(/\r?\n/g, '<br>')
                 : '<div class="cnt-empty-state"><div class="cnt-empty-ico">📋</div><small>Nenhuma observação registrada nesta visita.</small></div>'
               }
             </div>
@@ -893,6 +1269,22 @@ function closeProspeccao360Modal() {
   if (modal) modal.classList.remove('open');
 }
 
+window.setProspQuickFilter = setProspQuickFilter;
+window.saveProspeccaoAndConvert = saveProspeccaoAndConvert;
+window.openProspeccoesPrintModal = openProspeccoesPrintModal;
+window.closeProspeccoesPrintModal = closeProspeccoesPrintModal;
+window.resetProspeccoesPrintFilters = resetProspeccoesPrintFilters;
+window.setProspeccoesPrintQuickPeriod = setProspeccoesPrintQuickPeriod;
+window.updateProspeccoesPrintPreview = updateProspeccoesPrintPreview;
+window.executeProspeccoesPrintReport = executeProspeccoesPrintReport;
+window.fillProspQuickObs = fillProspQuickObs;
+window.updateProspDupBanner = updateProspDupBanner;
+window.buscarCnpjProspeccao = buscarCnpjProspeccao;
+window.maskCnpjProsp = maskCnpjProsp;
+window.maskCpfProsp = maskCpfProsp;
+window.parseMetaFromObs = parseMetaFromObs;
+window.buildCombinedObs = buildCombinedObs;
+window.extractProspFields = extractProspFields;
 window.handleProspRowClick = handleProspRowClick;
 window.openProspeccao360Modal = openProspeccao360Modal;
 window.closeProspeccao360Modal = closeProspeccao360Modal;
