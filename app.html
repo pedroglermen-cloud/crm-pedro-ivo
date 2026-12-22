@@ -270,16 +270,72 @@
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
     background: var(--bg-nav); backdrop-filter: blur(16px);
     border-top: 1px solid var(--border-cyan);
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   }
   .nav-tab {
     background: none; border: none; color: var(--text-secondary);
     display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 0;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 4px 0;
   }
-  .nav-tab span.ico { font-size: 19px; }
+  .nav-tab span.ico { font-size: 18px; }
   .nav-tab.active { color: var(--cyan-bright); }
+
+  /* ====== BOTTOM SHEET & MODAIS DE CONTADOR ====== */
+  .cnt-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 120; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+    padding: 14px;
+  }
+  .cnt-sheet-backdrop.open { display: flex; }
+  .cnt-sheet {
+    width: 100%; max-width: 540px;
+    background: var(--bg-card); border: 1px solid var(--border-cyan);
+    border-radius: 22px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .cnt-sheet-title {
+    font-size: 12.5px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--cyan-bright); text-align: center; margin-bottom: 2px;
+  }
+  .cnt-sheet-btn {
+    width: 100%; height: 50px; border-radius: 14px; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; border: 1px solid var(--border-cyan);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .cnt-sheet-btn.primary {
+    background: linear-gradient(135deg, #00C6FF, #0284C7); color: #FFF; border: none;
+  }
+  .cnt-sheet-btn.secondary {
+    background: rgba(16, 185, 129, 0.16); color: #10B981; border-color: rgba(16, 185, 129, 0.45);
+  }
+  .cnt-sheet-btn.cancel {
+    background: var(--bg-input); color: var(--text-secondary); border-color: var(--border-subtle);
+    height: 44px; font-size: 12.5px;
+  }
+
+  .cnt-modal-backdrop {
+    position: fixed; inset: 0; z-index: 130; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(6px);
+    padding: 12px;
+  }
+  .cnt-modal-backdrop.open { display: flex; }
+  .cnt-modal {
+    width: 100%; max-width: 540px; max-height: 90dvh; overflow-y: auto;
+    background: var(--bg-card-grad); border: 1px solid var(--border-cyan);
+    border-radius: 22px; padding: 17px;
+    box-shadow: var(--shadow-card);
+  }
+  .cnt-modal-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px dashed rgba(56, 189, 248, 0.25);
+  }
+  .cnt-modal-head h3 {
+    font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan-bright);
+  }
 
   .toast {
     position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 200;
@@ -362,7 +418,7 @@
 <!-- APP PRINCIPAL -->
 <div class="container" id="appMain" style="display:none;">
   <div class="offline-banner" id="offlineBanner">
-    📴 <strong>Modo Offline Ativo:</strong> visitas, edições, conversões e histórico estão sendo salvos localmente e serão sincronizados com o CRM assim que houver internet.
+    📴 <strong>Modo Offline Ativo:</strong> prospecções, visitas a contadores, cadastros e conversões estão sendo salvos localmente e serão sincronizados com o CRM assim que houver internet.
   </div>
 
   <div class="kpi-strip">
@@ -372,7 +428,7 @@
     <div class="kpi-mini"><small>Nuvem</small><strong id="kpiTotal" style="color:#10B981;">0</strong></div>
   </div>
 
-  <!-- ABA 1: NOVA VISITA RÁPIDA -->
+  <!-- ABA 1: NOVA VISITA RÁPIDA (PROSPECÇÃO) -->
   <section id="tab-nova" class="view active">
     <div class="card">
       <div class="card-title">
@@ -583,9 +639,10 @@
       <div class="info-box">
         <strong>Usuário:</strong> <span id="accEmail">—</span><br>
         <strong>Cidade Padrão:</strong> <span id="accLastCity" style="color:var(--cyan-bright);">MINEIROS - GO</span><br>
+        <strong>Contadores em Cache:</strong> <span id="accCntCount" style="color:var(--cyan-bright);font-weight:800;">0</span><br>
         <strong>Operações na Fila:</strong> <span id="accQueueCount" style="color:#D97706;font-weight:800;">0</span><br>
         <strong>Última Sincronização:</strong> <span id="accLastSync">—</span><br>
-        <strong>Integração:</strong> Tabelas <code>prospeccoes</code>, <code>contadores</code>, <code>leads</code> e <code>historico</code>.
+        <strong>Integração:</strong> Tabelas <code>prospeccoes</code>, <code>contadores</code>, <code>contadores_visitas</code>, <code>leads</code> e <code>historico</code>.
       </div>
 
       <div style="display:flex;flex-direction:column;gap:9px;">
@@ -601,10 +658,13 @@
   </section>
 </div>
 
-<!-- NAVEGAÇÃO INFERIOR MOBILE -->
+<!-- NAVEGAÇÃO INFERIOR MOBILE (4 ABAS) -->
 <nav class="bottom-nav" id="bottomNav" style="display:none;">
   <button type="button" class="nav-tab active" id="navTabNova" onclick="switchMobileTab('nova', this)">
-    <span class="ico">➕</span><span>Nova Visita</span>
+    <span class="ico">➕</span><span>Prospecção</span>
+  </button>
+  <button type="button" class="nav-tab" id="navTabContador" onclick="openContadorSheet()">
+    <span class="ico">🧮</span><span>Contador</span>
   </button>
   <button type="button" class="nav-tab" id="navTabLista" onclick="switchMobileTab('lista', this)">
     <span class="ico">📋</span><span>Visitas (<span id="tabCountBadge">0</span>)</span>
@@ -613,6 +673,140 @@
     <span class="ico">⚙️</span><span>Conta</span>
   </button>
 </nav>
+
+<!-- BOTTOM SHEET: ESCOLHA DE AÇÃO DO CONTADOR -->
+<div class="cnt-sheet-backdrop" id="contadorSheet" onclick="if(event.target===this)closeContadorSheet()">
+  <div class="cnt-sheet">
+    <div class="cnt-sheet-title">🧮 Contador Parceiro</div>
+    <button type="button" class="cnt-sheet-btn primary" onclick="closeContadorSheet(); openContadorVisitModal();">
+      📍 REGISTRAR VISITA
+    </button>
+    <button type="button" class="cnt-sheet-btn secondary" onclick="closeContadorSheet(); openNewContadorModal();">
+      ➕ CADASTRAR NOVO CONTADOR
+    </button>
+    <button type="button" class="cnt-sheet-btn cancel" onclick="closeContadorSheet()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL 1: REGISTRAR VISITA A CONTADOR -->
+<div class="cnt-modal-backdrop" id="cntVisitModal" onclick="if(event.target===this)closeContadorVisitModal()">
+  <div class="cnt-modal">
+    <div class="cnt-modal-head">
+      <h3>📍 Registrar Visita a Contador</h3>
+      <button type="button" class="btn-mini" onclick="closeContadorVisitModal()">✕</button>
+    </div>
+    <form id="cntVisitForm" onsubmit="saveContadorVisitMobile(event)">
+      <div class="form-group">
+        <label>Escritório / Contador *</label>
+        <select id="cv_m_contador_id" required>
+          <option value="">Selecione o contador...</option>
+        </select>
+      </div>
+      <div class="form-row-equal">
+        <div class="form-group">
+          <label>Data da Visita *</label>
+          <input type="date" id="cv_m_data" required>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Contato</label>
+          <select id="cv_m_tipo">
+            <option value="Visita Presencial">Visita Presencial</option>
+            <option value="Café / Reunião">Café / Reunião</option>
+            <option value="WhatsApp / Ligação">WhatsApp / Ligação</option>
+            <option value="Suporte Integração Fiscal">Suporte Integração Fiscal</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Próxima Ação (Opcional)</label>
+        <input type="text" id="cv_m_prox" class="upper" placeholder="EX: RETORNAR MÊS QUE VEM">
+      </div>
+      <div class="form-group">
+        <label>Resumo da Visita *</label>
+        <textarea id="cv_m_resumo" class="upper" required placeholder="O QUE FOI CONVERSADO, NECESSIDADES FISCAIS, INDICAÇÕES..."></textarea>
+      </div>
+      <button type="submit" class="btn-save" id="btnSaveCntVisitMobile">💾 SALVAR VISITA DO CONTADOR</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: CADASTRAR NOVO CONTADOR -->
+<div class="cnt-modal-backdrop" id="cntNewModal" onclick="if(event.target===this)closeNewContadorModal()">
+  <div class="cnt-modal">
+    <div class="cnt-modal-head">
+      <h3>➕ Cadastrar Novo Contador</h3>
+      <button type="button" class="btn-mini" onclick="closeNewContadorModal()">✕</button>
+    </div>
+    <form id="cntNewForm" onsubmit="saveNewContadorMobile(event)">
+      <div class="form-group">
+        <label>Nome do Escritório *</label>
+        <input type="text" id="cm_escritorio" class="upper" required placeholder="EX: CONTABILIDADE CENTRAL">
+      </div>
+      <div class="form-row-equal">
+        <div class="form-group">
+          <label>Nome do Contador *</label>
+          <input type="text" id="cm_nome" class="upper" required placeholder="EX: DR. MARCOS OLIVEIRA">
+        </div>
+        <div class="form-group">
+          <label>CRC (Opcional)</label>
+          <input type="text" id="cm_crc" class="upper" placeholder="EX: GO-012345/O">
+        </div>
+      </div>
+      <div class="form-row-equal">
+        <div class="form-group">
+          <label>Telefone *</label>
+          <input type="tel" id="cm_telefone" required placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp (Opcional)</label>
+          <input type="tel" id="cm_whatsapp" placeholder="(64) 99999-9999" oninput="maskPhone(this)">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Cidade *</label>
+          <input type="text" id="cm_cidade" class="upper" required placeholder="EX: MINEIROS" list="cidadesSugestoes">
+        </div>
+        <div class="form-group">
+          <label>UF</label>
+          <select id="cm_estado">
+            <option value="GO">GO</option><option value="MT">MT</option><option value="MS">MS</option>
+            <option value="MG">MG</option><option value="SP">SP</option><option value="DF">DF</option>
+            <option value="TO">TO</option><option value="BA">BA</option><option value="PR">PR</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-equal">
+        <div class="form-group">
+          <label>Nível de Parceria</label>
+          <select id="cm_nivel">
+            <option value="Ativo">Ativo</option>
+            <option value="Estratégico">Estratégico</option>
+            <option value="Em Prospecção">Em Prospecção</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sistema Contábil</label>
+          <input type="text" id="cm_sistema" class="upper" placeholder="EX: DOMÍNIO, ALTERDATA">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>E-mail (Opcional)</label>
+        <input type="email" id="cm_email" placeholder="contato@escritorio.com.br">
+      </div>
+      <div class="form-group">
+        <label>Endereço (Opcional)</label>
+        <input type="text" id="cm_endereco" class="upper" placeholder="RUA, NÚMERO, BAIRRO...">
+      </div>
+      <div class="form-group">
+        <label>Observações (Opcional)</label>
+        <textarea id="cm_obs" class="upper" placeholder="PERFIL DOS CLIENTES, OBSERVAÇÕES..."></textarea>
+      </div>
+      <button type="submit" class="btn-save" id="btnSaveNewCntMobile">☁️ SALVAR CONTADOR</button>
+    </form>
+  </div>
+</div>
 
 <script>
 const DEFAULT_SUPABASE_URL = "https://sjpydjgymwnodbvglihu.supabase.co";
@@ -706,6 +900,37 @@ function maskCnpj(el) {
   el.value = v;
 }
 
+/* ====== BOTTOM SHEET & MODAIS DE CONTADOR ====== */
+function openContadorSheet() {
+  document.getElementById('contadorSheet').classList.add('open');
+}
+function closeContadorSheet() {
+  document.getElementById('contadorSheet').classList.remove('open');
+}
+
+function openContadorVisitModal() {
+  renderContadoresSelect();
+  document.getElementById('cntVisitForm').reset();
+  document.getElementById('cv_m_data').value = todayStr();
+  document.getElementById('cv_m_tipo').value = 'Visita Presencial';
+  document.getElementById('cntVisitModal').classList.add('open');
+}
+function closeContadorVisitModal() {
+  document.getElementById('cntVisitModal').classList.remove('open');
+}
+
+function openNewContadorModal() {
+  document.getElementById('cntNewForm').reset();
+  const lastCity = (localStorage.getItem(KEYS.LAST_CITY) || 'MINEIROS').split('-')[0].trim().toUpperCase();
+  document.getElementById('cm_cidade').value = lastCity || 'MINEIROS';
+  document.getElementById('cm_estado').value = 'GO';
+  document.getElementById('cm_nivel').value = 'Ativo';
+  document.getElementById('cntNewModal').classList.add('open');
+}
+function closeNewContadorModal() {
+  document.getElementById('cntNewModal').classList.remove('open');
+}
+
 /* ====== BUSCA DE CNPJ (BrasilAPI + Fallback ReceitaWS + Checagem Duplicidade) ====== */
 async function lookupCNPJ() {
   const raw = onlyDigits(document.getElementById('v_cnpj').value);
@@ -722,7 +947,6 @@ async function lookupCNPJ() {
   btn.disabled = true;
   try {
     let data = null;
-    // 1) BrasilAPI
     try {
       const r1 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
       if (r1.ok) {
@@ -738,7 +962,6 @@ async function lookupCNPJ() {
       }
     } catch (_) {}
 
-    // 2) Fallback ReceitaWS
     if (!data) {
       try {
         const r2 = await fetch(`https://www.receitaws.com.br/v1/cnpj/${raw}`);
@@ -930,7 +1153,6 @@ function getMergedVisits() {
   return [...q, ...cloud];
 }
 
-/* ====== FILTRO DE RETORNOS ATIVOS (SEM RUÍDO) ====== */
 function isActiveRetorno(v, hoje = todayStr()) {
   if (v.convertido_lead_id) return false;
   const f = getVisitFields(v);
@@ -955,6 +1177,8 @@ function refreshCounters() {
   document.getElementById('kpiTotal').textContent = cloudVisits.length;
   document.getElementById('tabCountBadge').textContent = merged.length;
   document.getElementById('accQueueCount').textContent = q.length;
+  const cntCountEl = document.getElementById('accCntCount');
+  if (cntCountEl) cntCountEl.textContent = cloudContadores.length;
   document.getElementById('accLastSync').textContent = localStorage.getItem(KEYS.LAST_SYNC) || 'Ainda não';
 
   const syncBtn = document.getElementById('syncQueueBtn');
@@ -1059,8 +1283,8 @@ async function enterAuthenticatedApp(offlineOnly) {
   renderVisitsList();
 
   if (!offlineOnly && navigator.onLine) {
-    await loadCloudContadores();
     await syncOfflineQueue(false);
+    await loadCloudContadores();
     await loadCloudVisits();
   }
 }
@@ -1121,16 +1345,26 @@ function fillCurrentLocation() {
   );
 }
 
-/* ====== CONTADORES (XSS SAFE) ====== */
+/* ====== CONTADORES (XSS SAFE + CADASTRO E VISITA MOBILE) ====== */
 function renderContadoresSelect() {
-  const sel = document.getElementById('v_contador_id');
-  if (!sel) return;
-  const current = sel.value;
-  sel.innerHTML = '<option value="">Nenhum / Prospecção Direta</option>' +
-    cloudContadores.map(c =>
-      `<option value="${escapeHTML(c.id)}">🧮 ${escapeHTML(c.escritorio)} (${escapeHTML(c.contador_nome)})</option>`
-    ).join('');
-  if (current) sel.value = current;
+  const optionsInner = cloudContadores.map(c => {
+    const offTag = c._pending ? ' [FILA]' : '';
+    return `<option value="${escapeHTML(c.id)}">🧮 ${escapeHTML(c.escritorio)} (${escapeHTML(c.contador_nome)})${offTag}</option>`;
+  }).join('');
+
+  const selProsp = document.getElementById('v_contador_id');
+  if (selProsp) {
+    const cur = selProsp.value;
+    selProsp.innerHTML = '<option value="">Nenhum / Prospecção Direta</option>' + optionsInner;
+    if (cur) selProsp.value = cur;
+  }
+
+  const selVisit = document.getElementById('cv_m_contador_id');
+  if (selVisit) {
+    const curV = selVisit.value;
+    selVisit.innerHTML = '<option value="">Selecione o contador...</option>' + optionsInner;
+    if (curV) selVisit.value = curV;
+  }
 }
 
 function loadContadoresFromCache() {
@@ -1150,12 +1384,147 @@ async function loadCloudContadores() {
     .order('escritorio', { ascending: true });
 
   if (!error && data) {
-    cloudContadores = data;
-    localStorage.setItem(KEYS.CACHE_CONTADORES, JSON.stringify(data));
+    const pendingLocals = getOfflineQueue()
+      .filter(x => x._op === 'contador_insert' && x._tempKey)
+      .map(x => ({
+        id: x._tempKey,
+        escritorio: x.payload.escritorio,
+        contador_nome: x.payload.contador_nome,
+        cidade: x.payload.cidade,
+        _pending: true
+      }));
+    cloudContadores = [...pendingLocals, ...data];
+    localStorage.setItem(KEYS.CACHE_CONTADORES, JSON.stringify(cloudContadores));
     renderContadoresSelect();
+    refreshCounters();
   } else {
     loadContadoresFromCache();
   }
+}
+
+async function syncContadorUltimoContato(contadorId) {
+  if (!sb || !navigator.onLine || !contadorId) return;
+  try {
+    const { data } = await sb
+      .from('contadores_visitas')
+      .select('data_visita')
+      .eq('contador_id', Number(contadorId))
+      .order('data_visita', { ascending: false })
+      .limit(1);
+    const latest = data && data.length ? data[0].data_visita : null;
+    await sb.from('contadores').update({ ultimo_contato: latest }).eq('id', Number(contadorId));
+  } catch (_) {}
+}
+
+async function saveNewContadorMobile(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveNewCntMobile');
+  btn.disabled = true;
+
+  const payload = {
+    user_id: user.id,
+    escritorio: document.getElementById('cm_escritorio').value.trim().toUpperCase(),
+    contador_nome: document.getElementById('cm_nome').value.trim().toUpperCase(),
+    crc: document.getElementById('cm_crc').value.trim().toUpperCase() || null,
+    telefone: document.getElementById('cm_telefone').value.trim(),
+    whatsapp: document.getElementById('cm_whatsapp').value.trim() || null,
+    email: document.getElementById('cm_email').value.trim() || null,
+    cidade: document.getElementById('cm_cidade').value.trim().toUpperCase(),
+    estado: document.getElementById('cm_estado').value,
+    nivel_parceria: document.getElementById('cm_nivel').value,
+    sistema_contabil: document.getElementById('cm_sistema').value.trim().toUpperCase() || null,
+    endereco: document.getElementById('cm_endereco').value.trim().toUpperCase() || null,
+    observacoes: document.getElementById('cm_obs').value.trim().toUpperCase() || null
+  };
+
+  let savedCloud = false;
+  if (navigator.onLine && sb && user) {
+    try {
+      const { error } = await sb.from('contadores').insert(payload);
+      if (!error) {
+        savedCloud = true;
+        showToast('✅ Contador cadastrado no CRM!', 'ok');
+        await loadCloudContadores();
+      }
+    } catch (_) {}
+  }
+
+  if (!savedCloud) {
+    const tempKey = 'tmp_cnt_' + Date.now();
+    const q = getOfflineQueue();
+    q.push({ _op: 'contador_insert', _localId: Date.now(), _tempKey: tempKey, updated_at: nowIso(), payload });
+    setOfflineQueue(q);
+
+    cloudContadores.unshift({
+      id: tempKey,
+      escritorio: payload.escritorio,
+      contador_nome: payload.contador_nome,
+      cidade: payload.cidade,
+      _pending: true
+    });
+    localStorage.setItem(KEYS.CACHE_CONTADORES, JSON.stringify(cloudContadores));
+    renderContadoresSelect();
+    showToast('📴 Contador salvo na fila offline! Sincroniza automático ao reconectar.', 'warn');
+  }
+
+  closeNewContadorModal();
+  btn.disabled = false;
+  refreshCounters();
+}
+
+async function saveContadorVisitMobile(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveCntVisitMobile');
+  btn.disabled = true;
+
+  const rawCntId = document.getElementById('cv_m_contador_id').value;
+  if (!rawCntId) {
+    showToast('Selecione um contador.', 'warn');
+    btn.disabled = false;
+    return;
+  }
+
+  const isTempCnt = String(rawCntId).startsWith('tmp_cnt_');
+  const payload = {
+    user_id: user.id,
+    data_visita: document.getElementById('cv_m_data').value || todayStr(),
+    tipo: document.getElementById('cv_m_tipo').value,
+    proxima_acao: document.getElementById('cv_m_prox').value.trim().toUpperCase() || null,
+    resumo: document.getElementById('cv_m_resumo').value.trim().toUpperCase()
+  };
+
+  let savedCloud = false;
+  if (!isTempCnt && navigator.onLine && sb && user) {
+    try {
+      const { error } = await sb.from('contadores_visitas').insert({
+        ...payload,
+        contador_id: Number(rawCntId)
+      });
+      if (!error) {
+        savedCloud = true;
+        await syncContadorUltimoContato(Number(rawCntId));
+        showToast('✅ Visita ao contador registrada no CRM!', 'ok');
+      }
+    } catch (_) {}
+  }
+
+  if (!savedCloud) {
+    const q = getOfflineQueue();
+    q.push({
+      _op: 'contador_visita',
+      _localId: Date.now(),
+      updated_at: nowIso(),
+      contador_id: isTempCnt ? null : Number(rawCntId),
+      _tempContadorKey: isTempCnt ? rawCntId : null,
+      payload
+    });
+    setOfflineQueue(q);
+    showToast('📴 Visita ao contador salva na fila offline!', 'warn');
+  }
+
+  closeContadorVisitModal();
+  btn.disabled = false;
+  refreshCounters();
 }
 
 /* ====== HISTÓRICO DE INTERAÇÕES (ONLINE + FILA OFFLINE) ====== */
@@ -1204,7 +1573,7 @@ async function insertProspeccaoSmart(fullRecord) {
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
     cnpj, cpf_representante, cnae, ie, sistema_atual,
-    _clientId, _localId, _isQueue, _op, id, updated_at, ...basePayload
+    _clientId, _localId, _isQueue, _op, id, updated_at, _tempContadorKey, ...basePayload
   } = fullRecord;
 
   if (extColsOk !== '0') {
@@ -1245,7 +1614,7 @@ async function updateProspeccaoSmart(id, fullRecord) {
   const {
     resultado_visita, interesse, proxima_acao, retorno_data, retorno_hora, segmento, pdvs,
     cnpj, cpf_representante, cnae, ie, sistema_atual,
-    _clientId, _localId, _isQueue, _op, user_id, updated_at, ...basePayload
+    _clientId, _localId, _isQueue, _op, user_id, updated_at, _tempContadorKey, ...basePayload
   } = fullRecord;
 
   const existingRow = cloudVisits.find(v => Number(v.id) === Number(id));
@@ -1299,7 +1668,7 @@ function applyOptimisticCloudUpdate(id, record) {
   }
 }
 
-/* ====== SALVAR VISITA ====== */
+/* ====== SALVAR PROSPECÇÃO ====== */
 async function saveQuickVisit(e) {
   e.preventDefault();
   const btn = document.getElementById('btnSaveVisit');
@@ -1314,7 +1683,6 @@ async function saveQuickVisit(e) {
   const empresa = document.getElementById('v_empresa').value.trim().toUpperCase();
   const cnpj = document.getElementById('v_cnpj').value.trim();
 
-  // Alerta de duplicidade antes de salvar nova visita
   if (!editLocalId && !editCloudId) {
     const dup = findDuplicateVisit(cnpj, empresa, null, null);
     if (dup) {
@@ -1326,6 +1694,8 @@ async function saveQuickVisit(e) {
     }
   }
 
+  const rawCntVal = document.getElementById('v_contador_id').value;
+  const isTempCnt = String(rawCntVal).startsWith('tmp_cnt_');
   const clientId = genClientId();
   const ts = nowIso();
   const record = {
@@ -1335,7 +1705,8 @@ async function saveQuickVisit(e) {
     contato: document.getElementById('v_contato').value.trim().toUpperCase(),
     telefone: document.getElementById('v_telefone').value.trim(),
     cidade: cidade,
-    contador_id: Number(document.getElementById('v_contador_id').value) || null,
+    contador_id: isTempCnt ? null : (Number(rawCntVal) || null),
+    _tempContadorKey: isTempCnt ? rawCntVal : null,
     endereco: document.getElementById('v_endereco').value.trim().toUpperCase() || null,
     observacao: document.getElementById('v_obs').value.trim().toUpperCase() || null,
     resultado_visita: document.getElementById('v_resultado').value,
@@ -1370,7 +1741,7 @@ async function saveQuickVisit(e) {
 
   if (editCloudId) {
     let synced = false;
-    if (navigator.onLine && sb) {
+    if (!isTempCnt && navigator.onLine && sb) {
       const res = await updateProspeccaoSmart(editCloudId, record);
       if (res.ok) {
         synced = true;
@@ -1396,7 +1767,7 @@ async function saveQuickVisit(e) {
   }
 
   let savedToCloud = false;
-  if (navigator.onLine && sb) {
+  if (!isTempCnt && navigator.onLine && sb) {
     const res = await insertProspeccaoSmart(record);
     if (res.ok) savedToCloud = true;
   }
@@ -1451,7 +1822,7 @@ function editVisit(id, isQueue) {
   document.getElementById('v_empresa').value = (v.nome_empresa || '').toUpperCase();
   document.getElementById('v_contato').value = (v.contato || '').toUpperCase();
   document.getElementById('v_telefone').value = v.telefone || '';
-  document.getElementById('v_contador_id').value = v.contador_id || '';
+  document.getElementById('v_contador_id').value = v._tempContadorKey || v.contador_id || '';
   document.getElementById('v_endereco').value = (v.endereco || '').toUpperCase();
   document.getElementById('v_obs').value = (f.obsLimpa || '').toUpperCase();
   document.getElementById('v_segmento').value = f.segmento || '';
@@ -1507,7 +1878,6 @@ async function convertToLead(prospId) {
     }
   }
 
-  // Fallback offline: enfileira conversão para executar ao reconectar
   const q = getOfflineQueue().filter(x => !(x._op === 'convert_lead' && Number(x.prospId) === Number(prospId)));
   q.push({ _op: 'convert_lead', _localId: Date.now(), updated_at: nowIso(), prospId: Number(prospId), leadPayload });
   setOfflineQueue(q);
@@ -1525,7 +1895,7 @@ function registerContactClick(prospId, canal) {
   }
 }
 
-/* ====== SINCRONIZAÇÃO OFFLINE ====== */
+/* ====== SINCRONIZAÇÃO OFFLINE (CONTADORES PRIMEIRO PARA PRESERVAR VÍNCULOS) ====== */
 async function syncOfflineQueue(showFeedback = false) {
   const q = getOfflineQueue();
   if (!q.length) {
@@ -1537,11 +1907,52 @@ async function syncOfflineQueue(showFeedback = false) {
     return;
   }
 
+  const tempCntMap = {};
   const remaining = [];
   let syncedCount = 0;
+
+  // Passo 1: sincroniza novos contadores criados offline
+  const restQueue = [];
   for (const item of q) {
-    if (item._op === 'update' && item.id) {
-      const res = await updateProspeccaoSmart(item.id, item);
+    if (item._op === 'contador_insert' && item.payload) {
+      const { data, error } = await sb
+        .from('contadores')
+        .insert({ ...item.payload, user_id: user.id })
+        .select('id')
+        .single();
+      if (!error && data) {
+        if (item._tempKey) tempCntMap[item._tempKey] = data.id;
+        syncedCount++;
+      } else {
+        remaining.push(item);
+      }
+    } else {
+      restQueue.push(item);
+    }
+  }
+
+  // Passo 2: sincroniza demais operações resolvendo vínculos de contadores temporários
+  for (const item of restQueue) {
+    if (item._op === 'contador_visita' && item.payload) {
+      const resolvedCntId = item._tempContadorKey ? tempCntMap[item._tempContadorKey] : item.contador_id;
+      if (!resolvedCntId) {
+        remaining.push(item);
+        continue;
+      }
+      const { error } = await sb.from('contadores_visitas').insert({
+        ...item.payload,
+        user_id: user.id,
+        contador_id: Number(resolvedCntId)
+      });
+      if (!error) {
+        await syncContadorUltimoContato(Number(resolvedCntId));
+        syncedCount++;
+      } else {
+        remaining.push(item);
+      }
+    } else if (item._op === 'update' && item.id) {
+      const resolvedCntId = item._tempContadorKey ? tempCntMap[item._tempContadorKey] : item.contador_id;
+      const res = await updateProspeccaoSmart(item.id, { ...item, contador_id: resolvedCntId || null });
       if (res.ok) syncedCount++;
       else remaining.push(item);
     } else if (item._op === 'convert_lead' && item.prospId && item.leadPayload) {
@@ -1558,7 +1969,8 @@ async function syncOfflineQueue(showFeedback = false) {
       if (!error) syncedCount++;
       else remaining.push(item);
     } else {
-      const payload = { ...item, user_id: user.id };
+      const resolvedCntId = item._tempContadorKey ? tempCntMap[item._tempContadorKey] : item.contador_id;
+      const payload = { ...item, user_id: user.id, contador_id: resolvedCntId || null };
       const res = await insertProspeccaoSmart(payload);
       if (res.ok) syncedCount++;
       else remaining.push(item);
@@ -1570,6 +1982,7 @@ async function syncOfflineQueue(showFeedback = false) {
     const nowStr = new Date().toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
     localStorage.setItem(KEYS.LAST_SYNC, nowStr);
     showToast(`☁️ ${syncedCount} operação(ões) sincronizada(s) com o CRM!`, 'ok');
+    await loadCloudContadores();
     await loadCloudVisits();
   } else if (showFeedback) {
     showToast('Não foi possível sincronizar agora. Tente novamente.', 'warn');
@@ -1622,7 +2035,7 @@ function getVisitFields(v) {
 
 function getCntLabel(cntId) {
   if (!cntId) return '';
-  const c = cloudContadores.find(x => Number(x.id) === Number(cntId));
+  const c = cloudContadores.find(x => String(x.id) === String(cntId));
   return c ? ` • 🧮 ${escapeHTML(c.escritorio)}` : '';
 }
 
@@ -1698,7 +2111,7 @@ function renderVisitsList() {
           ${f.sistema_atual ? `<span class="badge tag">💿 ${escapeHTML(f.sistema_atual)}</span>` : ''}
         </div>
         <div class="visit-meta">
-          👤 <strong>${escapeHTML(v.contato)}</strong> • 📅 ${fmtBR(v.data_visita)} • 📍 ${escapeHTML(v.cidade)}${getCntLabel(v.contador_id)}<br>
+          👤 <strong>${escapeHTML(v.contato)}</strong> • 📅 ${fmtBR(v.data_visita)} • 📍 ${escapeHTML(v.cidade)}${getCntLabel(v._tempContadorKey || v.contador_id)}<br>
           📞 ${escapeHTML(v.telefone)} ${v.endereco ? `• ${escapeHTML(v.endereco)}` : ''}
           ${f.cnpj ? `<br>🧾 CNPJ: ${escapeHTML(f.cnpj)}` : ''}
           ${f.proxima_acao ? `<br>➡️ <strong>Próxima ação:</strong> ${escapeHTML(f.proxima_acao)}` : ''}
@@ -1726,7 +2139,7 @@ async function runDiagnostics() {
   lines.push(`Colunas estendidas (cache): ${localStorage.getItem(KEYS.EXTENDED_COLS) || 'não testado'}`);
 
   if (navigator.onLine && sb) {
-    for (const tbl of ['prospeccoes', 'contadores', 'leads', 'historico']) {
+    for (const tbl of ['prospeccoes', 'contadores', 'contadores_visitas', 'leads', 'historico']) {
       const t = await sb.from(tbl).select('id', { count: 'exact', head: true });
       lines.push(`RLS ${tbl}: ${t.error ? 'ERRO (' + t.error.message + ')' : 'OK (' + (t.count ?? 0) + ' regs)'}`);
     }
@@ -1743,7 +2156,8 @@ function exportOfflineBackup() {
   const payload = {
     exportado_em: nowIso(),
     fila_offline: getOfflineQueue(),
-    cache_nuvem: cloudVisits
+    cache_nuvem: cloudVisits,
+    cache_contadores: cloudContadores
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
