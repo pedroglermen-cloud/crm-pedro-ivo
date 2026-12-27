@@ -263,7 +263,7 @@ function renderDashboard() {
   const openLeads = leadsBase.filter(l => !l.arquivado && !['Fechado', 'Cancelado'].includes(l.status));
   const lateList = openLeads.filter(l => l.proximo_contato && l.proximo_contato < hoje).sort((a, b) => a.proximo_contato.localeCompare(b.proximo_contato));
   const hojeList = openLeads.filter(l => l.proximo_contato === hoje);
-  const staleList = openLeads.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).sort((a, b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
+  const staleList = openLeads.filter(l => isStale(l)).sort((a, b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
 
   document.getElementById('dashAcaoKpis').innerHTML = `
     <div class="kpi-card danger cyber-glow"><div class="kpi-head"><span class="kpi-title">Compromissos Atrasados</span><span>🚨</span></div><div class="kpi-val">${lateList.length}</div><div class="kpi-sub">Prioridade máxima de retorno</div></div>
@@ -540,7 +540,7 @@ function executeDashboardPrintReport() {
     const openLeads = leadsBase.filter(l => !l.arquivado && !['Fechado', 'Cancelado'].includes(l.status));
     const lateList = openLeads.filter(l => l.proximo_contato && l.proximo_contato < hoje).sort((a, b) => a.proximo_contato.localeCompare(b.proximo_contato));
     const hojeList = openLeads.filter(l => l.proximo_contato === hoje);
-    const staleList = openLeads.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).sort((a, b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
+    const staleList = openLeads.filter(l => isStale(l)).sort((a, b) => calcDaysWithoutContact(b.ultimo_contato) - calcDaysWithoutContact(a.ultimo_contato));
 
     const buildRows = (list, label) => list.map(l => `
       <tr><td><strong>${label}</strong></td><td>${l.empresa || '—'}</td><td>${l.nome_lead || '—'}</td><td>${l.telefone || '—'}</td><td>${l.cidade || '—'}</td><td>${l.proximo_contato ? fmtBR(l.proximo_contato) : '—'}</td><td style="text-align:center;">${calcDaysWithoutContact(l.ultimo_contato)}d</td></tr>

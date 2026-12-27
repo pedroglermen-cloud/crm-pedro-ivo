@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22><rect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%230F172A%22/><rect x=%2211%22 y=%2218%22 width=%226%22 height=%2218%22 rx=%222%22 fill=%22%231D4ED8%22/><rect x=%2221%22 y=%2213%22 width=%226%22 height=%2223%22 rx=%222%22 fill=%22%230284C7%22/><rect x=%2231%22 y=%228%22 width=%226%22 height=%2228%22 rx=%222%22 fill=%22%2300B4F0%22/></svg>">
 <title>CRM Pedro Ivo — BemaSoft Automação Comercial</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -713,8 +713,8 @@
         <div class="agenda-header-actions">
           <div class="agenda-mode-group" role="group" aria-label="Modo de visualização">
             <button type="button" class="btn btn-outline btn-sm" id="btnAgViewDay" onclick="setAgendaMode('day')">Diária</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAgViewWeek" onclick="setAgendaMode('week')">Semanal</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAgViewMonth" onclick="setAgendaMode('month')">Mensal</button>
           </div>
           <button type="button" class="btn btn-primary btn-sm" onclick="openAgendaEventModal()">+ Novo Compromisso</button>
         </div>
@@ -738,9 +738,9 @@
           <div class="kpi-sub">Visitas e follow-ups</div>
         </div>
         <div class="kpi-card green">
-          <div class="kpi-head"><span class="kpi-title">Conclusão</span><span>✅</span></div>
+          <div class="kpi-head"><span class="kpi-title">Agendamentos ativos</span><span>✅</span></div>
           <div class="kpi-val" id="agKpiTotal">0</div>
-          <div class="kpi-sub">Agendamentos ativos</div>
+          <div class="kpi-sub">Total na agenda</div>
         </div>
       </div>
 
@@ -3011,21 +3011,21 @@
 
 
 <!-- Módulos JavaScript do CRM Pedro Ivo -->
-<script src="js/01-config-state.js?v=20261218ui"></script>
-<script src="js/02-auth-supabase.js"></script>
-<script src="js/03-core-data.js"></script>
-<script src="js/04-contadores.js?v=20261218cnt2"></script>
-<script src="js/05-prospeccoes.js?v=20261221prosp6"></script>
-<script src="js/06-dashboard.js"></script>
-<script src="js/07-leads.js?v=20261218f"></script>
-<script src="js/08-kanban.js?v=20261218kan1"></script>
-<script src="js/09-agenda.js?v=20261218ag3"></script>
-<script src="js/10-comissoes.js?v=20261218com2"></script>
-<script src="js/11-metas.js?v=20261218"></script>
-<script src="js/12-relatorios.js?v=20261221rep"></script>
-<script src="js/13-charts-backup.js?v=20261221cfg"></script>
-<script src="js/14-print-pedido.js?v=20261217c"></script>
-<script src="js/15-mapa-roteiro.js?v=20261218"></script>
+<script src="js/01-config-state.js?v=20261227"></script>
+<script src="js/02-auth-supabase.js?v=20261227"></script>
+<script src="js/03-core-data.js?v=20261227"></script>
+<script src="js/04-contadores.js?v=20261227"></script>
+<script src="js/05-prospeccoes.js?v=20261227"></script>
+<script src="js/06-dashboard.js?v=20261227"></script>
+<script src="js/07-leads.js?v=20261227"></script>
+<script src="js/08-kanban.js?v=20261227"></script>
+<script src="js/09-agenda.js?v=20261227"></script>
+<script src="js/10-comissoes.js?v=20261227"></script>
+<script src="js/11-metas.js?v=20261227"></script>
+<script src="js/12-relatorios.js?v=20261227"></script>
+<script src="js/13-charts-backup.js?v=20261227"></script>
+<script src="js/14-print-pedido.js?v=20261227"></script>
+<script src="js/15-mapa-roteiro.js?v=20261227"></script>
 <script>
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {

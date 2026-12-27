@@ -1,9 +1,9 @@
-const CACHE_NAME = 'prospeccao-pedro-v9';
+const CACHE_NAME = 'prospeccao-pedro-v10';
 const ASSETS_TO_CACHE = [
   '/app.html',
   '/manifest.json',
   '/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap'
 ];
 

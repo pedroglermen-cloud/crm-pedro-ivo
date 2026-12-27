@@ -1,7 +1,14 @@
 /* ==========================================================================
    HELPERS & CARREGAMENTO DE DADOS
    ========================================================================== */
-function todayStr() { return new Date().toISOString().split('T')[0]; }
+function todayStr() { return new Date().toLocaleDateString('en-CA'); }
+function isStale(l) { return !l.arquivado && !['Fechado','Cancelado','Pós-Venda'].includes(l.status) && calcDaysWithoutContact(l.ultimo_contato || l.data_cadastro) > 7; }
+function normCidade(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u0326]/g, '').normalize('NFC').toUpperCase().trim(); }
+function telValido(t) { return /^\d{2}(9\d{8}|[2-5]\d{7})$/.test(String(t || '').replace(/\D/g, '')); }
+// Neutraliza caracteres que quebram o HTML/onclick
+function limpar(rows) { (rows || []).forEach(r => Object.keys(r).forEach(k => { if (typeof r[k] === 'string') r[k] = r[k].replace(/</g,'‹').replace(/>/g,'›').replace(/'/g,'’').replace(/"/g,'”'); })); return rows; }
+// Busca em blocos de 1000
+async function fetchAll(query) { let all = []; for (let i = 0; ; i += 1000) { const { data, error } = await query().range(i, i + 999); if (error) return { data: null, error }; all = all.concat(data); if (data.length < 1000) return { data: limpar(all), error: null }; } }
 function fmtBR(iso) {
   if (!iso) return '—';
   const [y, m, d] = iso.split('-');
@@ -105,7 +112,11 @@ function calcCommissionBreakdown(lead) {
 
 async function loadData() {
   if (!sbClient || !currentUser) return;
-  const { data: leadsData, error } = await sbClient.from('leads').select('*').order('id', { ascending: false });
+  const [{ data: leadsData, error }, { data: prospData, error: prospErr }, { data: histData }] = await Promise.all([
+    fetchAll(() => sbClient.from('leads').select('*').order('id', { ascending: false })),
+    fetchAll(() => sbClient.from('prospeccoes').select('*').order('data_visita', { ascending: false }).order('id', { ascending: false })),
+    fetchAll(() => sbClient.from('historico').select('*').order('id', { ascending: false }))
+  ]);
   if (error) {
     document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot offline"></span> <span class="db-status-text">Erro de Conexão</span>';
     notify('Erro ao carregar leads: ' + error.message, 'error');
@@ -113,14 +124,8 @@ async function loadData() {
   }
   document.getElementById('sidebarDbStatus').innerHTML = '<span class="dot"></span> <span class="db-status-text">Banco Conectado</span>';
 
-  const { data: prospData, error: prospErr } = await sbClient
-    .from('prospeccoes')
-    .select('*')
-    .order('data_visita', { ascending: false })
-    .order('id', { ascending: false });
   allProspeccoes = (!prospErr && prospData) ? prospData : [];
 
-  const { data: histData } = await sbClient.from('historico').select('*').order('id', { ascending: false });
   const histByLead = {};
   (histData || []).forEach(h => {
     if (!histByLead[h.lead_id]) histByLead[h.lead_id] = [];
@@ -130,6 +135,7 @@ async function loadData() {
   allLeads = (leadsData || []).map(l => ({ ...l, historico: histByLead[l.id] || [] }));
 
   await loadContadoresData();
+  limpar(allContadores);
 
   const { data: metasData, error: metaErr } = await sbClient.from('metas_comerciais').select('*');
   allMetas = {};
@@ -162,13 +168,13 @@ function updateTopMetrics() {
       if (l.proximo_contato < hoje) late++;
       else if (l.proximo_contato === hoje) today++;
     }
-    if (open && calcDaysWithoutContact(l.ultimo_contato) > 7) stale++;
+    if (isStale(l)) stale++;
   });
   document.getElementById('navTotalProsp').textContent = prospPendentes;
   document.getElementById('navTotalContadores').textContent = allContadores.length;
   document.getElementById('navTotalLeads').textContent = ativos.length;
   document.getElementById('navAgendaCount').textContent = late + today;
-  document.getElementById('navComissoesCount').textContent = ativos.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status)).length;
+  document.getElementById('navComissoesCount').textContent = ativos.filter(l => ['Fechado', 'Pós-Venda'].includes(l.status) && calcCommissionBreakdown(l).aReceber > 0).length;
   document.getElementById('topLate').textContent = late;
   document.getElementById('topToday').textContent = today;
   document.getElementById('topStale').textContent = stale;

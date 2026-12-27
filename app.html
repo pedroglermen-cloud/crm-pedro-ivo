@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-512.png">
 <title>Prospecção Campo • Pedro Ivo</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -839,7 +839,7 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
-function todayStr() { return new Date().toISOString().split('T')[0]; }
+function todayStr() { return new Date().toLocaleDateString('en-CA'); }
 function nowIso() { return new Date().toISOString(); }
 function fmtBR(iso) {
   if (!iso) return '—';
@@ -1045,7 +1045,7 @@ function selectAcao(val) {
 function setRetornoDays(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  document.getElementById('v_retorno_data').value = d.toISOString().split('T')[0];
+  document.getElementById('v_retorno_data').value = d.toLocaleDateString('en-CA');
 }
 function clearRetorno() {
   document.getElementById('v_retorno_data').value = '';

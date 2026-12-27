@@ -123,7 +123,8 @@ function renderKanban() {
     else if (status === 'Pós-Venda') colMetaText = `${items.length} ativo${items.length !== 1 ? 's' : ''}`;
 
     const isExpanded = Boolean(kanbanExpandedCols[status]);
-    const visibleItems = isExpanded ? items : items.slice(0, KANBAN_INITIAL_LIMIT);
+    const limite = ['Fechado','Cancelado'].includes(status) ? 0 : KANBAN_INITIAL_LIMIT;
+    const visibleItems = isExpanded ? items : items.slice(0, limite);
     const hiddenCount = Math.max(0, items.length - visibleItems.length);
 
     return `
@@ -177,9 +178,9 @@ function renderKanban() {
             </div>
           `;
         }).join('')}
-        ${items.length > KANBAN_INITIAL_LIMIT ? `
+        ${items.length > limite ? `
           <button type="button" class="kanban-more-btn" onclick="toggleKanbanExpand('${status}')">
-            ${isExpanded ? '▲ Mostrar menos (top 6)' : `▼ Ver mais (+${hiddenCount} cards)`}
+            ${isExpanded ? '▲ Recolher' : `▼ Ver mais (+${hiddenCount} cards)`}
           </button>
         ` : ''}
       </div>
@@ -194,13 +195,16 @@ async function dropLead(e, newStatus) {
   if (!lead || lead.status === newStatus) return;
 
   const updates = { status: newStatus, ultimo_contato: todayStr() };
+  if (['Fechado','Pós-Venda'].includes(newStatus)) updates.probabilidade = 100;
+  if (newStatus === 'Cancelado') updates.probabilidade = 0;
   if (['Fechado','Pós-Venda'].includes(newStatus) && !lead.data_fechamento) {
     updates.data_fechamento = todayStr();
     updates.valor_fechamento = Number(lead.valor_fechamento || lead.valor_com_perm || lead.valor_sem_perm || 0);
   }
-  await sbClient.from('leads').update(updates).eq('id', id);
+  const { error } = await sbClient.from('leads').update(updates).eq('id', id);
+  if (error) return notify('Erro ao mover: ' + error.message, 'error');
   await sbClient.from('historico').insert({
-    lead_id: id, user_id: currentUser.id, data_interacao: todayStr(),
+    lead_id: id, user_id: currentUser.id, data_hora: todayStr(),
     tipo: 'Funil Kanban', resultado: `Movido para ${newStatus}`,
     descricao: `Status alterado de ${lead.status} para ${newStatus}.`
   });

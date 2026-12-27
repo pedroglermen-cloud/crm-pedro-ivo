@@ -51,7 +51,7 @@ function getFilteredLeads(globalOverride = null) {
     } else if (activeLeadsQuickFilter === 'hoje') {
       if (!(isOpen && l.proximo_contato === hoje)) return false;
     } else if (activeLeadsQuickFilter === 'parados') {
-      if (!(isOpen && calcDaysWithoutContact(l.ultimo_contato) > 7)) return false;
+      if (!isStale(l)) return false;
     } else if (activeLeadsQuickFilter === 'proposta') {
       if (l.status !== 'Proposta') return false;
     } else if (activeLeadsQuickFilter === 'quentes') {
@@ -96,7 +96,7 @@ function renderLeadsTable(globalOverride = null) {
   setTxt('qfCountTodos', ativosBase.length);
   setTxt('qfCountAtrasados', openBase.filter(l => l.proximo_contato && l.proximo_contato < hoje).length);
   setTxt('qfCountHoje', openBase.filter(l => l.proximo_contato === hoje).length);
-  setTxt('qfCountParados', openBase.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).length);
+  setTxt('qfCountParados', openBase.filter(l => isStale(l)).length);
   setTxt('qfCountProposta', ativosBase.filter(l => l.status === 'Proposta').length);
   setTxt('qfCountQuentes', openBase.filter(l => Number(l.probabilidade ?? 0) >= 70).length);
   setTxt('qfCountContador', ativosBase.filter(l => l.origem === 'Contador' || l.contador_id).length);
@@ -107,13 +107,13 @@ function renderLeadsTable(globalOverride = null) {
 
   const quentesCount = openBase.filter(l => Number(l.probabilidade ?? 0) >= 70).length;
   const hojeCount = openBase.filter(l => l.proximo_contato === hoje).length;
-  const paradosCount = openBase.filter(l => calcDaysWithoutContact(l.ultimo_contato) > 7).length;
-  const valCarteira = list.reduce((s, l) => s + Number(l.valor_fechamento || l.valor_com_perm || l.valor_sem_perm || 0), 0);
+  const paradosCount = openBase.filter(l => isStale(l)).length;
+  const valCarteira = list.filter(l => ['Novo','Negociando','Proposta'].includes(l.status)).reduce((s, l) => s + Number(l.valor_fechamento || l.valor_com_perm || l.valor_sem_perm || 0), 0);
 
   const summaryEl = document.getElementById('leadsSummaryKpis');
   if (summaryEl) {
     summaryEl.innerHTML = `
-      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Total em Pipeline (Filtro)</span><span>💎</span></div><div class="kpi-val">${fmtMoney(valCarteira)}</div><div class="kpi-sub">${list.length} oportunidade(s) exibida(s)</div></div>
+      <div class="kpi-card cyber-glow"><div class="kpi-head"><span class="kpi-title">Pipeline em aberto</span><span>💎</span></div><div class="kpi-val">${fmtMoney(valCarteira)}</div><div class="kpi-sub">${list.length} oportunidade(s) exibida(s)</div></div>
       <div class="kpi-card green cyber-glow"><div class="kpi-head"><span class="kpi-title">Leads Quentes (&ge;70%)</span><span>🔥</span></div><div class="kpi-val">${quentesCount}</div><div class="kpi-sub">Alta probabilidade de fechamento</div></div>
       <div class="kpi-card amber cyber-glow"><div class="kpi-head"><span class="kpi-title">Follow-ups de Hoje</span><span>📞</span></div><div class="kpi-val">${hojeCount}</div><div class="kpi-sub">Agendados para contato hoje</div></div>
       <div class="kpi-card danger cyber-glow"><div class="kpi-head"><span class="kpi-title">Sem Contato (&gt;7d)</span><span>⏳</span></div><div class="kpi-val">${paradosCount}</div><div class="kpi-sub">Atenção para resgate imediato</div></div>
@@ -688,6 +688,9 @@ async function saveLead(e) {
   let dataFech = document.getElementById('f_data_fechamento').value || null;
   if (['Fechado','Pós-Venda'].includes(status) && !dataFech) dataFech = todayStr();
 
+  const tel = document.getElementById('f_telefone').value, zap = document.getElementById('f_whatsapp').value;
+  if (!telValido(tel) || (zap.trim() && !telValido(zap))) return notify('Telefone ou WhatsApp incompleto. Confira o DDD e os dígitos.', 'warning', 6000);
+
   const payload = {
     user_id: currentUser.id,
     data_cadastro: document.getElementById('f_data_cadastro').value || todayStr(),
@@ -698,7 +701,7 @@ async function saveLead(e) {
     telefone: document.getElementById('f_telefone').value.trim(),
     whatsapp: document.getElementById('f_whatsapp').value.trim() || null,
     email: document.getElementById('f_email').value.trim() || null,
-    cidade: document.getElementById('f_cidade').value.trim(),
+    cidade: normCidade(document.getElementById('f_cidade').value),
     estado: document.getElementById('f_estado').value,
     endereco: document.getElementById('f_endereco').value.trim() || null,
     etiquetas: document.getElementById('f_etiquetas').value.trim() || null,
@@ -708,7 +711,7 @@ async function saveLead(e) {
     status: status,
     valor_sem_perm: Number(document.getElementById('f_valor_sem_perm').value) || 0,
     valor_com_perm: Number(document.getElementById('f_valor_com_perm').value) || 0,
-    probabilidade: Number(document.getElementById('f_probabilidade').value) || 0,
+    probabilidade: ['Fechado','Pós-Venda'].includes(status) ? 100 : status === 'Cancelado' ? 0 : Number(document.getElementById('f_probabilidade').value) || 0,
     data_prevista_fechamento: document.getElementById('f_data_prevista_fechamento').value || null,
     condicoes_comerciais: document.getElementById('f_condicoes_comerciais').value.trim() || null,
     ultimo_contato: document.getElementById('f_ultimo_contato').value || todayStr(),

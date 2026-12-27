@@ -362,7 +362,10 @@ function exportAnalyticalReportCSV() {
   downloadCSV('relatorio_analitico_crm.csv', headers, rows);
 }
 
-function downloadBackupJSON() {
+async function downloadBackupJSON() {
+  const vis = await fetchAll(() => sbClient.from('contadores_visitas').select('*').order('id'));
+  const com = await fetchAll(() => sbClient.from('compromissos').select('*').order('id'));
+  if (vis.error || com.error) return notify('Backup cancelado: falha ao ler visitas ou compromissos.', 'error');
   const nowIso = new Date().toISOString();
   const payload = {
     version: '20261221cfg2',
@@ -370,7 +373,9 @@ function downloadBackupJSON() {
     leads: allLeads || [],
     prospeccoes: allProspeccoes || [],
     contadores: allContadores || [],
-    metas: allMetas || {}
+    metas: allMetas || {},
+    visitas: vis.data,
+    compromissos: com.data
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -424,23 +429,31 @@ async function restoreBackupJSON(event) {
       let okCount = 0;
       let errCount = 0;
 
-      const insertRows = async (table, rows) => {
-        for (const item of rows) {
-          const { id, historico, created_at, ...clean } = item;
-          if (currentUser && currentUser.id) clean.user_id = currentUser.id;
-          const { error } = await sbClient.from(table).insert(clean);
-          if (error) errCount++;
-          else okCount++;
-        }
+      const mapCnt = {}, mapLead = {};
+      const ins = async (table, item) => {
+        const { id, historico, created_at, ...clean } = item;
+        clean.user_id = currentUser.id;
+        const { data, error } = await sbClient.from(table).insert(clean).select('id').single();
+        if (error) { errCount++; return null; }
+        okCount++; return data.id;
       };
-
-      if (wantCnt && arrCnt.length) await insertRows('contadores', arrCnt);
-      if (wantProsp && arrProsp.length) await insertRows('prospeccoes', arrProsp);
-      if (wantLeads && arrLeads.length) await insertRows('leads', arrLeads);
-      if (wantMetas && objMetas && Object.keys(objMetas).length) {
-        localStorage.setItem('bema_metas_local', JSON.stringify(objMetas));
-        allMetas = objMetas;
-        okCount += Object.keys(objMetas).length;
+      const cnt = v => mapCnt[v] || (wantCnt ? null : v);
+      if (wantCnt) {
+        for (const c of arrCnt) mapCnt[c.id] = await ins('contadores', c);
+        for (const v of parsed.visitas || []) if (mapCnt[v.contador_id]) await ins('contadores_visitas', { ...v, contador_id: mapCnt[v.contador_id] });
+      }
+      if (wantLeads) {
+        for (const l of arrLeads) {
+          const novo = mapLead[l.id] = await ins('leads', { ...l, contador_id: cnt(l.contador_id) });
+          if (novo) for (const h of l.historico || []) await ins('historico', { ...h, lead_id: novo });
+        }
+        for (const c of parsed.compromissos || []) await ins('compromissos', c);
+      }
+      if (wantProsp) for (const p of arrProsp) await ins('prospeccoes', { ...p, contador_id: cnt(p.contador_id), convertido_lead_id: mapLead[p.convertido_lead_id] || (wantLeads ? null : p.convertido_lead_id) });
+      if (wantMetas) for (const m of Object.values(objMetas)) {
+        const { id, created_at, ...meta } = m;
+        const { error } = await sbClient.from('metas_comerciais').upsert({ ...meta, user_id: currentUser.id }, { onConflict: 'user_id,mes_referencia' });
+        if (error) errCount++; else okCount++;
       }
 
       notify(`Importação concluída: ${okCount} sucesso(s)${errCount ? ', ' + errCount + ' falha(s)' : ''}.`, errCount ? 'warning' : 'success');
