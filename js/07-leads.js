@@ -544,6 +544,7 @@ async function addHistoryEntry() {
   if (error) return notify('Erro ao salvar histórico: ' + error.message, 'error');
 
   await sbClient.from('leads').update({ ultimo_contato: todayStr(), proximo_contato: prox }).eq('id', leadId);
+  document.getElementById('f_proximo_contato').value = prox || '';
   document.getElementById('h_desc').value = '';
   document.getElementById('h_prox_acao').value = '';
   document.getElementById('h_obs').value = '';

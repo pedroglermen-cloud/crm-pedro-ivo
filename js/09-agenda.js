@@ -316,7 +316,7 @@ function buildAgendaUnifiedItems() {
       });
     });
   }
-  getManualAgendaEvents().forEach(m => {
+  getManualAgendaEvents().filter(m => !m.done).forEach(m => {
     items.push({
       kind: 'manual',
       id: m.id,
