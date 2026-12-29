@@ -362,20 +362,40 @@ function exportAnalyticalReportCSV() {
   downloadCSV('relatorio_analitico_crm.csv', headers, rows);
 }
 
+// Preferências e dados guardados só neste navegador (sem chaves de acesso ou login)
+function chavesLocaisBackup() {
+  return Object.keys(localStorage).filter(k => !/^sb-|sb_key|sb_url|token|auth|remember|user|senha|pass/i.test(k));
+}
+
+async function lerTabela(tabela) {
+  const ordem = tabela === 'fichas_pedido' ? 'lead_id' : tabela === 'configuracoes_crm' ? 'chave' : 'id';
+  let linhas = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await sbClient.from(tabela).select('*').order(ordem).range(i, i + 999);
+    if (error) throw new Error(`${tabela}: ${error.message}`);
+    linhas = linhas.concat(data);
+    if (data.length < 1000) return linhas;
+  }
+}
+
 async function downloadBackupJSON() {
-  const vis = await fetchAll(() => sbClient.from('contadores_visitas').select('*').order('id'));
-  const com = await fetchAll(() => sbClient.from('compromissos').select('*').order('id'));
-  if (vis.error || com.error) return notify('Backup cancelado: falha ao ler visitas ou compromissos.', 'error');
+  const nomes = ['leads','historico','prospeccoes','contadores','contadores_visitas','compromissos','metas_comerciais','configuracoes_crm','fichas_pedido'];
+  let t;
+  try { t = Object.fromEntries(await Promise.all(nomes.map(async n => [n, await lerTabela(n)]))); }
+  catch (e) { return notify('Backup cancelado, nada foi baixado. ' + e.message, 'error', 8000); }
   const nowIso = new Date().toISOString();
   const payload = {
-    version: '20261221cfg2',
+    version: '20261229completo',
     exportedAt: nowIso,
-    leads: allLeads || [],
-    prospeccoes: allProspeccoes || [],
-    contadores: allContadores || [],
-    metas: allMetas || {},
-    visitas: vis.data,
-    compromissos: com.data
+    leads: t.leads.map(l => ({ ...l, historico: t.historico.filter(h => h.lead_id === l.id) })),
+    prospeccoes: t.prospeccoes,
+    contadores: t.contadores,
+    metas: Object.fromEntries(t.metas_comerciais.map(m => [m.mes_referencia, m])),
+    visitas: t.contadores_visitas,
+    compromissos: t.compromissos,
+    configuracoes: t.configuracoes_crm,
+    fichas_pedido: t.fichas_pedido,
+    local: Object.fromEntries(chavesLocaisBackup().map(k => [k, localStorage.getItem(k)]))
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -448,6 +468,12 @@ async function restoreBackupJSON(event) {
           if (novo) for (const h of l.historico || []) await ins('historico', { ...h, lead_id: novo });
         }
         for (const c of parsed.compromissos || []) await ins('compromissos', c);
+        for (const fp of parsed.fichas_pedido || []) {
+          const novo = mapLead[fp.lead_id];
+          if (!novo) continue;
+          const { error } = await sbClient.from('fichas_pedido').insert({ lead_id: novo, user_id: currentUser.id, dados: { ...fp.dados, lead_id: String(novo) } });
+          if (error) errCount++; else okCount++;
+        }
       }
       if (wantProsp) for (const p of arrProsp) await ins('prospeccoes', { ...p, contador_id: cnt(p.contador_id), convertido_lead_id: mapLead[p.convertido_lead_id] || (wantLeads ? null : p.convertido_lead_id) });
       if (wantMetas) for (const m of Object.values(objMetas)) {
@@ -455,6 +481,13 @@ async function restoreBackupJSON(event) {
         const { error } = await sbClient.from('metas_comerciais').upsert({ ...meta, user_id: currentUser.id }, { onConflict: 'user_id,mes_referencia' });
         if (error) errCount++; else okCount++;
       }
+
+      for (const c of parsed.configuracoes || []) {
+        const { error } = await sbClient.from('configuracoes_crm').upsert({ user_id: currentUser.id, chave: c.chave, valor: c.valor, updated_at: new Date().toISOString() }, { onConflict: 'user_id,chave' });
+        if (error) errCount++; else okCount++;
+      }
+      // Dados locais: só repõe o que não existe neste navegador
+      Object.entries(parsed.local || {}).forEach(([k, v]) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); });
 
       notify(`Importação concluída: ${okCount} sucesso(s)${errCount ? ', ' + errCount + ' falha(s)' : ''}.`, errCount ? 'warning' : 'success');
       if (typeof loadData === 'function') await loadData();

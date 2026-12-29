@@ -445,7 +445,7 @@ function openFichaPedidoModal(leadId) {
     setFpVal('fp_certificado', savedData.certificado || 'SIM');
     setFpVal('fp_rede_eletrica', savedData.rede_eletrica || 'SIM');
     setFpVal('fp_rede_comp', savedData.rede_comp || 'SIM');
-    setFpVal('fp_permanencia', savedData.permanencia || 'SIM');
+    setFpVal('fp_permanencia', savedData.permanencia ?? '');
 
     const vSem = Number(lead.valor_sem_perm) || 0;
     const vCom = Number(lead.valor_com_perm) || Number(lead.valor_fechamento) || 0;
@@ -454,7 +454,7 @@ function openFichaPedidoModal(leadId) {
 
     // Módulos
     const mods = savedData.modulos || {
-      nfce: true, nfe: true, orc: false, os: false, mdf: false, est: true, fin: true, tot: false
+      nfce: false, nfe: false, orc: false, os: false, mdf: false, est: false, fin: false, tot: false
     };
     setFpChecked('mod_nfce', mods.nfce);
     setFpChecked('mod_nfe', mods.nfe);
@@ -567,7 +567,7 @@ function collectFichaPedidoData() {
     certificado: document.getElementById('fp_certificado')?.value || 'SIM',
     rede_eletrica: document.getElementById('fp_rede_eletrica')?.value || 'SIM',
     rede_comp: document.getElementById('fp_rede_comp')?.value || 'SIM',
-    permanencia: document.getElementById('fp_permanencia')?.value || 'SIM',
+    permanencia: document.getElementById('fp_permanencia')?.value ?? '',
     mensal_sem: (document.getElementById('fp_mensal_sem')?.value || '').trim(),
     mensal_com: (document.getElementById('fp_mensal_com')?.value || '').trim(),
     modulos: {
@@ -794,7 +794,7 @@ function buildFichaPedidoHTML(d) {
             <td style="${lblStyle}">MIGRAÇÃO</td>
             <td style="${valStyle}text-align:center;">SIM ${chk(d.migracao === 'SIM')}</td>
             <td colspan="2" style="${valStyle}text-align:center;">NÃO ${chk(d.migracao !== 'SIM')}</td>
-            <td style="${lblStyle}text-align:center;">CONTRATO PERMANÊNCIA: SIM ${chk(d.permanencia === 'SIM')} &nbsp; NÃO ${chk(d.permanencia !== 'SIM')}</td>
+            <td style="${lblStyle}text-align:center;">CONTRATO PERMANÊNCIA: SIM ${chk(d.permanencia === 'SIM')} &nbsp; NÃO ${chk(d.permanencia === 'NÃO')}</td>
           </tr>
           <tr>
             <td style="${lblStyle}">Nº CHECK-OUTS</td>
