@@ -112,6 +112,8 @@ function calcCommissionBreakdown(lead) {
 
 async function loadData() {
   if (!sbClient || !currentUser) return;
+  const contadoresReq = loadContadoresData();
+  const metasReq = Promise.resolve(sbClient.from('metas_comerciais').select('*'));
   const [{ data: leadsData, error }, { data: prospData, error: prospErr }, { data: histData }] = await Promise.all([
     fetchAll(() => sbClient.from('leads').select('*').order('id', { ascending: false })),
     fetchAll(() => sbClient.from('prospeccoes').select('*').order('data_visita', { ascending: false }).order('id', { ascending: false })),
@@ -132,12 +134,11 @@ async function loadData() {
     histByLead[h.lead_id].push(h);
   });
 
+  await contadoresReq;
+  limpar(allContadores);
   allLeads = (leadsData || []).map(l => ({ ...l, historico: histByLead[l.id] || [] }));
 
-  await loadContadoresData();
-  limpar(allContadores);
-
-  const { data: metasData, error: metaErr } = await sbClient.from('metas_comerciais').select('*');
+  const { data: metasData, error: metaErr } = await metasReq;
   allMetas = {};
   if (!metaErr && metasData) {
     metasData.forEach(m => { allMetas[m.mes_referencia] = m; });
@@ -146,14 +147,9 @@ async function loadData() {
   }
 
   updateTopMetrics();
-  renderDashboard();
-  renderProspeccoesTable();
   renderLeadsTable();
-  renderKanban();
-  renderAgenda();
-  renderCommissions();
-  renderMetas();
-  renderReports();
+  // As demais telas são desenhadas em seguida, sem travar a resposta
+  [renderContadoresTable, renderDashboard, renderProspeccoesTable, renderKanban, renderAgenda, renderCommissions, renderMetas, renderReports].forEach(f => setTimeout(f, 0));
   runFullCloudDiagnostic(true);
 }
 

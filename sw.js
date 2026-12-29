@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prospeccao-pedro-v12';
+const CACHE_NAME = 'prospeccao-pedro-v13';
 const ASSETS_TO_CACHE = [
   '/app.html',
   '/manifest.json',

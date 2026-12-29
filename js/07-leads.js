@@ -729,8 +729,9 @@ async function saveLead(e) {
   };
 
   if (id) {
-    const { error } = await sbClient.from('leads').update(payload).eq('id', Number(id));
+    const { data: salvo, error } = await sbClient.from('leads').update(payload).eq('id', Number(id)).select().single();
     if (error) return notify('Erro ao atualizar lead: ' + error.message, 'error', 6000);
+    mostrarLeadSalvo(salvo);
     notify('Lead atualizado com sucesso!', 'success');
   } else {
     const { data: insertedLead, error } = await sbClient.from('leads').insert(payload).select().single();
@@ -746,11 +747,21 @@ async function saveLead(e) {
         await sbClient.from('prospeccoes').update({ convertido_lead_id: insertedLead.id }).eq('id', Number(sourceProspId));
       }
     }
+    mostrarLeadSalvo(insertedLead);
     notify(sourceProspId ? 'Prospecção convertida em Lead com sucesso!' : 'Novo lead cadastrado com sucesso!', 'success');
   }
 
   closeLeadModal();
-  await loadData();
+  loadData(); // atualiza o restante em segundo plano
+}
+
+function mostrarLeadSalvo(salvo) {
+  if (!salvo) return;
+  limpar([salvo]);
+  const i = allLeads.findIndex(l => l.id === salvo.id);
+  if (i >= 0) allLeads[i] = { ...salvo, historico: allLeads[i].historico };
+  else allLeads.unshift({ ...salvo, historico: [] });
+  renderLeadsTable();
 }
 
 async function deleteLead(id) {
